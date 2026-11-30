@@ -1,0 +1,514 @@
+<title>Oleg Dorn Bausachverständiger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Oleg Dorn – Bauleitung und DEKRA-zertifizierte Bauschadenbewertung im Hochbau. Bremerhaven, Cuxhaven, Bremen und Umgebung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: ein Ingenieurbüro, ruhig, sachlich, mit Baustellen-Handschrift
+   IDEA   das Bauschild am Bauzaun: weiße Tafel, gelber Kopf, klare Zeilen – dazu Befundblatt und Bauzeitenplan
+   PICTURE Hero: Oleg Dorn vor dunkler Wand; darunter das Bauschild als großes Objekt; Bauzeitenplan, Befundblatt, Karte
+   COLOUR Beton #dcdad5, Zink #eeede9, Graphit #23262a, Signalgelb #f2b705
+   TYPE   Archivo breit (Schild-Schrift) für Titel + Archivo normal für Text
+   LAYOUT Laptop: Titel + zwei Wegweiser links, Foto rechts; Phone: Titel, Foto, Wegweiser */
+:root{color-scheme:light;--beton:#dcdad5;--zink:#eeede9;--weiss:#fbfbf9;--graphit:#23262a;--asphalt:#34383d;--ink:#1d1f22;--grau:#5b6067;--linie:#c4c1ba;--gelb:#f2b705;--gelb-d:#d9a200}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:clip}
+body{margin:0;background:var(--zink);color:var(--ink);font:17px/1.6 Archivo,"Arial Narrow",Arial,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-stretch:118%;font-weight:760;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(40px,5.6vw,76px)}
+h2{font-size:clamp(32px,3.8vw,52px)}
+h3{font-size:21px;font-stretch:110%;font-weight:700;line-height:1.2}
+p{margin:0}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding-block:clamp(56px,7vw,112px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.lead{font-size:clamp(18px,1.5vw,20px);color:var(--grau);max-width:36em}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px;background:var(--gelb);color:var(--graphit);font-weight:700;font-stretch:108%;text-decoration:none;border:0;border-radius:2px;cursor:pointer;font-size:16px;font-family:inherit;transition:background .15s}
+.btn:hover{background:var(--gelb-d)}
+.btn.dunkel{background:var(--graphit);color:#fff}
+.btn.dunkel:hover{background:#000}
+.pfeil{width:18px;height:18px;flex:none}
+
+/* Kopf */
+.kopf{position:sticky;top:0;z-index:20;background:var(--zink);border-bottom:1px solid var(--linie);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.kopf .wrap{display:flex;align-items:center;gap:28px;min-height:72px}
+.marke{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--graphit);margin-right:auto}
+.marke img{width:58px;height:auto}
+.marke b{display:block;font-stretch:120%;font-weight:800;font-size:19px;line-height:1}
+.marke span{display:block;font-size:13px;color:var(--grau);margin-top:3px}
+.nav{display:flex;gap:26px;font-size:15px;font-weight:600}
+.nav a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover{border-color:var(--gelb)}
+.kopf .btn{min-height:44px;padding:0 18px;font-size:15px;white-space:nowrap}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px);align-items:stretch}
+.hero-text{display:flex;flex-direction:column;justify-content:center;gap:26px;padding-block:24px}
+.ort{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--grau)}
+.ort i{width:10px;height:10px;background:var(--gelb);border-radius:50%;box-shadow:0 0 0 4px rgba(242,183,5,.25)}
+.wege{display:grid;border-top:2px solid var(--graphit);margin-top:8px}
+.weg{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;padding:20px 4px;border-bottom:1px solid var(--linie);text-decoration:none;transition:background .15s,padding .15s}
+.weg small{display:block;font-size:15px;color:var(--grau)}
+.weg strong{display:block;font-size:clamp(21px,2vw,27px);font-stretch:115%;font-weight:750;line-height:1.15;letter-spacing:-.01em}
+.weg .kreis{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--graphit);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.weg:hover{background:var(--weiss);padding-inline:16px}
+.weg:hover .kreis{background:var(--gelb);border-color:var(--gelb)}
+.foto{position:relative;background:var(--graphit);border-radius:3px;overflow:hidden;min-height:520px}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.foto figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;background:linear-gradient(transparent,rgba(20,22,25,.85));color:#fff;font-size:15px}
+.foto figcaption b{display:block;font-stretch:115%;font-size:19px}
+
+/* Bauschild */
+.schild-band{background:var(--beton)}
+.schild-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:center}
+.schild{position:relative;padding-bottom:64px}
+.schild .tafel{position:relative;z-index:1;background:var(--weiss);border:3px solid var(--graphit);box-shadow:0 2px 0 var(--graphit)}
+.schild .tkopf{background:var(--gelb);padding:18px 22px;border-bottom:3px solid var(--graphit);display:flex;align-items:center;gap:16px}
+.schild .tkopf img{width:64px;flex:none;color:var(--graphit)}
+.schild .tkopf b{font-stretch:125%;font-weight:850;font-size:clamp(20px,2.2vw,28px);line-height:1;letter-spacing:-.01em}
+.zeile{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:14px;padding:13px 22px;border-bottom:1px solid var(--linie);font-size:16px}
+.zeile:last-child{border-bottom:0}
+.zeile span{color:var(--grau)}
+.zeile strong{font-weight:650}
+.pfosten{position:absolute;bottom:0;width:14px;height:100%;background:linear-gradient(90deg,#8d9196,#c9cbcd 45%,#7b7f84);left:14%}
+.pfosten+.pfosten{left:auto;right:14%}
+.schild::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:10px;background:repeating-linear-gradient(90deg,var(--graphit) 0 22px,var(--gelb) 22px 44px);border-radius:2px}
+.schild-text{display:grid;gap:22px}
+
+/* Bauleitung */
+.dunkel-band{background:var(--graphit);color:#e9e9e6}
+.dunkel-band .lead{color:#b4b7bb}
+.bl-kopf{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:end;margin-bottom:48px}
+.plan{background:var(--asphalt);border-radius:3px;padding:24px clamp(16px,2.5vw,32px) 28px}
+.plan-kopf{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;color:#b4b7bb;margin-bottom:14px}
+.plan-kopf b{color:#fff;font-stretch:112%}
+.achse,.gz{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;align-items:center}
+.achse .t{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font-size:13px;color:#8f9398;border-bottom:1px solid #4b5056;padding-bottom:6px}
+.gz{padding-block:11px;border-bottom:1px solid #41454b}
+.gz .n{font-size:15px;font-weight:600;color:#f1f1ee}
+.gz .spur{position:relative;height:26px;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),#43474d calc(12.5% - 1px) 12.5%)}
+.gz .balken{position:absolute;top:3px;bottom:3px;background:var(--gelb);border-radius:2px}
+.gz .balken.hell{background:#d6d4cf}
+.gz .meilenstein{position:absolute;top:1px;width:22px;height:22px;background:var(--gelb);transform:translateX(-50%) rotate(45deg) scale(.72)}
+.plan-fuss{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:#b4b7bb}
+.plan-fuss i{display:inline-block;width:20px;height:10px;margin-right:8px;vertical-align:middle;border-radius:2px;background:var(--gelb)}
+.plan-fuss i.hell{background:#d6d4cf}
+.bereiche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;border-top:1px solid #4b5056}
+.bereich{padding:24px 22px 8px 0;display:grid;gap:8px;align-content:start}
+.bereich+.bereich{padding-left:22px;border-left:1px solid #4b5056}
+.bereich h3{color:#fff}
+.bereich p{font-size:15.5px;color:#b4b7bb}
+.bl-cta{margin-top:40px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.bl-cta span{color:#b4b7bb;font-size:15px}
+
+/* Bauschaden */
+.bs-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(32px,5vw,80px);align-items:start}
+.blatt{background:var(--weiss);border:1px solid var(--linie);box-shadow:0 1px 0 var(--linie),8px 8px 0 var(--beton);padding:clamp(18px,2.4vw,30px);font-size:15px;position:sticky;top:96px}
+.blatt-kopf{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:2px solid var(--graphit);padding-bottom:10px;margin-bottom:12px}
+.blatt-kopf b{font-stretch:118%;font-size:19px}
+.blatt-kopf span{font-size:14px;color:var(--grau);white-space:nowrap}
+.felder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-left:1px solid var(--linie);border-top:1px solid var(--linie);margin-bottom:14px}
+.feld{border-right:1px solid var(--linie);border-bottom:1px solid var(--linie);padding:7px 10px}
+.feld span{display:block;font-size:13px;color:var(--grau)}
+.feld.voll{grid-column:1/-1}
+.mark{background:linear-gradient(transparent 55%,rgba(242,183,5,.55) 55%);padding:0 2px}
+.skizze{border:1px solid var(--linie);background:#fff}
+.skizze svg{display:block;width:100%;height:auto}
+.blatt-fuss{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:13px;color:var(--grau)}
+.unterschrift{font-family:"Brush Script MT","Segoe Script",cursive;font-size:24px;color:#2d4f8a;line-height:1}
+.bs-text{display:grid;gap:26px}
+#bs-titel{font-size:clamp(30px,3.2vw,44px)}
+.umfang{display:grid;border-top:2px solid var(--graphit)}
+.umfang div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--linie)}
+.umfang svg{width:26px;height:26px;margin-top:2px}
+.umfang h3{margin-bottom:4px}
+.umfang p{font-size:16px;color:var(--grau)}
+.anlaesse h3{margin-bottom:10px}
+.anlass{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.anlass li{border:1.5px solid var(--graphit);padding:8px 14px;border-radius:40px;font-size:15.5px;font-weight:600}
+
+/* Person */
+.person-band{background:var(--beton)}
+.person{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
+.portrait{position:relative}
+.portrait img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px}
+.portrait .stempel{position:absolute;right:-14px;bottom:28px;background:var(--gelb);color:var(--graphit);padding:14px 18px;font-weight:700;font-stretch:112%;line-height:1.2;font-size:16px;border-radius:2px;max-width:15em}
+.person-text{display:grid;gap:20px}
+.person-text p{color:#3a3e44}
+.weg-liste{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.weg-liste li{position:relative;padding:12px 0 12px 26px;border-top:1px solid var(--linie);font-size:16px;font-weight:600}
+.weg-liste li::before{content:"";position:absolute;left:0;top:19px;width:12px;height:12px;border:2px solid var(--graphit);transform:rotate(45deg)}
+
+/* Gebiet */
+.gebiet{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(32px,5vw,80px);align-items:center}
+.karte{background:var(--asphalt);border-radius:3px;overflow:hidden}
+.karte svg{display:block;width:100%;height:auto}
+.orte{display:grid;margin-top:8px;border-top:1px solid #4b5056}
+.orte div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:14px 0;border-bottom:1px solid #4b5056}
+.orte b{color:#fff;font-stretch:112%}
+.orte span{color:#b4b7bb;white-space:nowrap;font-size:15px}
+
+/* Kontakt */
+.kontakt{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:start}
+.direkt{display:grid;gap:22px}
+.kanal{display:grid;gap:2px;padding:16px 0;border-top:1px solid var(--linie);text-decoration:none}
+.kanal span{font-size:15px;color:var(--grau)}
+.kanal b{font-size:clamp(20px,2vw,25px);font-stretch:112%;font-weight:700}
+.kanal:hover b{text-decoration:underline;text-decoration-color:var(--gelb);text-decoration-thickness:3px;text-underline-offset:5px}
+.formular{background:var(--weiss);border:1px solid var(--linie);border-top:6px solid var(--gelb);padding:clamp(20px,3vw,36px);display:grid;gap:18px}
+.formular h3{font-size:24px}
+.wahl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1.5px solid var(--graphit);border-radius:2px}
+.wahl label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 10px;font-weight:650;font-size:16px;cursor:pointer}
+.wahl label+label{border-left:1.5px solid var(--graphit)}
+.wahl input{position:absolute;opacity:0;pointer-events:none}
+.wahl label:has(input:checked){background:var(--graphit);color:#fff}
+.wahl label:has(input:focus-visible){outline:3px solid var(--gelb);outline-offset:2px}
+.reihe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.formular label.f{display:grid;gap:6px;font-size:15px;font-weight:600}
+.formular input[type=text],.formular input[type=email],.formular input[type=tel],.formular textarea{font:inherit;font-size:16px;font-weight:400;padding:12px 14px;border:1.5px solid #a9a6a0;border-radius:2px;background:#fff;color:var(--ink);width:100%}
+.formular textarea{min-height:130px;resize:vertical}
+.formular input:focus,.formular textarea:focus{outline:none;border-color:var(--graphit);box-shadow:0 0 0 3px rgba(242,183,5,.45)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--grau)}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--graphit);flex:none}
+.meldung{font-size:15px;font-weight:600;padding:12px 14px;background:#f6edcc;border-left:4px solid var(--gelb)}
+
+/* Fuß */
+.fuss{background:#17191c;color:#b4b7bb;font-size:15px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.fuss-grid{display:grid;grid-template-columns:minmax(0,4fr) repeat(3,minmax(0,2fr));gap:32px}
+.fuss .logo{width:220px;height:auto;filter:invert(1)}
+.fuss h4{color:#fff;font-size:15px;margin:0 0 10px;font-stretch:112%}
+.fuss a{text-decoration:none}
+.fuss a:hover{color:#fff}
+.fuss ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fuss-unten{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:44px;padding-top:20px;border-top:1px solid #33363a;font-size:14px}
+.mobil-leiste{display:none}
+
+@media (max-width:1000px){
+  .nav{display:none}
+  .bereiche{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bereich:nth-child(3){padding-left:0;border-left:0}
+  .bereich:nth-child(n+3){border-top:1px solid #4b5056}
+  .achse,.gz{grid-template-columns:minmax(0,11em) minmax(0,1fr)}
+}
+@media (max-width:820px){
+  .hero,.schild-grid,.bl-kopf,.bs-grid,.person,.gebiet,.kontakt{grid-template-columns:minmax(0,1fr)}
+  .hero-text{display:contents}
+  .hero{gap:22px}
+  .hero .ort{order:1}.hero h1{order:2}.hero .lead{order:3}.foto{order:4;min-height:0;aspect-ratio:4/4.4}.wege{order:5}
+  .blatt{position:static}
+  .schild{order:2}
+  .portrait{max-width:520px}
+  .portrait .stempel{right:12px}
+  .fuss-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fuss-grid>div:first-child{grid-column:1/-1}
+}
+@media (max-width:600px){
+  body{font-size:16px;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .kopf .btn{display:none}
+  .marke img{width:50px}
+  .bereiche,.weg-liste,.reihe{grid-template-columns:minmax(0,1fr)}
+  .bereich,.bereich+.bereich{padding-left:0;border-left:0;border-top:1px solid #4b5056}
+  .bereich:first-child{border-top:0}
+  .achse,.gz{grid-template-columns:minmax(0,1fr)}
+  .gz{gap:6px}
+  .achse .lbl{display:none}
+  .achse .t span:nth-child(even){visibility:hidden}
+  .zeile{grid-template-columns:minmax(0,1fr);gap:0;padding:11px 16px}
+  .schild .tkopf{padding:14px 16px}
+  .schild .tkopf img{width:48px}
+  .felder{grid-template-columns:minmax(0,1fr)}
+  .mobil-leiste{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--graphit);padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));gap:8px}
+  .mobil-leiste a{display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:700;text-decoration:none;border-radius:2px;background:var(--gelb);color:var(--graphit)}
+  .mobil-leiste a+a{background:#3c4046;color:#fff}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pfeil" viewBox="0 0 20 20"><path d="M3 10h13M11 4.5 16.5 10 11 15.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  </defs>
+</svg>
+
+<header class="kopf">
+  <div class="wrap">
+    <a class="marke" href="#start" aria-label="Oleg Dorn, zur Startseite">
+      <img src="logo/od-zeichen.svg" alt="" width="120" height="64">
+      <div><b>Oleg Dorn</b><span>Bausachverständiger</span></div>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="#bauleitung">Bauleitung</a>
+      <a href="#bauschaden">Bauschadenbewertung</a>
+      <a href="#person">Zur Person</a>
+      <a href="#gebiet">Einsatzgebiet</a>
+    </nav>
+    <a class="btn" href="#kontakt">Anfrage stellen</a>
+  </div>
+</header>
+
+<main id="start">
+  <section class="band" style="padding-top:clamp(28px,4vw,56px)">
+    <div class="wrap hero">
+      <div class="hero-text">
+        <p class="ort"><i></i>Bremerhaven, Cuxhaven, Bremen und Umgebung</p>
+        <h1>Ich schaue genau hin, bevor es teuer wird.</h1>
+        <p class="lead">Bauleiter und DEKRA-zertifizierter Sachverständiger für Bauschadenbewertung im Hochbau. Über 15 Jahre Erfahrung auf der Baustelle, vom eigenen Bauunternehmen bis zum Projektmanagement.</p>
+        <nav class="wege" aria-label="Worum geht es bei Ihnen?">
+          <a class="weg" href="#bauleitung">
+            <div><small>Sie bauen, sanieren oder bauen um</small><strong>Bauleitung &amp; Projektkoordination</strong></div>
+            <span class="kreis"><svg class="pfeil"><use href="#pfeil"/></svg></span>
+          </a>
+          <a class="weg" href="#bauschaden">
+            <div><small>Sie haben einen Schaden am Gebäude</small><strong>Bauschadenbewertung</strong></div>
+            <span class="kreis"><svg class="pfeil"><use href="#pfeil"/></svg></span>
+          </a>
+        </nav>
+      </div>
+      <figure class="foto" style="margin:0">
+        <img src="img/oleg-dorn-stehend.webp" alt="Oleg Dorn, Bauleiter und Sachverständiger" width="880" height="1173">
+        <figcaption><b>Oleg Dorn</b>Bauingenieur, Bauleiter, DEKRA-zertifizierter Sachverständiger</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band schild-band" aria-labelledby="schild-titel">
+    <div class="wrap schild-grid">
+      <div class="schild-text">
+        <h2 id="schild-titel">Ein Ansprechpartner für Ihr Bauvorhaben.</h2>
+        <p class="lead">Auf jedem Bauschild steht, wer verantwortlich ist. Bei mir sind das keine wechselnden Namen: Ich begleite Ihr Projekt selbst, von der ersten Besichtigung bis zur Abnahme, und bewerte Schäden mit dem Blick des Praktikers.</p>
+        <p><a class="btn dunkel" href="#kontakt">Projekt besprechen <svg class="pfeil"><use href="#pfeil"/></svg></a></p>
+      </div>
+      <div class="schild" role="img" aria-label="Bauschild: Bauleitung und Sachverständiger Oleg Dorn">
+        <div class="tafel">
+          <div class="tkopf"><img src="logo/od-zeichen.svg" alt="" width="120" height="64"><b>Hier baut man mit Plan.</b></div>
+          <div class="zeile"><span>Bauvorhaben</span><strong>Ihr Neubau, Umbau oder Ihre Sanierung</strong></div>
+          <div class="zeile"><span>Bauleitung</span><strong>Oleg Dorn</strong></div>
+          <div class="zeile"><span>Sachverständiger</span><strong>Oleg Dorn, DEKRA-zertifiziert für Bauschadenbewertung im Hochbau</strong></div>
+          <div class="zeile"><span>Bereiche</span><strong>Hochbau, Wohnungsbau, Sanierung, Innenausbau</strong></div>
+          <div class="zeile"><span>Erreichbar</span><strong>Telefon, E-Mail und WhatsApp</strong></div>
+        </div>
+        <i class="pfosten"></i><i class="pfosten"></i>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dunkel-band" id="bauleitung" aria-labelledby="bl-titel">
+    <div class="wrap">
+      <div class="bl-kopf">
+        <h2 id="bl-titel">Bauleitung &amp; Koordination</h2>
+        <p class="lead">Bauleitung, Bauüberwachung und Projektkoordination für Bauvorhaben in Bremerhaven, Cuxhaven, Bremen und Umgebung. Ich halte Termine, Gewerke und Qualität zusammen, damit Ihr Projekt nicht aus dem Plan läuft.</p>
+      </div>
+
+      <div class="plan" role="img" aria-label="Beispiel-Bauzeitenplan über acht Monate mit den Phasen der Bauleitung">
+        <div class="plan-kopf"><b>Bauzeitenplan, Beispiel Sanierung Mehrfamilienhaus</b><span>Monat 1 bis 8</span></div>
+        <div class="achse"><span class="lbl"></span><div class="t"><span>M1</span><span>M2</span><span>M3</span><span>M4</span><span>M5</span><span>M6</span><span>M7</span><span>M8</span></div></div>
+        <div id="plan-zeilen"></div>
+        <div class="plan-fuss"><span><i></i>Meine Leistung</span><span><i class="hell"></i>Ausführende Gewerke</span></div>
+      </div>
+
+      <div class="bereiche">
+        <div class="bereich"><h3>Hochbau</h3><p>Neubauten und Erweiterungen, vom Rohbau bis zur Übergabe.</p></div>
+        <div class="bereich"><h3>Wohnungsbau</h3><p>Ein- und Mehrfamilienhäuser für private und gewerbliche Bauherren.</p></div>
+        <div class="bereich"><h3>Sanierung</h3><p>Bauen im Bestand, mit Blick auf versteckte Schäden und Folgekosten.</p></div>
+        <div class="bereich"><h3>Innenausbau</h3><p>Koordination der Ausbaugewerke, Termine und Schnittstellen.</p></div>
+      </div>
+      <div class="bl-cta"><a class="btn" href="#kontakt" data-thema="bauleitung">Anfrage Bauleitung <svg class="pfeil"><use href="#pfeil"/></svg></a><span>Unverbindliches Erstgespräch</span></div>
+    </div>
+  </section>
+
+  <section class="band" id="bauschaden" aria-labelledby="bs-titel">
+    <div class="wrap bs-grid">
+      <div class="blatt" role="img" aria-label="Beispiel eines Befundblatts mit Skizze eines Risses im Mauerwerk">
+        <div class="blatt-kopf"><b>Schadensaufnahme</b><span>Befund 0427 · Blatt 1/6</span></div>
+        <div class="felder">
+          <div class="feld"><span>Objekt</span>Mehrfamilienhaus, Baujahr 1968</div>
+          <div class="feld"><span>Ortstermin</span>12.11.2026, 09:30 Uhr</div>
+          <div class="feld voll"><span>Schadensbild</span>Treppenförmiger Riss im Giebelmauerwerk, Breite bis 2,5 mm, Feuchtespuren im Sockel</div>
+          <div class="feld voll"><span>Beurteilung</span><span class="mark" style="display:inline;font-size:inherit;color:inherit">Setzungsbedingt, Ursache im Gründungsbereich prüfen</span></div>
+        </div>
+        <div class="skizze">
+          <svg viewBox="0 0 520 250" aria-hidden="true">
+            <defs><pattern id="stein" width="52" height="26" patternUnits="userSpaceOnUse"><path d="M0 .5H52M0 13.5H52M.5 0V13M26.5 13V26" stroke="#c9c6bf" fill="none"/></pattern></defs>
+            <rect x="20" y="20" width="400" height="190" fill="url(#stein)" stroke="#23262a" stroke-width="2"/>
+            <rect x="20" y="172" width="400" height="38" fill="#9aa6b2" opacity=".35"/>
+            <path d="M262 28 L262 46 L236 46 L236 72 L210 72 L210 98 L184 98 L184 124 L158 124 L158 150 L132 150 L132 168" fill="none" stroke="#23262a" stroke-width="3" stroke-linejoin="bevel"/>
+            <circle cx="210" cy="86" r="22" fill="none" stroke="#f2b705" stroke-width="4"/>
+            <path d="M228 72 L300 40" stroke="#23262a" stroke-width="1.5"/>
+            <text x="304" y="44" font-size="14" fill="#23262a" font-family="Archivo,Arial">w ≤ 2,5 mm</text>
+            <path d="M440 20 V210 M434 20 H446 M434 210 H446" stroke="#5b6067" stroke-width="1.5"/>
+            <text x="452" y="120" font-size="14" fill="#5b6067" font-family="Archivo,Arial">2,85 m</text>
+            <text x="28" y="196" font-size="13" fill="#23262a" font-family="Archivo,Arial">Feuchte Sockel 18 M-%</text>
+            <path d="M20 230 H420 M20 224 V236 M420 224 V236" stroke="#5b6067" stroke-width="1.5"/>
+            <text x="200" y="248" font-size="14" fill="#5b6067" font-family="Archivo,Arial">6,40 m</text>
+          </svg>
+        </div>
+        <div class="blatt-fuss"><span>Ansicht Giebel Nord, ohne Maßstab</span><span class="unterschrift">O. Dorn</span></div>
+      </div>
+
+      <div class="bs-text">
+        <h2 id="bs-titel">Bauschadenbewertung &amp; Sachverständigen&shy;leistungen</h2>
+        <p class="lead">Als DEKRA-zertifizierter Sachverständiger für Bauschadenbewertung im Hochbau unterstütze ich Bauherren, Eigentümer und Unternehmen bei der fachlichen Beurteilung, Dokumentation und Bewertung von Bauschäden.</p>
+        <div class="umfang">
+          <div><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" fill="#f2b705"/><path d="M7 13.5 11 17.5 19.5 8.5" fill="none" stroke="#23262a" stroke-width="2.6"/></svg><span><h3>Schadensaufnahme vor Ort</h3><p>Ich sehe mir den Schaden selbst an, messe, fotografiere und halte alles nachvollziehbar fest.</p></span></div>
+          <div><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" fill="#f2b705"/><path d="M7 13.5 11 17.5 19.5 8.5" fill="none" stroke="#23262a" stroke-width="2.6"/></svg><span><h3>Technische Dokumentation</h3><p>Befund, Fotos und Skizzen in einer klaren Dokumentation, die auch Dritte verstehen.</p></span></div>
+          <div><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" fill="#f2b705"/><path d="M7 13.5 11 17.5 19.5 8.5" fill="none" stroke="#23262a" stroke-width="2.6"/></svg><span><h3>Fachliche Beurteilung</h3><p>Einschätzung von Ursache, Umfang und sinnvollem weiteren Vorgehen.</p></span></div>
+        </div>
+        <div class="anlaesse">
+          <h3>Typische Anlässe</h3>
+          <ul class="anlass">
+            <li>Risse in Wand und Decke</li><li>Feuchtigkeit und Schimmel</li><li>Wasserschaden</li><li>Mängel vor der Abnahme</li><li>Schäden an Dach und Fassade</li><li>Hauskauf im Bestand</li>
+          </ul>
+        </div>
+        <p><a class="btn" href="#kontakt" data-thema="bauschaden">Anfrage Bauschadenbewertung <svg class="pfeil"><use href="#pfeil"/></svg></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band person-band" id="person" aria-labelledby="p-titel">
+    <div class="wrap person">
+      <div class="portrait">
+        <img src="img/oleg-dorn-portrait.webp" alt="Portrait Oleg Dorn" width="900" height="900" loading="lazy">
+        <div class="stempel">DEKRA-zertifizierter Sachverständiger für Bauschadenbewertung im Hochbau</div>
+      </div>
+      <div class="person-text">
+        <h2 id="p-titel">Praxis von der Baustelle. Bewertung mit Methode.</h2>
+        <p>Ich bin Oleg Dorn und seit über 15 Jahren im Bauwesen tätig. Meine berufliche Erfahrung umfasst die Selbstständigkeit mit einem eigenen Bauunternehmen, Bauleitung, Bauüberwachung und Projektmanagement im Hoch- und Tiefbau.</p>
+        <p>Ich verbinde praktische Bauerfahrung mit fachlicher Kompetenz, einer strukturierten Arbeitsweise und persönlicher Betreuung. Sie haben bei mir einen festen Ansprechpartner, der Ihr Projekt kennt.</p>
+        <ul class="weg-liste">
+          <li>Eigenes Bauunternehmen</li>
+          <li>Bauleitung und Bauüberwachung</li>
+          <li>Projektmanagement Hoch- und Tiefbau</li>
+          <li>DEKRA-Zertifizierung Bauschadenbewertung</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dunkel-band" id="gebiet" aria-labelledby="g-titel">
+    <div class="wrap gebiet">
+      <div class="karte">
+        <svg viewBox="0 0 560 520" role="img" aria-label="Karte des Einsatzgebiets an der Unterweser mit Cuxhaven, Bremerhaven und Bremen">
+          <defs><pattern id="wellen" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 6 Q3.5 2 7 6 T14 6" fill="none" stroke="#4a5d6d" stroke-width="1"/></pattern></defs>
+          <rect width="560" height="520" fill="#34383d"/>
+          <path d="M0 0 H560 V40 C500 58 450 70 390 74 C350 76 320 84 300 110 C285 135 280 165 262 190 C250 205 230 208 215 200 C190 186 150 170 110 168 C70 166 30 175 0 190 Z" fill="#2c3f4f"/>
+          <path d="M0 0 H560 V40 C500 58 450 70 390 74 C350 76 320 84 300 110 C285 135 280 165 262 190 C250 205 230 208 215 200 C190 186 150 170 110 168 C70 166 30 175 0 190 Z" fill="url(#wellen)"/>
+          <text x="40" y="70" font-size="17" fill="#8fa3b4" font-family="Archivo,Arial" font-style="italic">Nordsee</text>
+          <text x="440" y="40" font-size="15" fill="#8fa3b4" font-family="Archivo,Arial" font-style="italic">Elbe</text>
+          <path d="M240 196 C246 225 236 250 222 272 C206 298 196 330 205 360 C214 390 240 410 262 432 C280 450 300 470 330 486" fill="none" stroke="#4f6f88" stroke-width="7" stroke-linecap="round"/>
+          <text x="160" y="330" font-size="15" fill="#8fa3b4" font-family="Archivo,Arial" font-style="italic" transform="rotate(-70 160 330)">Weser</text>
+          <g stroke="#f2b705" stroke-width="1.5" stroke-dasharray="5 6" fill="none" opacity=".75">
+            <circle cx="350" cy="96" r="70"/><circle cx="262" cy="232" r="70"/><circle cx="330" cy="470" r="70"/>
+          </g>
+          <path d="M350 96 L262 232 L330 470" fill="none" stroke="#f2b705" stroke-width="2.5"/>
+          <g font-family="Archivo,Arial" font-weight="700" font-size="20" fill="#fff" paint-order="stroke" stroke="#34383d" stroke-width="5">
+            <circle cx="350" cy="96" r="9" fill="#f2b705" stroke="#23262a" stroke-width="3"/><text x="368" y="102">Cuxhaven</text>
+            <circle cx="262" cy="232" r="9" fill="#f2b705" stroke="#23262a" stroke-width="3"/><text x="282" y="238">Bremerhaven</text>
+            <circle cx="330" cy="470" r="9" fill="#f2b705" stroke="#23262a" stroke-width="3"/><text x="350" y="476">Bremen</text>
+          </g>
+          <g font-family="Archivo,Arial" font-size="14" fill="#c9cbcd" paint-order="stroke" stroke="#34383d" stroke-width="4">
+            <text x="318" y="170">ca. 45 km</text><text x="310" y="350">ca. 65 km</text>
+          </g>
+        </svg>
+      </div>
+      <div style="display:grid;gap:22px">
+        <h2 id="g-titel">Kurze Wege an der Unterweser.</h2>
+        <p class="lead">Mein Einsatzgebiet umfasst Bremerhaven, Cuxhaven, Bremen und die Umgebung. Für einen Ortstermin bin ich in der Regel schnell bei Ihnen.</p>
+        <div class="orte">
+          <div><b>Bremerhaven</b><span>Landkreis Cuxhaven, Wesermarsch</span></div>
+          <div><b>Cuxhaven</b><span>Küste und Hinterland</span></div>
+          <div><b>Bremen</b><span>Stadt und Umland</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="kontakt" aria-labelledby="k-titel">
+    <div class="wrap kontakt">
+      <div class="direkt">
+        <h2 id="k-titel">Kontakt &amp; Beratung</h2>
+        <p class="lead">Anfrage Bauleitung oder Bauschadenbewertung: Ich berate Sie persönlich und unverbindlich.</p>
+        <div>
+          <a class="kanal" href="tel:+4917612345678"><span>Telefon</span><b>+49 176 12345678</b></a>
+          <a class="kanal" href="https://wa.me/4917612345678"><span>WhatsApp</span><b>Nachricht schreiben</b></a>
+          <a class="kanal" href="mailto:kontakt@olegdorn.de"><span>E-Mail</span><b>kontakt@olegdorn.de</b></a>
+        </div>
+      </div>
+      <form class="formular" id="anfrage" novalidate>
+        <h3>Anfrage senden</h3>
+        <div class="wahl" role="radiogroup" aria-label="Worum geht es?">
+          <label><input type="radio" name="thema" id="thema-bl" value="bauleitung" checked>Bauleitung</label>
+          <label><input type="radio" name="thema" id="thema-bs" value="bauschaden">Bauschadenbewertung</label>
+        </div>
+        <div class="reihe">
+          <label class="f">Name<input type="text" id="f-name" name="name" autocomplete="name" required></label>
+          <label class="f">Telefon<input type="tel" id="f-tel" name="telefon" autocomplete="tel"></label>
+        </div>
+        <div class="reihe">
+          <label class="f">E-Mail<input type="email" id="f-mail" name="email" autocomplete="email" required></label>
+          <label class="f">Ort des Objekts<input type="text" id="f-ort" name="ort" placeholder="z. B. Bremerhaven"></label>
+        </div>
+        <label class="f"><span id="f-frage">Was ist geplant?</span><textarea id="f-text" name="nachricht" required></textarea></label>
+        <label class="check"><input type="checkbox" id="f-ds" required><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert werden. Hinweise in der Datenschutzerklärung.</span></label>
+        <p class="meldung" id="f-meldung" hidden></p>
+        <p><button class="btn" type="submit">Anfrage senden <svg class="pfeil"><use href="#pfeil"/></svg></button></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="band fuss">
+  <div class="wrap">
+    <div class="fuss-grid">
+      <div>
+        <img class="logo" src="logo/od-logo.svg" alt="Oleg Dorn Bausachverständiger" width="220" height="137">
+      </div>
+      <div><h4>Leistungen</h4><ul><li><a href="#bauleitung">Bauleitung</a></li><li><a href="#bauschaden">Bauschadenbewertung</a></li><li><a href="#gebiet">Einsatzgebiet</a></li></ul></div>
+      <div><h4>Kontakt</h4><ul><li>Oleg Dorn</li><li>+49 176 12345678</li><li>kontakt@olegdorn.de</li></ul></div>
+      <div><h4>Rechtliches</h4><ul><li><a href="#impressum">Impressum</a></li><li><a href="#datenschutz">Datenschutz</a></li></ul></div>
+    </div>
+    <div class="fuss-unten"><span>© 2026 Oleg Dorn · Sachverständigenbüro für Gebäudeschäden</span><span>Entwurf: Telefonnummer, E-Mail und Befundblatt sind Beispielinhalte.</span></div>
+  </div>
+</footer>
+
+<div class="mobil-leiste"><a href="tel:+4917612345678">Anrufen</a><a href="https://wa.me/4917612345678">WhatsApp</a></div>
+
+<script>
+{
+  const plan = [
+    {n:'Vorbereitung & Terminplan', b:[[0,1.2,'']], m:null},
+    {n:'Rohbau & Dach', b:[[1,2.6,'hell']], m:null},
+    {n:'Ausbaugewerke koordinieren', b:[[3.2,3.4,'']], m:null},
+    {n:'Bauüberwachung & Qualität', b:[[1,6.3,'']], m:null},
+    {n:'Abnahme & Mängelverfolgung', b:[[7.1,0.9,'']], m:null}
+  ];
+  const pct = v => (v / 8 * 100).toFixed(2) + '%';
+  document.getElementById('plan-zeilen').innerHTML = plan.map(z =>
+    '<div class="gz"><span class="n">' + z.n + '</span><div class="spur">' +
+    z.b.map(b => '<i class="balken ' + b[2] + '" style="left:' + pct(b[0]) + ';width:' + pct(b[1]) + '"></i>').join('') +
+    (z.m !== null ? '<i class="meilenstein" style="left:' + pct(z.m) + '"></i>' : '') +
+    '</div></div>').join('');
+
+  const form = document.getElementById('anfrage');
+  const frage = document.getElementById('f-frage');
+  const setThema = t => {
+    document.getElementById(t === 'bauschaden' ? 'thema-bs' : 'thema-bl').checked = true;
+    frage.textContent = t === 'bauschaden' ? 'Was für ein Schaden ist aufgetreten?' : 'Was ist geplant?';
+  };
+  form.addEventListener('change', e => { if (e.target.name === 'thema') setThema(e.target.value); });
+  document.querySelectorAll('[data-thema]').forEach(a => a.addEventListener('click', () => setThema(a.dataset.thema)));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const m = document.getElementById('f-meldung');
+    const fehlt = ['f-name','f-mail','f-text'].filter(id => !document.getElementById(id).value.trim());
+    if (fehlt.length || !document.getElementById('f-ds').checked) {
+      m.textContent = 'Bitte Name, E-Mail, Nachricht und die Einwilligung ausfüllen.';
+    } else {
+      m.textContent = 'Vorschau: Das Formular wird erst in der WordPress-Version verschickt.';
+    }
+    m.hidden = false;
+  });
+}
+</script>
