@@ -455,7 +455,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .spot .lbl { position: absolute; left: 18px; top: -16px; white-space: nowrap; background: #fff; color: var(--navy); border-radius: 3px; padding: 6px 10px; font-family: var(--font-head); font-weight: 700; font-size: .78rem; box-shadow: 0 6px 18px rgb(15 29 46 / .18); }
 .spot .lbl small { display: block; font-weight: 500; color: var(--muted); font-size: .68rem; letter-spacing: .04em; }
 .spot--left .lbl { left: auto; right: 18px; }
-@media (max-width: 620px) { .spot .lbl { white-space: normal; width: max-content; max-width: 40vw; font-size: .72rem; } .spot--left .lbl { left: 18px; right: auto; } }
+@media (max-width: 620px) { .spot .lbl { white-space: normal; width: max-content; max-width: 40vw; font-size: .72rem; } .spot--up .lbl { top: auto; bottom: 14px; } }
 @keyframes ping { 0% { box-shadow: 0 0 0 0 rgb(90 162 234 / .7); } 70%, 100% { box-shadow: 0 0 0 16px rgb(90 162 234 / 0); } }
 @media (prefers-reduced-motion: reduce) { .spot .dot { animation: none; } }
 @media (max-width: 860px) {
@@ -1311,7 +1311,7 @@ main { overflow-x: clip; }
           <div class="zmedia">
             <div class="dim"><i></i><span>Ortstermin</span><i></i></div>
             <div class="photo" data-photo="z-ortstermin"><div class="cap"><svg aria-hidden="true"><use href="#i-photo"/></svg>Foto: Fassade mit Fensteranschluss und Sockel</div></div>
-            <div class="spot spot--left" style="--x:63%;--y:62%"><span class="dot"></span><span class="lbl">Fensteranschluss<small>Messpunkt 1</small></span></div>
+            <div class="spot spot--left spot--up" style="--x:63%;--y:62%"><span class="dot"></span><span class="lbl">Fensteranschluss<small>Messpunkt 1</small></span></div>
             <div class="spot" style="--x:30%;--y:77%"><span class="dot"></span><span class="lbl">Sockel<small>Messpunkt 2</small></span></div>
           </div>
           <div class="zcopy">
@@ -1338,7 +1338,7 @@ main { overflow-x: clip; }
           <div class="zmedia">
             <div class="dim"><i></i><span>Baustelle</span><i></i></div>
             <div class="photo" data-photo="z-baustelle"><div class="cap"><svg aria-hidden="true"><use href="#i-photo"/></svg>Foto: Abdichtung am Sockel im Rohbau</div></div>
-            <div class="spot" style="--x:58%;--y:75%"><span class="dot"></span><span class="lbl">Sockelabdichtung<small>Bauphase Rohbau</small></span></div>
+            <div class="spot spot--left" style="--x:58%;--y:75%"><span class="dot"></span><span class="lbl">Sockelabdichtung<small>Bauphase Rohbau</small></span></div>
           </div>
           <div class="zcopy">
             <span class="kicker">Baubegleitung</span>
