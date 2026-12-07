@@ -21,7 +21,7 @@ const [src, out] = process.argv.slice(2).map(x => require('path').resolve(x));
         if (n.hasAttribute && n.hasAttribute('data-done')) {
           n.removeAttribute('data-done'); n.style.removeProperty('background-image');
           if (!n.getAttribute('style')) n.removeAttribute('style');
-          if ((n.getAttribute('aria-label') || '').startsWith('Beispielfoto')) { n.removeAttribute('aria-label'); n.removeAttribute('role'); }
+          if (!n.classList.contains('hero-photo') && /^(Beispielfoto|Symbolbild)/.test(n.getAttribute('aria-label') || '')) { n.removeAttribute('aria-label'); n.removeAttribute('role'); }
         }
       }
       c.querySelectorAll('#stars, #win').forEach(x => x.innerHTML = '');

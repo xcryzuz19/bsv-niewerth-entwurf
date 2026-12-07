@@ -1,0 +1,112 @@
+{
+ "hero": {
+  "file": "startbild-klinkerhaus.jpg",
+  "alt": "Klinker-Einfamilienhaus mit Vorgarten im Münsterland",
+  "quelle": "ki"
+ },
+ "about": {
+  "file": "maurer-kalksandstein.jpg",
+  "alt": "Maurerhände setzen einen Kalksandstein ins Mörtelbett",
+  "quelle": "ki"
+ },
+ "z-ortstermin": {
+  "file": "ortstermin-fassade-sockel.jpg",
+  "alt": "Hausfassade mit Fensteranschluss, Sockelputz und Kiesstreifen",
+  "quelle": "ki"
+ },
+ "z-ursache": {
+  "file": "feuchte-wand-salzrand.jpg",
+  "alt": "Durchfeuchtete Wand mit Salzrand und abplatzendem Putz",
+  "quelle": "pexels:14990894"
+ },
+ "z-baustelle": {
+  "file": "sockelabdichtung-rohbau.jpg",
+  "alt": "Schwarze Sockelabdichtung an einem Rohbau mit Kiesstreifen",
+  "quelle": "ki"
+ },
+ "z-mess": {
+  "file": "feuchtemessung-wand.jpg",
+  "alt": "Feuchtemessung an einer Wand mit Salzausblühungen",
+  "quelle": "ki"
+ },
+ "gebaeudeschaeden": {
+  "file": "riss-messung.jpg",
+  "alt": "Rissbreite wird an einer verputzten Wand gemessen",
+  "quelle": "ki"
+ },
+ "gebaeudeschaeden-2": {
+  "file": "schimmel-fenster.jpg",
+  "alt": "Schimmel in der Fensterecke mit Kondenswasser an der Scheibe",
+  "quelle": "ki"
+ },
+ "hauskaufberatung": {
+  "file": "hauskauf-klinker-coesfeld.jpg",
+  "alt": "Älteres Klinkerhaus mit Veranda in Coesfeld",
+  "quelle": "pexels:237356"
+ },
+ "hauskaufberatung-2": {
+  "file": "hauskauf-besichtigung.jpg",
+  "alt": "Besichtigung einer leeren Wohnung",
+  "quelle": "pexels:7937330"
+ },
+ "gutachten": {
+  "file": "gutachten-unterlagen.jpg",
+  "alt": "Pläne und Unterlagen auf dem Schreibtisch",
+  "quelle": "pexels:6615095"
+ },
+ "gutachten-2": {
+  "file": "gutachten-wasserwaage.jpg",
+  "alt": "Prüfung einer Wand mit der Wasserwaage",
+  "quelle": "pexels:7937762"
+ },
+ "bauueberwachung": {
+  "file": "rohbau-dachstuhl.jpg",
+  "alt": "Rohbau mit Kalksandsteinwänden und neuem Dachstuhl",
+  "quelle": "pexels:8491084"
+ },
+ "bauueberwachung-2": {
+  "file": "rohbau-kontrolle.jpg",
+  "alt": "Kontrolle der Leitungsführung im Rohbau",
+  "quelle": "pexels:8961701"
+ },
+ "schlichtung": {
+  "file": "schlichtung-gespraech.jpg",
+  "alt": "Gespräch über Pläne am Tisch",
+  "quelle": "pexels:3862135"
+ },
+ "schlichtung-2": {
+  "file": "schlichtung-ortstermin.jpg",
+  "alt": "Gemeinsamer Ortstermin in einer Wohnung",
+  "quelle": "pexels:7641868"
+ },
+ "energieberatung": {
+  "file": "energie-daemmung-geruest.jpg",
+  "alt": "Fassadendämmung an einem eingerüsteten Wohnhaus",
+  "quelle": "pexels:5511085"
+ },
+ "energieberatung-2": {
+  "file": "energie-waermepumpe.jpg",
+  "alt": "Wärmepumpe im Garten vor einem Klinkerhaus",
+  "quelle": "pexels:38067300"
+ },
+ "leckageortung": {
+  "file": "leckortung-bad.jpg",
+  "alt": "Feuchtemessung auf dem Fliesenboden im Bad",
+  "quelle": "ki"
+ },
+ "leckageortung-2": {
+  "file": "leitung-geoeffnet.jpg",
+  "alt": "Gezielt geöffnete Wand mit freigelegten Wasserleitungen",
+  "quelle": "ki"
+ },
+ "thermografie": {
+  "file": "thermografie-fassade.jpg",
+  "alt": "Wärmebildkamera vor einem Haus im Winter",
+  "quelle": "ki"
+ },
+ "thermografie-2": {
+  "file": "thermografie-fenster.jpg",
+  "alt": "Wärmebildkamera am Fenster im Innenraum",
+  "quelle": "ki"
+ }
+}
