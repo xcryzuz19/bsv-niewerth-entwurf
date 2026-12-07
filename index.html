@@ -390,6 +390,29 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .statement .sig .ph-sig { width: 56px; height: 56px; border-radius: 50%; border: 1px dashed var(--ph); background: var(--ph-bg); flex: none; display: grid; place-items: center; font-size: .6rem; color: var(--ph); text-align: center; }
 .statement .sig b { color: var(--ink); font-family: var(--font-head); display: block; }
 @media (max-width: 820px) { .statement { grid-template-columns: minmax(0, 1fr); } }
+/* Porträts von André */
+.ava { width: 56px; height: 56px; border-radius: 50%; flex: none; display: block; background: var(--navy-2) center / cover no-repeat; }
+.ava--s { width: 40px; height: 40px; }
+.ava--l { width: 68px; height: 68px; }
+.statement-side { display: grid; gap: 24px; align-content: start; }
+.statement-photo { aspect-ratio: 4 / 5; border-radius: var(--r); background: var(--navy) center top / cover no-repeat; box-shadow: 0 24px 48px -28px rgb(15 29 46 / .6); }
+.statement .sig .sig-ava { display: none; }
+@media (max-width: 820px) { .statement-photo, .statement .sig .sig-mark { display: none; } .statement .sig .sig-ava { display: block; width: 64px; height: 64px; } }
+.page-hero.page-hero--about .wrap { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; padding-bottom: 0; }
+.page-hero--about .page-hero-copy { align-self: center; padding-bottom: clamp(48px, 7vw, 96px); }
+/* Hintergrund des Porträts = Navy der Seite; "lighten" lässt die Dachlinie durchscheinen */
+.hero-portrait { width: 100%; max-width: 440px; aspect-ratio: 4 / 5; justify-self: end; background: var(--navy) center top / cover no-repeat; mix-blend-mode: lighten; }
+@media (max-width: 860px) { .page-hero.page-hero--about .wrap { grid-template-columns: minmax(0, 1fr); } .page-hero--about .page-hero-copy { padding-bottom: 4px; } .hero-portrait { justify-self: center; max-width: 360px; } }
+.byline { display: flex; align-items: center; gap: 12px; }
+.byline .ava { border: 2px solid rgb(255 255 255 / .25); }
+.author-head { display: flex; align-items: center; gap: 16px; }
+.author-head > div { display: grid; gap: 2px; }
+.ccard--person { grid-template-columns: 68px 1fr; border-color: rgb(31 94 166 / .35); }
+.ccard-sub { display: block; color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.kb-person { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.kb-person .ava { border: 2px solid rgb(255 255 255 / .2); }
+.kb-person b { display: block; font-family: var(--font-head); }
+.kb-person small { color: var(--on-navy-muted); font-size: .9rem; }
 
 /* Leistungskacheln */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
@@ -1262,11 +1285,11 @@ main { overflow-x: clip; }
     </section>
     <section class="section">
       <div class="wrap statement">
-        <span class="kicker">Mein Anspruch</span>
+        <div class="statement-side"><span class="kicker">Mein Anspruch</span><div class="statement-photo" data-photo="andre-start"></div></div>
         <div>
           <blockquote>Mit technischem Fachwissen und langjähriger Baupraxis <em>gehe ich Schäden auf den Grund</em>. Ich erläutere Ihnen die Zusammenhänge und zeige auf, welche Maßnahmen sinnvoll und erforderlich sind.</blockquote>
           <p class="statement-text">Als Maurer- und Stahlbetonbauermeister und Sachverständiger für Schäden an Gebäuden verbinde ich fachliche Kompetenz mit langjähriger Praxis als Bauleiter im Hochbau, im schlüsselfertigen Wohnungsbau und beim Bauen im Bestand.</p>
-          <div class="sig"><span class="sig-mark" aria-hidden="true"><svg viewBox="0 0 34 34"><path d="M3 15 L17 5 L31 15" fill="none" stroke="#5aa2ea" stroke-width="3.4"/><text x="17" y="29" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="11.5" fill="#fff">BSV</text></svg></span><div><b>André Niewerth</b>TÜV-zertifizierter Sachverständiger für Schäden an Gebäuden · Geprüfter Betriebswirt (HwO) · Maurer- und Stahlbetonbauermeister</div></div>
+          <div class="sig"><span class="ava sig-ava" data-photo="andre-avatar"></span><span class="sig-mark" aria-hidden="true"><svg viewBox="0 0 34 34"><path d="M3 15 L17 5 L31 15" fill="none" stroke="#5aa2ea" stroke-width="3.4"/><text x="17" y="29" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="11.5" fill="#fff">BSV</text></svg></span><div><b>André Niewerth</b>TÜV-zertifizierter Sachverständiger für Schäden an Gebäuden · Geprüfter Betriebswirt (HwO) · Maurer- und Stahlbetonbauermeister</div></div>
         </div>
       </div>
     </section>
@@ -1430,19 +1453,20 @@ main { overflow-x: clip; }
 
   <!-- ================= ÜBER MICH ================= -->
   <div data-page="ueber-mich">
-    <section class="page-hero page-hero--plain">
+    <section class="page-hero page-hero--about">
       <svg class="bgroof" viewBox="0 0 600 260" aria-hidden="true"><path d="M10 250 L300 20 L590 250"/></svg>
       <div class="wrap"><div class="page-hero-copy">
         <div class="crumbs"><a href="#start">Start</a><span>/</span><span>Über mich</span></div>
         <h1>Bauhandwerk als Fundament. <span class="blue">Erfahrung als Maßstab.</span></h1>
         <p>Ein Gebäude beurteilen zu können, setzt Wissen voraus. Zu verstehen, wie es gebaut wurde, braucht auch praktische Erfahrung. Beides prägt meinen beruflichen Weg und meine Arbeit als Sachverständiger.</p>
-      </div></div>
+      </div>
+      <div class="hero-portrait" data-photo="andre-ueber"></div></div>
     </section>
     <section class="section">
       <div class="wrap about-grid">
         <div class="zmedia">
-          <div class="dim"><i></i><span>Aus der Praxis</span><i></i></div>
-          <div class="photo" data-photo="about"><div class="cap"><svg aria-hidden="true"><use href="#i-photo"/></svg>Porträtfoto, gern bei der Arbeit</div></div>
+          <div class="dim"><i></i><span>André Niewerth</span><i></i></div>
+          <div class="photo" data-photo="about"><div class="cap"><svg aria-hidden="true"><use href="#i-photo"/></svg>Porträtfoto</div></div>
         </div>
         <div class="intro-text">
           <div class="isec"><span class="kicker">Über mich</span><h2>André Niewerth</h2>
@@ -1501,6 +1525,7 @@ main { overflow-x: clip; }
     <section class="section section--soft">
       <div class="wrap contact-grid">
         <div class="ccards">
+          <div class="ccard ccard--person"><span class="ava ava--l" data-photo="andre-avatar"></span><div><small>Ihr Ansprechpartner</small><b>André Niewerth</b><span class="ccard-sub">Sachverständiger für Schäden an Gebäuden. Ich melde mich persönlich bei Ihnen.</span></div></div>
           <div class="ccard"><span class="qi"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><div><small>Telefon</small><b>0179 6933684</b></div></div>
           <a class="ccard ccard--link" href="https://wa.me/491796933684?text=Hallo%20Herr%20Niewerth%2C%20ich%20habe%20eine%20Frage%20zu%20einem%20Bauschaden%3A%20" target="_blank" rel="noopener"><span class="qi"><svg aria-hidden="true"><use href="#i-wa"/></svg></span><div><small>WhatsApp, gern mit Fotos</small><b>0179 6933684</b></div></a>
           <div class="ccard"><span class="qi"><svg aria-hidden="true"><use href="#i-mail"/></svg></span><div><small>E-Mail</small><b>info@bsv-niewerth.de</b></div></div>
@@ -1544,7 +1569,7 @@ main { overflow-x: clip; }
       <h2>Verbraucherstreitbeilegung</h2>
       <p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
       <h2>Bildnachweis</h2>
-      <p>Die Fotos auf dieser Website sind Beispielbilder, bis eigene Aufnahmen aus meinen Ortsterminen vorliegen. Ein Teil stammt von Pexels (pexels.com, Pexels-Lizenz), ein Teil sind mit künstlicher Intelligenz erzeugte Symbolbilder. Sie zeigen keine Objekte meiner Auftraggeber.</p>
+      <p>Die Porträtfotos zeigen mich selbst. Die übrigen Fotos sind Beispielbilder, bis eigene Aufnahmen aus meinen Ortsterminen vorliegen. Ein Teil stammt von Pexels (pexels.com, Pexels-Lizenz), ein Teil sind mit künstlicher Intelligenz erzeugte Symbolbilder. Sie zeigen keine Objekte meiner Auftraggeber.</p>
       <h2>Haftung für Inhalte und Links</h2>
       <p>Die Inhalte dieser Seiten wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität kann ich jedoch keine Gewähr übernehmen. Für Inhalte verlinkter externer Seiten sind ausschließlich deren Betreiber verantwortlich.</p>
     </div></section>
@@ -1577,7 +1602,7 @@ main { overflow-x: clip; }
 <section class="contact-band" id="kontaktband">
   <svg class="bigroof" viewBox="0 0 600 300" aria-hidden="true"><path d="M20 290 L300 40 L580 290"/></svg>
   <div class="wrap">
-    <div><h2 id="kb-h">Klarheit beginnt mit einem Gespräch.</h2><p id="kb-p">Schildern Sie mir Ihr Anliegen. Ich freue mich auf Ihre Anfrage.</p><p class="kb-wa"><svg aria-hidden="true"><use href="#i-wa"/></svg>Lieber per WhatsApp? <a href="https://wa.me/491796933684?text=Hallo%20Herr%20Niewerth%2C%20ich%20habe%20eine%20Frage%20zu%20einem%20Bauschaden%3A%20" target="_blank" rel="noopener">Schreiben Sie mir dort</a>, gern mit Fotos.</p></div>
+    <div><div class="kb-person"><span class="ava ava--l" data-photo="andre-avatar"></span><span><b>André Niewerth</b><small>Ihr Sachverständiger in Borken</small></span></div><h2 id="kb-h">Klarheit beginnt mit einem Gespräch.</h2><p id="kb-p">Schildern Sie mir Ihr Anliegen. Ich freue mich auf Ihre Anfrage.</p><p class="kb-wa"><svg aria-hidden="true"><use href="#i-wa"/></svg>Lieber per WhatsApp? <a href="https://wa.me/491796933684?text=Hallo%20Herr%20Niewerth%2C%20ich%20habe%20eine%20Frage%20zu%20einem%20Bauschaden%3A%20" target="_blank" rel="noopener">Schreiben Sie mir dort</a>, gern mit Fotos.</p></div>
     <div class="cboxes">
       <a class="cbox" href="tel:+491796933684"><svg aria-hidden="true"><use href="#i-phone"/></svg><div><b>0179 6933684</b><small>Persönlich für Sie da</small></div></a>
       <a class="cbox" href="#kontakt" id="kb-cta"><svg aria-hidden="true"><use href="#i-mail"/></svg><div><b id="kb-b">Anfrage senden</b><small id="kb-s">info@bsv-niewerth.de</small></div></a>
@@ -2133,7 +2158,7 @@ function artikelPage(a) {
       <div class="crumbs"><a href="#start">Start</a><span>/</span><a href="#ratgeber">Ratgeber</a><span>/</span><span>${a.h1.split(":")[0]}</span></div>
       <h1>${a.h1}</h1>
       <p>${a.lead}</p>
-      <p class="byline">Von <a href="#ueber-mich">André Niewerth</a>, Sachverständiger für Schäden an Gebäuden · Aktualisiert am ${RATGEBER_STAND} · ${a.min} Min. Lesezeit</p>
+      <p class="byline"><span class="ava ava--s" data-photo="andre-avatar"></span><span>Von <a href="#ueber-mich">André Niewerth</a>, Sachverständiger für Schäden an Gebäuden · Aktualisiert am ${RATGEBER_STAND} · ${a.min} Min. Lesezeit</span></p>
     </div></div>
   </section>
   <section class="section"><div class="wrap intro-grid">
@@ -2142,7 +2167,7 @@ function artikelPage(a) {
       ${(a.print || clFor("art", a.slug).length) ? `<div class="art-actions">${clFor("art", a.slug).map(c => clLink(c)).join("")}${a.print ? `<button type="button" class="btn btn--outline print-btn" data-print>Seite drucken</button>` : ""}</div>` : ""}
       <nav class="toc" aria-label="Inhalt"><b>Inhalt</b><ol>${a.secs.map(([h]) => `<li><a href="#${slugId(h)}" data-toc>${h}</a></li>`).join("")}</ol></nav>
       ${a.secs.map(([h, ps]) => `<div class="isec" id="${slugId(h)}"><h2>${h}</h2>${ps.map(para).join("")}</div>` + (a.tool && a.tool[0] === h ? TOOLS[a.tool[1]] : "")).join("")}
-      <aside class="author" aria-label="Über den Autor"><span class="author-k">Über den Autor</span><b>André Niewerth</b><p>Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland), Maurer- und Stahlbetonbauermeister und Geprüfter Betriebswirt (HwO). Seit seiner Maurerlehre 1997 am Bau, heute mit eigenem Sachverständigenbüro in Borken.</p><div class="author-links"><a href="#ueber-mich">Mehr über mich&nbsp;→</a><a href="https://www.certipedia.com/quality_marks/0217466933?locale=de" target="_blank" rel="noopener">Zertifikat beim TÜV prüfen&nbsp;→</a></div></aside>
+      <aside class="author" aria-label="Über den Autor"><div class="author-head"><span class="ava ava--l" data-photo="andre-avatar"></span><div><span class="author-k">Über den Autor</span><b>André Niewerth</b></div></div><p>Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland), Maurer- und Stahlbetonbauermeister und Geprüfter Betriebswirt (HwO). Seit seiner Maurerlehre 1997 am Bau, heute mit eigenem Sachverständigenbüro in Borken.</p><div class="author-links"><a href="#ueber-mich">Mehr über mich&nbsp;→</a><a href="https://www.certipedia.com/quality_marks/0217466933?locale=de" target="_blank" rel="noopener">Zertifikat beim TÜV prüfen&nbsp;→</a></div></aside>
     </article>
     <aside class="facts-box" aria-label="Hilfe vom Sachverständigen">
       <h3>${c[1]}</h3>
@@ -2790,14 +2815,15 @@ if (REDUCED || !io) document.querySelectorAll(".finder, .map-wrap").forEach(el =
 })();
 
 /* Beispielfotos (Pexels und KI-Symbolbilder), bis Andrés eigene Fotos fertig sind; Quelle: _quelle/fotos, Einbau mit tools/fotos.py */
-const PHOTOS = {"hero":{"src":"img/8e884ee17467.webp","alt":"Klinker-Einfamilienhaus mit Vorgarten im Münsterland","quelle":"ki"},"about":{"src":"img/9a99950e338d.webp","alt":"Maurerhände setzen einen Kalksandstein ins Mörtelbett","quelle":"ki"},"z-ortstermin":{"src":"img/0dc36443b6ff.webp","alt":"Hausfassade mit Fensteranschluss, Sockelputz und Kiesstreifen","quelle":"ki"},"z-ursache":{"src":"img/1f1ffc65e888.webp","alt":"Durchfeuchtete Wand mit Salzrand und abplatzendem Putz","quelle":"pexels:14990894"},"z-baustelle":{"src":"img/c95cdff2f650.webp","alt":"Schwarze Sockelabdichtung an einem Rohbau mit Kiesstreifen","quelle":"ki"},"z-mess":{"src":"img/64a37feb46e1.webp","alt":"Feuchtemessung an einer Wand mit Salzausblühungen","quelle":"ki"},"gebaeudeschaeden":{"src":"img/3be6a704deb0.webp","alt":"Rissbreite wird an einer verputzten Wand gemessen","quelle":"ki"},"gebaeudeschaeden-2":{"src":"img/a75193bb5a6d.webp","alt":"Schimmel in der Fensterecke mit Kondenswasser an der Scheibe","quelle":"ki"},"hauskaufberatung":{"src":"img/fbe420a11644.webp","alt":"Älteres Klinkerhaus mit Veranda in Coesfeld","quelle":"pexels:237356"},"hauskaufberatung-2":{"src":"img/6f0959630d58.webp","alt":"Besichtigung einer leeren Wohnung","quelle":"pexels:7937330"},"gutachten":{"src":"img/5ae3deae01d0.webp","alt":"Pläne und Unterlagen auf dem Schreibtisch","quelle":"pexels:6615095"},"gutachten-2":{"src":"img/5988eee0f7c2.webp","alt":"Prüfung einer Wand mit der Wasserwaage","quelle":"pexels:7937762"},"bauueberwachung":{"src":"img/ac51d2bdb125.webp","alt":"Rohbau mit Kalksandsteinwänden und neuem Dachstuhl","quelle":"pexels:8491084"},"bauueberwachung-2":{"src":"img/b66ba33464a3.webp","alt":"Kontrolle der Leitungsführung im Rohbau","quelle":"pexels:8961701"},"schlichtung":{"src":"img/5642655b0152.webp","alt":"Gespräch über Pläne am Tisch","quelle":"pexels:3862135"},"schlichtung-2":{"src":"img/cea825329326.webp","alt":"Gemeinsamer Ortstermin in einer Wohnung","quelle":"pexels:7641868"},"energieberatung":{"src":"img/c0a7ed7a5e19.webp","alt":"Fassadendämmung an einem eingerüsteten Wohnhaus","quelle":"pexels:5511085"},"energieberatung-2":{"src":"img/6915a34b4311.webp","alt":"Wärmepumpe im Garten vor einem Klinkerhaus","quelle":"pexels:38067300"},"leckageortung":{"src":"img/703ed19e5b6b.webp","alt":"Feuchtemessung auf dem Fliesenboden im Bad","quelle":"ki"},"leckageortung-2":{"src":"img/d0cc6050e81e.webp","alt":"Gezielt geöffnete Wand mit freigelegten Wasserleitungen","quelle":"ki"},"thermografie":{"src":"img/cc743aeb61bd.webp","alt":"Wärmebildkamera vor einem Haus im Winter","quelle":"ki"},"thermografie-2":{"src":"img/0ba771a64c88.webp","alt":"Wärmebildkamera am Fenster im Innenraum","quelle":"ki"}};
+const PHOTOS = {"hero":{"src":"img/8e884ee17467.webp","alt":"Klinker-Einfamilienhaus mit Vorgarten im Münsterland","quelle":"ki"},"about":{"src":"img/c8e1de947c8c.webp","alt":"André Niewerth, Sachverständiger für Schäden an Gebäuden","quelle":"andre"},"z-ortstermin":{"src":"img/0dc36443b6ff.webp","alt":"Hausfassade mit Fensteranschluss, Sockelputz und Kiesstreifen","quelle":"ki"},"z-ursache":{"src":"img/1f1ffc65e888.webp","alt":"Durchfeuchtete Wand mit Salzrand und abplatzendem Putz","quelle":"pexels:14990894"},"z-baustelle":{"src":"img/c95cdff2f650.webp","alt":"Schwarze Sockelabdichtung an einem Rohbau mit Kiesstreifen","quelle":"ki"},"z-mess":{"src":"img/64a37feb46e1.webp","alt":"Feuchtemessung an einer Wand mit Salzausblühungen","quelle":"ki"},"gebaeudeschaeden":{"src":"img/3be6a704deb0.webp","alt":"Rissbreite wird an einer verputzten Wand gemessen","quelle":"ki"},"gebaeudeschaeden-2":{"src":"img/a75193bb5a6d.webp","alt":"Schimmel in der Fensterecke mit Kondenswasser an der Scheibe","quelle":"ki"},"hauskaufberatung":{"src":"img/1eac2ceedcfc.webp","alt":"Modernes Einfamilienhaus mit weißer Putzfassade, großen Fenstern und Flachdach","quelle":"ki"},"hauskaufberatung-2":{"src":"img/1d6b49bfe961.webp","alt":"Helle, leere Neubauwohnung mit Prüfprotokoll auf dem Boden","quelle":"ki"},"gutachten":{"src":"img/f892528aef90.webp","alt":"Grundriss mit Lesebrille, Maßband und Stift auf dem Schreibtisch","quelle":"pexels:4792480"},"gutachten-2":{"src":"img/96ec173b275b.webp","alt":"Zollstock und Zimmermannsbleistift auf einem staubigen Estrich","quelle":"pexels:88733"},"bauueberwachung":{"src":"img/ac51d2bdb125.webp","alt":"Rohbau mit Kalksandsteinwänden und neuem Dachstuhl","quelle":"pexels:8491084"},"bauueberwachung-2":{"src":"img/eb52f1439c38.webp","alt":"Kreuzlinienlaser auf einem Stativ prüft Maße und Fluchten in einem Neubau","quelle":"ki"},"schlichtung":{"src":"img/ccd7a01d2547.webp","alt":"Justitia-Figur mit Waage als Sinnbild für eine faire Einigung","quelle":"pexels:8112199"},"schlichtung-2":{"src":"img/6bcbad415940.webp","alt":"Runder Besprechungstisch mit Bauplänen und zwei Kaffeetassen","quelle":"ki"},"energieberatung":{"src":"img/c0a7ed7a5e19.webp","alt":"Fassadendämmung an einem eingerüsteten Wohnhaus","quelle":"pexels:5511085"},"energieberatung-2":{"src":"img/6915a34b4311.webp","alt":"Wärmepumpe im Garten vor einem Klinkerhaus","quelle":"pexels:38067300"},"leckageortung":{"src":"img/323c8cfeb725.webp","alt":"Wärmebildkamera auf einem Stativ in einem gefliesten Bad mit Dusche","quelle":"ki"},"leckageortung-2":{"src":"img/d0cc6050e81e.webp","alt":"Gezielt geöffnete Wand mit freigelegten Wasserleitungen","quelle":"ki"},"thermografie":{"src":"img/cc743aeb61bd.webp","alt":"Wärmebildkamera vor einem Haus im Winter","quelle":"ki"},"thermografie-2":{"src":"img/f725d3fa9e74.webp","alt":"Wärmebildkamera auf einem Stativ vor einem Fenster","quelle":"ki"},"andre-ueber":{"src":"img/f5cf1aedcc8a.webp","alt":"André Niewerth, Bausachverständiger aus Borken","quelle":"andre"},"andre-start":{"src":"img/777093442076.webp","alt":"André Niewerth, Maurer- und Stahlbetonbauermeister und Sachverständiger","quelle":"andre"},"andre-avatar":{"src":"img/fc8063b77f1e.webp","alt":"André Niewerth","quelle":"andre"}};
 function applyPhotos(scope, heroOnly) {
   scope.querySelectorAll(heroOnly ? ".hero-photo[data-photo]" : "[data-photo]").forEach(el => {
     const f = PHOTOS[el.dataset.photo]; if (!f || el.dataset.done) return;
     el.dataset.done = "1";
     el.style.backgroundImage = `url("${f.src}")`;
     if (el.classList.contains("hero-photo")) return;
-    el.classList.add("has-img"); el.setAttribute("role", "img"); el.setAttribute("aria-label", (f.quelle === "ki" ? "Symbolbild: " : "Beispielfoto: ") + (f.alt || ""));
+    if (el.classList.contains("ava")) { el.setAttribute("aria-hidden", "true"); return; }
+    el.classList.add("has-img"); el.setAttribute("role", "img"); el.setAttribute("aria-label", (f.quelle === "ki" ? "Symbolbild: " : /^pexels/.test(f.quelle) ? "Beispielfoto: " : "") + (f.alt || ""));
   });
 }
 applyPhotos(document, document.documentElement.classList.contains("intro-on"));
