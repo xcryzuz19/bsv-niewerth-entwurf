@@ -5,9 +5,9 @@
   "quelle": "ki"
  },
  "about": {
-  "file": "maurer-kalksandstein.jpg",
-  "alt": "Maurerhände setzen einen Kalksandstein ins Mörtelbett",
-  "quelle": "ki"
+  "file": "andre-about.jpg",
+  "alt": "André Niewerth, Sachverständiger für Schäden an Gebäuden",
+  "quelle": "andre"
  },
  "z-ortstermin": {
   "file": "ortstermin-fassade-sockel.jpg",
@@ -40,24 +40,24 @@
   "quelle": "ki"
  },
  "hauskaufberatung": {
-  "file": "hauskauf-klinker-coesfeld.jpg",
-  "alt": "Älteres Klinkerhaus mit Veranda in Coesfeld",
-  "quelle": "pexels:237356"
+  "file": "hauskauf-modernes-haus.jpg",
+  "alt": "Modernes Einfamilienhaus mit weißer Putzfassade, großen Fenstern und Flachdach",
+  "quelle": "ki"
  },
  "hauskaufberatung-2": {
-  "file": "hauskauf-besichtigung.jpg",
-  "alt": "Besichtigung einer leeren Wohnung",
-  "quelle": "pexels:7937330"
+  "file": "hauskauf-neubauwohnung.jpg",
+  "alt": "Helle, leere Neubauwohnung mit Prüfprotokoll auf dem Boden",
+  "quelle": "ki"
  },
  "gutachten": {
-  "file": "gutachten-unterlagen.jpg",
-  "alt": "Pläne und Unterlagen auf dem Schreibtisch",
-  "quelle": "pexels:6615095"
+  "file": "gutachten-grundriss.jpg",
+  "alt": "Grundriss mit Lesebrille, Maßband und Stift auf dem Schreibtisch",
+  "quelle": "pexels:4792480"
  },
  "gutachten-2": {
-  "file": "gutachten-wasserwaage.jpg",
-  "alt": "Prüfung einer Wand mit der Wasserwaage",
-  "quelle": "pexels:7937762"
+  "file": "gutachten-zollstock.jpg",
+  "alt": "Zollstock und Zimmermannsbleistift auf einem staubigen Estrich",
+  "quelle": "pexels:88733"
  },
  "bauueberwachung": {
   "file": "rohbau-dachstuhl.jpg",
@@ -65,19 +65,19 @@
   "quelle": "pexels:8491084"
  },
  "bauueberwachung-2": {
-  "file": "rohbau-kontrolle.jpg",
-  "alt": "Kontrolle der Leitungsführung im Rohbau",
-  "quelle": "pexels:8961701"
+  "file": "bauueberwachung-laser.jpg",
+  "alt": "Kreuzlinienlaser auf einem Stativ prüft Maße und Fluchten in einem Neubau",
+  "quelle": "ki"
  },
  "schlichtung": {
-  "file": "schlichtung-gespraech.jpg",
-  "alt": "Gespräch über Pläne am Tisch",
-  "quelle": "pexels:3862135"
+  "file": "schlichtung-justitia.jpg",
+  "alt": "Justitia-Figur mit Waage als Sinnbild für eine faire Einigung",
+  "quelle": "pexels:8112199"
  },
  "schlichtung-2": {
-  "file": "schlichtung-ortstermin.jpg",
-  "alt": "Gemeinsamer Ortstermin in einer Wohnung",
-  "quelle": "pexels:7641868"
+  "file": "schlichtung-besprechungstisch.jpg",
+  "alt": "Runder Besprechungstisch mit Bauplänen und zwei Kaffeetassen",
+  "quelle": "ki"
  },
  "energieberatung": {
   "file": "energie-daemmung-geruest.jpg",
@@ -90,8 +90,8 @@
   "quelle": "pexels:38067300"
  },
  "leckageortung": {
-  "file": "leckortung-bad.jpg",
-  "alt": "Feuchtemessung auf dem Fliesenboden im Bad",
+  "file": "leckortung-waermebild-bad.jpg",
+  "alt": "Wärmebildkamera auf einem Stativ in einem gefliesten Bad mit Dusche",
   "quelle": "ki"
  },
  "leckageortung-2": {
@@ -105,8 +105,23 @@
   "quelle": "ki"
  },
  "thermografie-2": {
-  "file": "thermografie-fenster.jpg",
-  "alt": "Wärmebildkamera am Fenster im Innenraum",
+  "file": "thermografie-kamera-stativ.jpg",
+  "alt": "Wärmebildkamera auf einem Stativ vor einem Fenster",
   "quelle": "ki"
+ },
+ "andre-ueber": {
+  "file": "andre-ueber.jpg",
+  "alt": "André Niewerth, Bausachverständiger aus Borken",
+  "quelle": "andre"
+ },
+ "andre-start": {
+  "file": "andre-start.jpg",
+  "alt": "André Niewerth, Maurer- und Stahlbetonbauermeister und Sachverständiger",
+  "quelle": "andre"
+ },
+ "andre-avatar": {
+  "file": "andre-avatar.jpg",
+  "alt": "André Niewerth",
+  "quelle": "andre"
  }
 }
