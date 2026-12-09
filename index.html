@@ -425,7 +425,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ccard--person .ava { width: 72px; height: 72px; }
 .ccard-sub { display: block; color: var(--muted); font-size: .9rem; margin-top: 2px; }
 .kb-person { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-.kb-person .ava { border: 2px solid rgb(255 255 255 / .2); }
+.kb-person .ava { box-shadow: 0 0 0 3px var(--navy), 0 0 0 5px rgb(255 255 255 / .22); margin: 5px; }
 .kb-person b { display: block; font-family: var(--font-head); }
 .kb-person small { color: var(--on-navy-muted); font-size: .9rem; }
 
@@ -1535,15 +1535,15 @@ main { overflow-x: clip; }
             <b>Sachverständiger für Schäden an Gebäuden</b><span>persCert TÜV Rheinland · Prüfzeichen-ID 0217466933 · gültig bis 27.04.2029</span>
             <span class="go">Bei TÜV Rheinland prüfen <span class="arrow">↗</span></span>
           </a>
-          <button class="cert" type="button" data-zoom="img/df76bfbf4a47.webp">
-            <span class="cert-img"><img src="img/df76bfbf4a47.webp" alt="Urkunde Geprüfter Betriebswirt nach der Handwerksordnung"></span>
-            <b>Geprüfter Betriebswirt (HwO)</b><span>Anerkannter Fortbildungsabschluss · Handwerkskammer Münster, 2017</span>
-            <span class="go">Urkunde ansehen <span class="arrow">→</span></span>
-          </button>
           <button class="cert" type="button" data-zoom="img/287825b40449.webp">
             <span class="cert-img"><img src="img/287825b40449.webp" alt="Meisterbrief der Handwerkskammer Münster im Maurer- und Betonbauer-Handwerk"></span>
             <b>Maurer- und Stahlbetonbauermeister</b><span>Meisterbrief im Maurer- und Betonbauer-Handwerk · Handwerkskammer Münster, 27.05.2015</span>
             <span class="go">Meisterbrief ansehen <span class="arrow">→</span></span>
+          </button>
+          <button class="cert" type="button" data-zoom="img/df76bfbf4a47.webp">
+            <span class="cert-img"><img src="img/df76bfbf4a47.webp" alt="Urkunde Geprüfter Betriebswirt nach der Handwerksordnung"></span>
+            <b>Geprüfter Betriebswirt (HwO)</b><span>Anerkannter Fortbildungsabschluss · Handwerkskammer Münster, 2017</span>
+            <span class="go">Urkunde ansehen <span class="arrow">→</span></span>
           </button>
         </div>
       </div>
