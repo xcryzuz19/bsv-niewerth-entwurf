@@ -1,19 +1,22 @@
 // Erzeugt alle Checklisten (CHECKLISTEN in startseite.html) als PDF (A4).
 // Aufruf: node pdfs.js <startseite.html> <theme-ordner (Schriften/CSS)> <ausgabe>
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const [SRC, THEME, OUT] = process.argv.slice(2).map(x => path.resolve(x));
 fs.mkdirSync(path.join(OUT, 'pdf'), { recursive: true });
 const plain = h => h.replace(/<[^>]+>/g, '');
-const table = (cols, rows, widths = []) => `<table><tr>${cols.map((c, i) => `<th${widths[i] ? ` style="width:${widths[i]}"` : ''}>${c}</th>`).join('')}</tr>${rows.map(r => `<tr>${cols.map((_, i) => `<td>${r[i] || ''}</td>`).join('')}</tr>`).join('')}</table>`;
+const table = (cols, rows, widths = []) => `<table><thead><tr>${cols.map((c, i) => `<th${widths[i] ? ` style="width:${widths[i]}"` : ''}>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map((_, i) => `<td>${r[i] || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const empty = n => Array.from({ length: n }, () => []);
+// Jede Liste füllt ihre letzte Seite bis unten: n = Anzahl leerer Zeilen bzw. Linien (wird unten ermittelt)
+const lines = n => `<div class="lines">${'<i></i>'.repeat(n)}</div>`;
+const NEUBAU = ['Erdarbeiten und Gründung', 'Bodenplatte und Abdichtung', 'Kellerwände und Perimeterdämmung', 'Rohbau', 'Dachstuhl und Dach', 'Fenster und Außentüren', 'Rohinstallation Haustechnik', 'Dämmung und Luftdichtheit', 'Innenputz und Trockenbau', 'Estrich', 'Bad und Abdichtung', 'Fassade und Sockel', 'Abnahme'];
 const EXTRA = {
-  notes: () => `<section class="tab"><h2>Notizen</h2><div class="lines">${'<i></i>'.repeat(9)}</div></section>`,
-  maengel: () => `<section class="tab"><h2>Mängel für das Protokoll</h2>${table(['Nr.', 'Ort', 'Beschreibung des Mangels', 'Frist'], empty(9), ['30px', '110px', '', '70px'])}</section>`,
-  neubau: () => `<section class="tab"><h2>Meine Prüftermine</h2>${table(['Prüftermin', 'geplant am', 'geprüft am', 'Ergebnis / Auffälligkeiten'], ['Bodenplatte und Abdichtung', 'Rohbau', 'Dach', 'Vor dem Verputzen', 'Vor dem Estrich', 'Abnahme'].map(x => [x]).concat(empty(2)), ['150px', '72px', '72px', ''])}</section>`,
-  riss: () => `<section class="tab"><h2>Messungen</h2>${table(['Datum', 'Stelle', 'Breite (mm)', 'Länge (cm)', 'Foto-Nr.', 'Bemerkung'], empty(14), ['62px', '150px', '62px', '62px', '50px', ''])}</section>`,
-  klima: () => `<section class="tab"><h2>Protokoll</h2>${table(['Datum', 'Uhrzeit', 'Raum', 'Temp. °C', 'Feuchte %', 'gelüftet (Min.)', 'Bemerkung'], empty(30), ['58px', '46px', '82px', '48px', '52px', '56px', ''])}</section>`,
-  wasser: () => `<section class="tab"><h2>Wichtige Kontakte</h2><div class="contacts"><div><b>Versicherung</b><span>Telefon</span><span>Versicherungsnummer</span><span>Schadennummer</span></div><div><b>Vermieter / Hausverwaltung</b><span>Name</span><span>Telefon</span></div><div><b>Installateur</b><span>Name</span><span>Telefon</span></div><div><b>Sachverständiger / Leckageortung</b><em>André Niewerth · 0179 6933684</em><em>info@bsv-niewerth.de</em></div></div></section>`
+  notes: n => `<section class="tab"><h2>Notizen</h2>${lines(4 + n)}</section>`,
+  maengel: n => `<section class="tab"><h2>Mängel für das Protokoll</h2>${table(['Nr.', 'Ort', 'Beschreibung des Mangels', 'Frist'], empty(4 + n), ['30px', '110px', '', '70px'])}</section>`,
+  neubau: n => `<section class="tab"><h2>Meine Prüftermine</h2>${table(['Prüftermin', 'geplant am', 'geprüft am', 'Ergebnis / Auffälligkeiten'], NEUBAU.map(x => [x]).concat(empty(n)), ['170px', '68px', '68px', ''])}</section>`,
+  riss: n => `<section class="tab"><h2>Messungen</h2>${table(['Datum', 'Stelle', 'Breite (mm)', 'Länge (cm)', 'Foto-Nr.', 'Bemerkung'], empty(6 + n), ['62px', '150px', '62px', '62px', '50px', ''])}</section>`,
+  klima: n => `<section class="tab"><h2>Protokoll</h2>${table(['Datum', 'Uhrzeit', 'Raum', 'Temp. °C', 'Feuchte %', 'gelüftet (Min.)', 'Bemerkung'], empty(10 + n), ['58px', '46px', '82px', '48px', '52px', '56px', ''])}</section>`,
+  wasser: n => `<section class="tab"><h2>Wichtige Kontakte</h2><div class="contacts"><div><b>Versicherung</b><span>Telefon</span><span>Versicherungsnummer</span><span>Schadennummer</span></div><div><b>Vermieter / Hausverwaltung</b><span>Name</span><span>Telefon</span></div><div><b>Installateur</b><span>Name</span><span>Telefon</span></div><div><b>Sachverständiger / Leckageortung</b><em>André Niewerth · 0179 6933684</em><em>info@bsv-niewerth.de</em></div></div></section>`
 };
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
@@ -21,8 +24,9 @@ const EXTRA = {
   const list = await p.evaluate(() => CHECKLISTEN.map(c => ({ ...c, secs: c.secs() })));
   const brand = await p.evaluate(() => document.querySelector('header .brand').outerHTML);
   for (const c of list) {
+    const more = c.more ? `<div class="gewerke"><h2 class="gewerke-k">${c.moreTitle}</h2>${c.more.map(([h, items]) => `<section><h3>${h}</h3><ul>${items.map(i => `<li><span class="box"></span><span>${i}</span></li>`).join('')}</ul></section>`).join('')}</div>` : '';
     const blocks = c.secs.map(([h, items]) => `<section><h2>${plain(h)}</h2><ul>${items.map(i => `<li><span class="box"></span><span>${i}</span></li>`).join('')}</ul></section>`).join('');
-    const html = `<html><head><meta charset="utf-8"><title>${c.title} – BSV Niewerth</title><link rel="stylesheet" href="file://${THEME}/assets/site.css"><style>
+    const html = n => `<html><head><meta charset="utf-8"><title>${c.title} – BSV Niewerth</title><link rel="stylesheet" href="file://${THEME}/assets/site.css"><style>
       html { background:#fff !important; }
       :root { --logo-ink:#12305b; --logo-accent:#2f78c4; --logo-accent-2:#1f5ea6; }
       body { margin:0; background:#fff; color:#14233a; font-family:var(--font-body); font-size:10.5pt; line-height:1.4; padding:0 !important; }
@@ -50,18 +54,32 @@ const EXTRA = {
       .contacts em { font-style:normal; font-weight:600; font-size:9.5pt; }
       .cta { margin-top:14px; border:1px solid #d9e0e8; border-radius:4px; padding:10px 12px; display:flex; justify-content:space-between; gap:16px; break-inside:avoid; font-size:9.5pt; }
       .cta b { font-family:var(--font-head); color:#12305b; display:block; }
+      .gewerke { display:grid; grid-template-columns:1fr 1fr; gap:4px 22px; margin-top:12px; }
+      .gewerke section { margin-top:4px; }
+      .gewerke h3 { font-size:9.5pt; color:#1f5ea6; margin:0 0 4px; font-family:var(--font-head); }
+      .gewerke ul { gap:2px; font-size:9.5pt; }
+      .gewerke-k { grid-column:1 / -1; font-size:11.5pt; color:#12305b; margin:0; padding-bottom:3px; border-bottom:1px solid #d9e0e8; }
     </style></head><body>
       <div class="top">${brand}<small>Checkliste zum Ausdrucken</small></div>
       <h1>${c.title}</h1>
       <div class="kurz">${c.text}</div>
       <div class="fields">${c.fields.map(f => `<span>${f}</span>`).join('')}</div>
-      ${blocks}${EXTRA[c.extra]()}
-      ${c.extra === 'wasser' ? '' : `<div class="cta"><div><b>Fragen dazu? Ich helfe Ihnen gern.</b>André Niewerth, Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland), Maurer- und Stahlbetonbauermeister</div><div style="text-align:right;white-space:nowrap"><b>0179 6933684</b>info@bsv-niewerth.de<br>bsv-niewerth.de</div></div>`}
+      ${blocks}${more}${EXTRA[c.extra](n)}
+      ${c.extra === 'wasser' ? '' : `<div class="cta"><div><b>Fragen dazu? Ich helfe Ihnen gern.</b>André Niewerth, Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland), Geprüfter Betriebswirt (HwO), Maurer- und Stahlbetonbauermeister</div><div style="text-align:right;white-space:nowrap"><b>0179 6933684</b>info@bsv-niewerth.de<br>bsv-niewerth.de</div></div>`}
     </body></html>`;
-    const tpl = path.join(THEME, '_pdf.html'); fs.writeFileSync(tpl, html);
-    await p.goto('file://' + tpl); await p.evaluate(() => document.fonts.ready);
-    await p.pdf({ path: path.join(OUT, 'pdf', c.file), format: 'A4', printBackground: true, margin: { top: '16mm', bottom: '18mm', left: '15mm', right: '15mm' },
-      displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:7pt;color:#8a96a6;width:100%;padding:0 15mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>BSV Niewerth · Bau-Sachverständigenbüro · Propst-Pricking-Str. 16 · 46325 Borken · bsv-niewerth.de</span><span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span></div>' });
+    const tpl = path.join(THEME, '_pdf.html'), dest = path.join(OUT, 'pdf', c.file);
+    const make = async n => {
+      fs.writeFileSync(tpl, html(n));
+      await p.goto('file://' + tpl); await p.evaluate(() => document.fonts.ready);
+      await p.pdf({ path: dest, format: 'A4', printBackground: true, margin: { top: '16mm', bottom: '18mm', left: '15mm', right: '15mm' },
+        displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:7pt;color:#8a96a6;width:100%;padding:0 15mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>BSV Niewerth · Bau-Sachverständigenbüro · Propst-Pricking-Str. 16 · 46325 Borken · bsv-niewerth.de</span><span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span></div>' });
+      return +/Pages:\s+(\d+)/.exec(execFileSync('pdfinfo', [dest]).toString())[1];
+    };
+    const target = Math.max(c.pages || 1, await make(0));
+    let lo = 0, hi = 80;
+    while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (await make(mid) <= target) lo = mid; else hi = mid - 1; }
+    const pages = await make(lo);
+    console.log(c.file, pages + ' Seite(n), ' + lo + ' Zeilen ergänzt' + (pages !== c.pages ? '  ACHTUNG: pages in CHECKLISTEN ist ' + c.pages : ''));
     fs.unlinkSync(tpl);
   }
   await b.close(); console.log(list.length, 'PDFs erzeugt');

@@ -104,7 +104,14 @@ js = cut(js, 'document.getElementById("kontaktformular").addEventListener("submi
     if (!form.reportValidity()) return;
     const old = btn.innerHTML; btn.disabled = true; btn.textContent = "Wird gesendet …";
     try {
-      const r = await fetch(BSV.rest, { method: "POST", body: new FormData(form), credentials: "same-origin" });
+      const fd = new FormData(form), inp = form.querySelector('input[type="file"]');
+      if (inp && inp.files.length) {
+        btn.textContent = "Fotos werden vorbereitet …";
+        const small = await shrinkPhotos(inp.files);
+        fd.delete(inp.name); small.forEach(f => fd.append(inp.name, f, f.name));
+        btn.textContent = "Wird gesendet …";
+      }
+      const r = await fetch(BSV.rest, { method: "POST", body: fd, credentials: "same-origin" });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.message || "");
       form.reset(); if (ts) ts.value = Math.floor(Date.now() / 1000);

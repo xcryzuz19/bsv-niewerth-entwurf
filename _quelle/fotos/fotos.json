@@ -6,7 +6,7 @@
  },
  "about": {
   "file": "andre-about.jpg",
-  "alt": "André Niewerth, Sachverständiger für Schäden an Gebäuden",
+  "alt": "André Niewerth, Sachverständiger für Schäden an Gebäuden, im Porträt",
   "quelle": "andre"
  },
  "z-ortstermin": {
@@ -59,13 +59,13 @@
   "alt": "Zollstock und Zimmermannsbleistift auf einem staubigen Estrich",
   "quelle": "pexels:88733"
  },
- "bauueberwachung": {
+ "baubegleitung": {
   "file": "rohbau-dachstuhl.jpg",
   "alt": "Rohbau mit Kalksandsteinwänden und neuem Dachstuhl",
   "quelle": "pexels:8491084"
  },
- "bauueberwachung-2": {
-  "file": "bauueberwachung-laser.jpg",
+ "baubegleitung-2": {
+  "file": "baubegleitung-laser.jpg",
   "alt": "Kreuzlinienlaser auf einem Stativ prüft Maße und Fluchten in einem Neubau",
   "quelle": "ki"
  },
@@ -111,12 +111,12 @@
  },
  "andre-ueber": {
   "file": "andre-ueber.jpg",
-  "alt": "André Niewerth, Bausachverständiger aus Borken",
+  "alt": "André Niewerth am Logo seines Bausachverständigenbüros",
   "quelle": "andre"
  },
  "andre-start": {
   "file": "andre-start.jpg",
-  "alt": "André Niewerth, Maurer- und Stahlbetonbauermeister und Sachverständiger",
+  "alt": "André Niewerth, Sachverständiger für Schäden an Gebäuden aus Borken",
   "quelle": "andre"
  },
  "andre-avatar": {
