@@ -125,12 +125,12 @@ def scene(p, vb, tf, *, card=False, sub=None, dim=1.0, flare=(-390, 390), glow=N
 
 # Über mich: Aufbau wie Andrés Bild (er lehnt mit dem Arm auf dem Dach)
 HP = scene("hp", (1536, 1024), "translate(1015 660) scale(1.2)",
-           sub=(88, 33, 652), glow=(1015, 430, 640), beam=(1015, 660 - 293.78*1.2, 190),
+           sub=(88, 33, 652), glow=(1015, 430, 640), 
            person=(142, 87, 831, 1024), contact=(772, 432, 62, 9, -26))
 # Startseite: Logo mittig hinter ihm, Buchstaben gedämpft (wie Andrés zweites Bild)
 sc = 1.4
 ST = scene("st", (1000, 1000), f"translate({500 - 49*sc:.1f} 520) scale({sc})", card=True, dim=.55,
-           flare=(-420, 480), glow=(455, 330, 560), beam=(500 - 49*sc, 520 - 293.78*sc, 150),
+           flare=(-420, 480), glow=(455, 330, 560), 
            person=(500 - 425 * 1234 / 1570, 150, 500 + 425 * 1234 / 1570, 1000))
 
 old_hp = '<div class="hero-portrait" data-photo="andre-ueber"></div>'
