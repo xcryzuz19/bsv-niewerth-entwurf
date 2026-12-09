@@ -114,9 +114,8 @@ def scene(p, vb, tf, *, card=False, sub=None, dim=1.0, flare=(-390, 390), glow=N
     cx = (f0 + f1) / 2 if not card else 0
     a(f'<g class="ls-pulse"><ellipse cx="{cx}" cy="{fy}" rx="110" ry="7" fill="url(#{p}hs)"/><ellipse cx="{cx}" cy="{fy}" rx="22" ry="12" fill="url(#{p}hs)"/></g>')
     a(f'<g class="ls-glint"><ellipse cx="0" cy="{fy}" rx="46" ry="3.2" fill="url(#{p}hs)"/></g>')
-    # Funkeln: am Glas der Lupe und auf dem First
-    for i, (x, y, r) in enumerate([(MX + 22, MY - 30, 15), (0, -293.78, 19)]):
-        a(f'<g class="ls-star ls-star--{i}" transform="translate({x} {y})"><ellipse rx="{r}" ry="1.3" fill="#e6f3ff"/><ellipse rx="1.3" ry="{r}" fill="#e6f3ff"/><circle r="{r*.32:.1f}" fill="url(#{p}hs)"/></g>')
+    # sanfter Lichtpunkt auf dem Rand der Lupe (ohne Strahlenkreuz)
+    a(f'<g class="ls-star" transform="translate({MX + 24} {MY - 29})"><circle r="9" fill="url(#{p}hs)"/></g>')
     a("</g></svg>")
     # ---------- André, freigestellt ----------
     x0, y0, x1, y1 = person
@@ -126,12 +125,12 @@ def scene(p, vb, tf, *, card=False, sub=None, dim=1.0, flare=(-390, 390), glow=N
 
 # Über mich: Aufbau wie Andrés Bild (er lehnt mit dem Arm auf dem Dach)
 HP = scene("hp", (1536, 1024), "translate(1015 660) scale(1.2)",
-           sub=(88, 33, 652), glow=(1030, 430, 640), beam=(1035, 250, 150, 300),
+           sub=(88, 33, 652), glow=(1015, 430, 640), beam=(1015, 250, 150, 300),
            person=(142, 87, 831, 1024), contact=(772, 432, 62, 9, -26))
 # Startseite: Logo mittig hinter ihm, Buchstaben gedämpft (wie Andrés zweites Bild)
 sc = 1.4
 ST = scene("st", (1000, 1000), f"translate({500 - 49*sc:.1f} 520) scale({sc})", card=True, dim=.55,
-           flare=(-420, 480), glow=(500, 330, 560), beam=(500, 150, 150, 260),
+           flare=(-420, 480), glow=(455, 330, 560), beam=(500 - 49*sc, 150, 150, 260),
            person=(500 - 425 * 1234 / 1570, 150, 500 + 425 * 1234 / 1570, 1000))
 
 old_hp = '<div class="hero-portrait" data-photo="andre-ueber"></div>'
