@@ -14,19 +14,20 @@ const EXTRA = {
   notes: n => `<section class="tab"><h2>Notizen</h2>${lines(4 + n)}</section>`,
   maengel: n => `<section class="tab"><h2>Mängel für das Protokoll</h2>${table(['Nr.', 'Ort', 'Beschreibung des Mangels', 'Frist'], empty(4 + n), ['30px', '110px', '', '70px'])}</section>`,
   neubau: n => `<section class="tab"><h2>Meine Prüftermine</h2>${table(['Prüftermin', 'geplant am', 'geprüft am', 'Ergebnis / Auffälligkeiten'], NEUBAU.map(x => [x]).concat(empty(n)), ['170px', '68px', '68px', ''])}</section>`,
-  riss: n => `<section class="tab"><h2>Messungen</h2>${table(['Datum', 'Stelle', 'Breite (mm)', 'Länge (cm)', 'Foto-Nr.', 'Bemerkung'], empty(6 + n), ['62px', '150px', '62px', '62px', '50px', ''])}</section>`,
+  riss: n => `<section class="tab"><h2>Messungen</h2>${table(['Datum', 'Riss-Nr. / Stelle', 'Breite (mm)', 'Länge (cm)', 'Temp. °C', 'Foto-Nr.', 'Bemerkung'], empty(6 + n), ['60px', '140px', '56px', '56px', '50px', '46px', ''])}</section>`,
+  bautagebuch: n => `<section class="tab"><h2>Bautagebuch</h2>${table(['Datum, Uhrzeit, Wetter', 'Firmen und Personen', 'Arbeiten und Lieferungen', 'Auffälligkeiten, Mängel, Absprachen', 'Foto-Nr.'], empty(4 + n), ['92px', '96px', '', '', '46px'])}</section>`,
   klima: n => `<section class="tab"><h2>Protokoll</h2>${table(['Datum', 'Uhrzeit', 'Raum', 'Temp. °C', 'Feuchte %', 'gelüftet (Min.)', 'Bemerkung'], empty(10 + n), ['58px', '46px', '82px', '48px', '52px', '56px', ''])}</section>`,
-  wasser: n => `<section class="tab"><h2>Wichtige Kontakte</h2><div class="contacts"><div><b>Versicherung</b><span>Telefon</span><span>Versicherungsnummer</span><span>Schadennummer</span></div><div><b>Vermieter / Hausverwaltung</b><span>Name</span><span>Telefon</span></div><div><b>Installateur</b><span>Name</span><span>Telefon</span></div><div><b>Sachverständiger / Leckageortung</b><em>André Niewerth · 0179 6933684</em><em>info@bsv-niewerth.de</em></div></div></section>`
+  wasser: n => `<section class="tab"><h2>Wichtige Kontakte</h2><div class="contacts"><div><b>Versicherung</b><span>Telefon</span><span>Versicherungsnummer</span><span>Schadennummer</span></div><div><b>Vermieter / Hausverwaltung</b><span>Name</span><span>Telefon</span></div><div><b>Installateur</b><span>Name</span><span>Telefon</span></div><div><b>Sachverständiger / Leckageortung</b><em>André Niewerth · 0179 6933684</em><em>info@bsv-niewerth.de</em></div></div></section><section class="tab"><h2>Ablauf für die Versicherung</h2>${table(['Datum, Uhrzeit', 'Was ist passiert, was wurde gemacht?', 'Wer?', 'Foto-Nr.'], empty(3 + n), ['92px', '', '110px', '50px'])}</section>`
 };
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   await p.goto('file://' + SRC + '#start'); await p.waitForTimeout(3000);
-  const list = await p.evaluate(() => CHECKLISTEN.map(c => ({ ...c, secs: c.secs() })));
+  const list = await p.evaluate(() => CHECKLISTEN.map(c => ({ ...c, n: clCount(c) })));
   const brand = await p.evaluate(() => document.querySelector('header .brand').outerHTML);
   for (const c of list) {
-    const more = c.more ? `<div class="gewerke"><h2 class="gewerke-k">${c.moreTitle}</h2>${c.more.map(([h, items]) => `<section><h3>${h}</h3><ul>${items.map(i => `<li><span class="box"></span><span>${i}</span></li>`).join('')}</ul></section>`).join('')}</div>` : '';
-    const blocks = c.secs.map(([h, items]) => `<section><h2>${plain(h)}</h2><ul>${items.map(i => `<li><span class="box"></span><span>${i}</span></li>`).join('')}</ul></section>`).join('');
-    const html = n => `<html><head><meta charset="utf-8"><title>${c.title} – BSV Niewerth</title><link rel="stylesheet" href="file://${THEME}/assets/site.css"><style>
+    const online = 'bsv-niewerth.de/checklisten/' + c.slug.replace('checkliste-', '') + '/';
+    const blocks = `<div class="secs">${c.secs.map(([h, items]) => `<section><h2>${plain(h)}</h2><ul>${items.map(i => `<li><span class="box"></span><span>${i}</span></li>`).join('')}</ul></section>`).join('')}</div>`;
+    const html = n => `<html><head><meta charset="utf-8"><title>${c.seo[0]} – BSV Niewerth Bausachverständiger</title><link rel="stylesheet" href="file://${THEME}/assets/site.css"><style>
       html { background:#fff !important; }
       :root { --logo-ink:#12305b; --logo-accent:#2f78c4; --logo-accent-2:#1f5ea6; }
       body { margin:0; background:#fff; color:#14233a; font-family:var(--font-body); font-size:10.5pt; line-height:1.4; padding:0 !important; }
@@ -39,6 +40,13 @@ const EXTRA = {
       .fields { display:grid; grid-template-columns:1.6fr 1fr 1fr; gap:14px; margin:12px 0 4px; }
       .fields span { border-bottom:1px solid #9aa6b5; padding-top:18px; font-size:7.5pt; color:#586579; }
       section { break-inside:avoid; margin-top:12px; }
+      .secs { column-count:2; column-gap:22px; margin-top:4px; }
+      .secs section { margin:0 0 10px; break-inside:avoid; }
+      .secs h2 { font-size:10.5pt; }
+      .secs ul { font-size:9.3pt; gap:3px; }
+      .secs li b { color:#12305b; }
+      .online { margin-top:4px; font-size:8.5pt; color:#586579; }
+      .online a { color:#1f5ea6; font-weight:700; text-decoration:none; }
       section.tab { break-inside:auto; }
       h2 { font-size:11.5pt; color:#12305b; margin:0 0 6px; padding-bottom:3px; border-bottom:1px solid #d9e0e8; }
       ul { list-style:none; padding:0; margin:0; display:grid; gap:4px; }
@@ -54,17 +62,12 @@ const EXTRA = {
       .contacts em { font-style:normal; font-weight:600; font-size:9.5pt; }
       .cta { margin-top:14px; border:1px solid #d9e0e8; border-radius:4px; padding:10px 12px; display:flex; justify-content:space-between; gap:16px; break-inside:avoid; font-size:9.5pt; }
       .cta b { font-family:var(--font-head); color:#12305b; display:block; }
-      .gewerke { display:grid; grid-template-columns:1fr 1fr; gap:4px 22px; margin-top:12px; }
-      .gewerke section { margin-top:4px; }
-      .gewerke h3 { font-size:9.5pt; color:#1f5ea6; margin:0 0 4px; font-family:var(--font-head); }
-      .gewerke ul { gap:2px; font-size:9.5pt; }
-      .gewerke-k { grid-column:1 / -1; font-size:11.5pt; color:#12305b; margin:0; padding-bottom:3px; border-bottom:1px solid #d9e0e8; }
     </style></head><body>
       <div class="top">${brand}<small>Checkliste zum Ausdrucken</small></div>
       <h1>${c.title}</h1>
-      <div class="kurz">${c.text}</div>
+      <div class="kurz">${c.lead}<div class="online">Online zum Abhaken auf dem Handy, mit Erklärungen und Quellen: <a href="https://${online}">${online}</a></div></div>
       <div class="fields">${c.fields.map(f => `<span>${f}</span>`).join('')}</div>
-      ${blocks}${more}${EXTRA[c.extra](n)}
+      ${blocks}${EXTRA[c.extra](n)}
       ${c.extra === 'wasser' ? '' : `<div class="cta"><div><b>Fragen dazu? Ich helfe Ihnen gern.</b>André Niewerth, Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland), Geprüfter Betriebswirt (HwO), Maurer- und Stahlbetonbauermeister</div><div style="text-align:right;white-space:nowrap"><b>0179 6933684</b>info@bsv-niewerth.de<br>bsv-niewerth.de</div></div>`}
     </body></html>`;
     const tpl = path.join(THEME, '_pdf.html'), dest = path.join(OUT, 'pdf', c.file);
@@ -79,7 +82,11 @@ const EXTRA = {
     let lo = 0, hi = 80;
     while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (await make(mid) <= target) lo = mid; else hi = mid - 1; }
     const pages = await make(lo);
-    console.log(c.file, pages + ' Seite(n), ' + lo + ' Zeilen ergänzt' + (pages !== c.pages ? '  ACHTUNG: pages in CHECKLISTEN ist ' + c.pages : ''));
+    execFileSync('python3', ['-I', '-c', `import sys, pypdf
+r = pypdf.PdfReader(sys.argv[1]); w = pypdf.PdfWriter(clone_from=r)
+w.add_metadata({"/Title": sys.argv[2], "/Author": "André Niewerth, BSV Niewerth Bau-Sachverständigenbüro, Borken", "/Subject": sys.argv[3], "/Keywords": sys.argv[4], "/Creator": "bsv-niewerth.de"})
+w.write(sys.argv[1])`, dest, c.seo[0] + ' – BSV Niewerth Bausachverständiger', c.seo[1], [plain(c.title), 'Checkliste', 'PDF', 'Bausachverständiger', 'Münsterland', 'Ruhrgebiet', 'Borken'].join(', ')]);
+    console.log(c.file, pages + ' Seite(n), ' + lo + ' Zeilen ergänzt, ' + c.n + ' Punkte' + (pages !== c.pages ? '  ACHTUNG: pages in CHECKLISTEN ist ' + c.pages : ''));
     fs.unlinkSync(tpl);
   }
   await b.close(); console.log(list.length, 'PDFs erzeugt');

@@ -776,6 +776,11 @@ a.ccard--link:hover { border-color: var(--blue); box-shadow: var(--shadow); }
 /* Ratgeber: Downloads */
 .art-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 @media print { .art-actions { display: none !important; } }
+.art-cl { border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: var(--r); padding: 18px 22px; display: grid; gap: 12px; }
+.art-cl-i { display: grid; gap: 2px; }
+.art-cl-i a { color: var(--ink); text-decoration: none; } .art-cl-i a:hover b { color: var(--blue); }
+.intro-text .art-cl-i span { color: var(--muted); font-size: .9rem; }
+@media print { .art-cl { display: none !important; } }
 /* Checklisten */
 .clgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .clcard { background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: var(--r); padding: 26px 24px 22px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; min-width: 0; }
@@ -785,6 +790,38 @@ a.ccard--link:hover { border-color: var(--blue); box-shadow: var(--shadow); }
 .clcard-act .btn { font-size: .9rem; padding: .85em 1.25em; }
 @media (max-width: 1000px) { .clgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .clgrid { grid-template-columns: minmax(0, 1fr); } }
+.clgroups { display: grid; gap: clamp(36px, 5vw, 56px); }
+.clgroup { display: grid; gap: 18px; }
+.clgroup h2 { font-size: clamp(1.3rem, 2.2vw, 1.65rem); }
+.clcard h3 a { color: inherit; text-decoration: none; }
+.clcard h3 a:hover { color: var(--blue); }
+/* Checkliste zum Abhaken */
+.cl-how { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: var(--ink); }
+.cl { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: var(--r); padding: clamp(18px, 3vw, 30px); display: grid; gap: 22px; scroll-margin-top: 100px; min-width: 0; }
+.cl-top { display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; flex-wrap: wrap; }
+.cl-top h2 { font-size: clamp(1.2rem, 2vw, 1.45rem); }
+.cl-prog { display: flex; align-items: center; gap: 12px; font: 600 .88rem var(--font-head); color: var(--muted); }
+.cl-prog .chk-bar { width: 150px; flex: none; }
+.cl-sec { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 2px; }
+.cl-sec legend { font: 700 1.08rem var(--font-head); color: var(--ink); padding: 0; margin-bottom: 8px; }
+.cl-i { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px 10px; margin-inline: -10px; border-radius: 8px; cursor: pointer; font-family: var(--font-body); font-weight: 400; font-size: 1.02rem; color: var(--ink); line-height: 1.45; transition: background .15s; }
+.cl-i:hover { background: var(--soft); }
+.cl-i input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.cl-box { width: 22px; height: 22px; margin-top: 1px; border: 2px solid var(--blue); border-radius: 5px; background: #fff; display: grid; place-items: center; transition: background .15s; }
+.cl-box::after { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); opacity: 0; transition: opacity .15s; }
+.cl-i input:checked + .cl-box { background: var(--blue); }
+.cl-i input:checked + .cl-box::after { opacity: 1; }
+.cl-i input:checked ~ .cl-t { color: var(--muted); text-decoration: line-through; text-decoration-color: rgb(20 35 58 / .3); }
+.cl-i input:focus-visible + .cl-box { outline: 3px solid var(--blue-light); outline-offset: 2px; }
+.intro-text .cl-note { font-size: .95rem; color: var(--muted); margin: 6px 0 0; }
+.cl-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: .88rem; }
+.cl-reset { background: none; border: 0; padding: 0; color: var(--blue); text-decoration: underline; cursor: pointer; font: inherit; }
+.cl-quellen ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+@media print {
+  .cl { border: 0; padding: 0; gap: 12px; } .cl-prog, .cl-foot, .cl-how { display: none !important; }
+  .cl-i { padding: 2px 0; margin: 0; break-inside: avoid; } .cl-box { border-color: #000 !important; width: 14px; height: 14px; }
+  #checkliste .kurz, #checkliste .author, #checkliste .page-hero .hero-actions { display: none !important; }
+}
 /* Schadens-Check */
 .dcheck { max-width: 820px; margin-inline: auto; background: #fff; border-radius: var(--r); box-shadow: var(--shadow); border-top: 4px solid var(--blue); padding: clamp(24px, 4vw, 44px); display: grid; gap: 18px; scroll-margin-top: 100px; }
 .dcheck h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
@@ -1314,13 +1351,14 @@ main { overflow-x: clip; }
   <div data-page="leistung" id="leistung"></div>
   <div data-page="region" id="region"></div>
   <div data-page="artikel" id="artikel"></div>
+  <div data-page="checkliste" id="checkliste"></div>
   <div data-page="ratgeber">
     <section class="page-hero page-hero--plain"><svg class="bgroof" viewBox="0 0 600 260" aria-hidden="true"><path d="M10 250 L300 20 L590 250"/></svg><div class="wrap"><div class="page-hero-copy"><div class="crumbs"><a href="#start">Start</a><span>/</span><span>Ratgeber</span></div><h1>Ratgeber rund um <span class="blue">Bauschäden</span></h1><p>Feuchter Keller, Schimmel, Risse, Feuchtemessung, Hauskauf, Neubau und Bauabnahme: Hier erkläre ich, worauf es ankommt, was Sie selbst prüfen können und wann ein Sachverständiger sinnvoll ist.</p><div class="hero-actions"><a class="btn btn--primary" href="#checklisten"><svg aria-hidden="true"><use href="#i-doc"/></svg>Kostenlose Checklisten</a><a class="btn btn--outline-light" href="#schadens-check">Schadens-Check starten</a></div></div></div></section>
     <section class="section section--soft"><div class="wrap"><h2 class="sr-only">Alle Artikel</h2><div class="acards" id="rg-list"></div></div></section>
   </div>
   <div data-page="checklisten">
-    <section class="page-hero page-hero--plain"><svg class="bgroof" viewBox="0 0 600 260" aria-hidden="true"><path d="M10 250 L300 20 L590 250"/></svg><div class="wrap"><div class="page-hero-copy"><div class="crumbs"><a href="#start">Start</a><span>/</span><a href="#ratgeber">Ratgeber</a><span>/</span><span>Checklisten</span></div><h1>Kostenlose Checklisten <span class="blue">zum Ausdrucken</span></h1><p>Vom Hauskauf über den Neubau bis zum Wasserschaden: Diese Checklisten habe ich aus meiner Arbeit als Sachverständiger zusammengestellt. Laden Sie sie kostenlos herunter, drucken Sie sie aus und nehmen Sie sie mit.</p></div></div></section>
-    <section class="section section--soft"><div class="wrap"><h2 class="sr-only">Alle Checklisten</h2><div class="clgrid" id="cl-list"></div><p class="needs-foot">Sie möchten eine Checkliste weitergeben? Gern, zum Beispiel an Freunde, die gerade ein Haus kaufen oder bauen.</p></div></section>
+    <section class="page-hero page-hero--plain"><svg class="bgroof" viewBox="0 0 600 260" aria-hidden="true"><path d="M10 250 L300 20 L590 250"/></svg><div class="wrap"><div class="page-hero-copy"><div class="crumbs"><a href="#start">Start</a><span>/</span><a href="#ratgeber">Ratgeber</a><span>/</span><span>Checklisten</span></div><h1>Kostenlose Checklisten <span class="blue">zum Ausdrucken</span></h1><p>Vom Hauskauf über den Hausbau bis zum Wasserschaden: Diese Checklisten habe ich aus meiner Arbeit als Sachverständiger zusammengestellt. Haken Sie sie direkt auf dem Handy ab oder laden Sie sie kostenlos als PDF herunter, drucken Sie sie aus und nehmen Sie sie mit auf die Baustelle oder zur Besichtigung.</p></div></div></section>
+    <section class="section section--soft"><div class="wrap"><div class="clgroups" id="cl-list"></div><p class="needs-foot">Jede Checkliste gibt es als Seite zum Abhaken auf dem Handy und als PDF zum Ausdrucken. Die Listen beruhen auf meiner Arbeit als Sachverständiger und auf den Empfehlungen von Fachstellen wie dem Umweltbundesamt, dem Verband Privater Bauherren und der BG BAU. Sie möchten eine Checkliste weitergeben? Gern, zum Beispiel an Freunde, die gerade ein Haus kaufen oder bauen.</p></div></section>
   </div>
   <div data-page="schadens-check">
     <section class="page-hero page-hero--plain"><svg class="bgroof" viewBox="0 0 600 260" aria-hidden="true"><path d="M10 250 L300 20 L590 250"/></svg><div class="wrap"><div class="page-hero-copy"><div class="crumbs"><a href="#start">Start</a><span>/</span><span>Schadens-Check</span></div><h1>Schadens-Check: <span class="blue">Was steckt dahinter?</span></h1><p>Drei Fragen, eine erste Einordnung. Der Check dauert etwa eine Minute und ist unverbindlich. Am Ende sehen Sie, was Sie selbst tun können und wann ein Sachverständiger sinnvoll ist.</p></div></div></section>
@@ -1898,19 +1936,19 @@ const RATGEBER = [
     faq: [["Ab welcher Breite ist ein Riss bedenklich?", "Eine feste Grenze gibt es nicht. Wichtiger als die Breite sind Verlauf, Lage und ob sich der Riss verändert. Ein breiter, ruhender Riss kann harmloser sein als ein feiner, der wächst."], ["Kann ich Risse einfach zuspachteln?", "Bei ruhenden Putzrissen ja. Bewegt sich der Riss noch, reißt er wieder auf. Klären Sie deshalb vorher, ob er zur Ruhe gekommen ist."], ["Sind Risse im Neubau normal?", "Feine Risse durch Trocknen und erste Setzungen sind in den ersten Jahren häufig. Breite, schräge oder wachsende Risse sollten Sie dagegen ansehen lassen, solange noch Gewährleistung besteht."], ["Zahlt die Versicherung?", "Das hängt von Ursache und Vertrag ab. Viele Verträge schließen Setzungsschäden aus. Eine fachliche Dokumentation hilft bei der Klärung."]] },
 
   { slug: "ratgeber-hauskauf-besichtigung", to: "hauskaufberatung", min: 8, print: true, pdf: "BSV-Niewerth-Checkliste-Hausbesichtigung.pdf",
-    seo: ["Hauskauf Besichtigung: Checkliste – worauf achten?", "Checkliste für die Hausbesichtigung: Keller, Dach, Fassade, Heizung, Unterlagen, die richtigen Fragen an den Verkäufer und wann ein Gutachter sinnvoll ist."],
-    h1: "Hauskauf: Checkliste für die Besichtigung",
-    lead: "Bei der Besichtigung zählt der erste Eindruck. Für Ihre Entscheidung zählt aber, was hinter Tapete, Laminat und frischer Farbe steckt. Mit dieser Checkliste gehen Sie gezielter durchs Haus.",
+    seo: ["Hausbesichtigung: Worauf achten? Tipps vom Gutachter", "Worauf es bei der Hausbesichtigung wirklich ankommt: Keller, Dach, Fassade, Haustechnik, Altbau-Risiken, Fragen an den Verkäufer und wann ein Gutachter sinnvoll ist. Mit kostenloser Checkliste."],
+    h1: "Hausbesichtigung: Worauf Sie beim Hauskauf achten sollten",
+    lead: "Bei der Besichtigung zählt der erste Eindruck. Für Ihre Entscheidung zählt aber, was hinter Tapete, Laminat und frischer Farbe steckt. Hier lesen Sie, worauf es ankommt. Die vollständige Checkliste zum Abhaken gibt es kostenlos dazu.",
     kurz: "Gehen Sie das Haus systematisch vom Keller bis zum Dach durch, fragen Sie nach Baujahr, Modernisierungen und Unterlagen und schreiben Sie auf, was Ihnen auffällt. Bei Altbauten oder sichtbaren Schäden nehmen Sie spätestens zur zweiten Besichtigung einen Sachverständigen mit, und zwar vor dem Notartermin.",
     secs: [
       ["Keller und Sockel", [["Feuchte Flecken, Ausblühungen, abplatzender Putz", "Muffiger Geruch, auch wenn frisch gestrichen wurde", "Risse in Wänden und Bodenplatte", "Zustand der Außenwand im Sockelbereich, Lichtschächte, Kellerabgang"]]],
       ["Dach und Dachboden", [["Alter und Zustand der Eindeckung, verrutschte oder gebrochene Ziegel", "Wasserflecken am Holz oder an der Dämmung", "Zustand des Dachstuhls, Hinweise auf Schädlinge", "Ist das Dach oder die oberste Geschossdecke gedämmt?"]]],
       ["Fassade, Fenster und Anschlüsse", [["Risse in der Fassade, besonders schräg von Fensterecken aus", "Alter und Dichtheit der Fenster", "Schimmel oder Verfärbungen an Laibungen und in Außenecken", "Zustand von Balkon, Terrasse und Regenrinnen"]]],
-      ["Heizung, Leitungen und Elektrik", [["Alter und Art der Heizung", "Alter der Wasser- und Abwasserleitungen", "Zustand der Elektroinstallation und des Sicherungskastens"], "Bei sehr alten Heizkesseln kann nach dem Kauf eine Austauschpflicht bestehen. Fragen Sie nach dem Baujahr und lassen Sie sich die Unterlagen zeigen."]],
+      ["Heizung, Leitungen und Elektrik", [["Alter und Art der Heizung", "Alter der Wasser- und Abwasserleitungen", "Zustand der Elektroinstallation und des Sicherungskastens"], "Fragen Sie nach Baujahr und Wartungsnachweisen der Heizung. Nach dem Kauf können Nachrüstpflichten aus dem Gebäudemodernisierungsgesetz gelten, etwa für die Dämmung der obersten Geschossdecke und offen liegender Heizungsrohre. Klären Sie das vor dem Kauf, zum Beispiel in einer Energieberatung."]],
       ["Diese Fragen sollten Sie dem Verkäufer stellen", [["Wann wurde das Haus gebaut, und was wurde wann modernisiert?", "Gab es Wasserschäden, Feuchte, Schimmel oder Risse? Wurden sie behoben?", "Gab es Versicherungsschäden?", "Wie alt sind Dach, Fenster, Heizung und Leitungen?", "Wie hoch sind die laufenden Kosten für Heizung und Nebenkosten?", "Warum wird das Haus verkauft?"]]],
       ["Unterlagen, nach denen Sie fragen sollten", [["Energieausweis, er muss spätestens bei der Besichtigung vorgelegt werden", "Grundrisse, Baubeschreibung, Baugenehmigung", "Belege über Modernisierungen", "Protokolle von Schornsteinfeger und Heizungswartung", "Bei Eigentumswohnungen: Protokolle der Eigentümerversammlungen und Höhe der Erhaltungsrücklage"]]],
       ["Altbau kaufen: worauf besonders achten?", ["Jedes Baujahr hat seine typischen Themen. Bei Häusern aus den 1950er bis 1970er Jahren sind es oft fehlende Dämmung, Wärmebrücken, alte Leitungen und eine nachlassende Kellerabdichtung. In Gebäuden, die vor 1993 gebaut oder saniert wurden, können asbesthaltige Baustoffe verbaut sein, etwa in Fassadenplatten, Bodenbelägen oder Dacheindeckungen. Das ist kein Grund zur Panik, sollte aber vor einem Umbau geklärt werden."]],
-      ["Was Sie zur Besichtigung mitbringen", [["Diese Checkliste, ausgedruckt", "Taschenlampe für Keller und Dachboden", "Zollstock", "Handy für Fotos von allem, was Ihnen auffällt", "Notizblock und Stift", "Genug Zeit, mindestens eine Stunde"]]],
+      ["Was Sie zur Besichtigung mitbringen", [["Die Checkliste Hausbesichtigung, ausgedruckt oder auf dem Handy", "Taschenlampe für Keller und Dachboden", "Zollstock", "Handy für Fotos von allem, was Ihnen auffällt", "Notizblock und Stift", "Genug Zeit, mindestens eine Stunde"]]],
       ["Hauskauf mit Gutachter: Ist das sinnvoll?", ["Bei einem Altbau, bei sichtbaren Schäden oder wenn Sie unsicher sind: ja. Bei einer Besichtigung sind Sie aufgeregt, gezeigt werden vor allem die schönen Seiten und die Zeit ist knapp. Als Sachverständiger gehe ich mit Ihnen vom Keller bis zum Dach, erkläre, was ich sehe, und schätze ein, welcher Sanierungsbedarf auf Sie zukommt.", "Das gibt Ihnen Sicherheit für die Entscheidung und sachliche Argumente für die Preisverhandlung. Im Verhältnis zum Kaufpreis und zu möglichen Sanierungskosten ist eine Begleitung meist gut investiert."]]
     ],
     faq: [["Wann sollte ich einen Gutachter mitnehmen?", "Am besten zur zweiten Besichtigung, bevor Sie einen Notartermin vereinbaren."], ["Wie lange dauert eine Begleitung?", "Meist 1,5 bis 3 Stunden, abhängig von Größe und Zustand der Immobilie."], ["Gutachter oder Architekt?", "Wichtig ist Erfahrung mit Schäden an bestehenden Gebäuden. Ein Sachverständiger für Schäden an Gebäuden ist genau darauf spezialisiert."], ["Ersetzt die Begleitung ein Wertgutachten?", "Nein. Ich beurteile den baulichen Zustand und den Sanierungsbedarf. Den Verkehrswert ermittelt ein Sachverständiger für Immobilienbewertung."]] },
@@ -1931,7 +1969,7 @@ const RATGEBER = [
     faq: [["Wann sollte ich die Baubegleitung beauftragen?", "Am besten vor Baubeginn. Dann lassen sich die Prüftermine sinnvoll in den Bauablauf einplanen."], ["Darf ich einen Gutachter auf die Baustelle mitbringen?", "In der Regel ja. Regeln Sie den Zugang zur Baustelle und die Termine am besten schon im Bauvertrag."], ["Gilt das auch für Umbau und Sanierung?", "Ja. Auch bei Modernisierungen gibt es Bauteile, die später verdeckt sind, etwa Abdichtungen im Bad oder die Dämmung im Dach."], ["Kann ich Mängel auch selbst rügen?", "Ja. Wichtig ist, Mängel schriftlich und konkret zu benennen. Fotos und ein Protokoll des Sachverständigen helfen dabei."]] },
 
   { slug: "ratgeber-bauabnahme", to: "baubegleitung", min: 7, print: true, pdf: "BSV-Niewerth-Checkliste-Bauabnahme.pdf",
-    seo: ["Bauabnahme: Ablauf, Checkliste und Tipps vom Gutachter", "Was bei der Bauabnahme passiert, warum sie so wichtig ist, wie Sie sich vorbereiten und weshalb ein Sachverständiger dabei sein sollte."],
+    seo: ["Bauabnahme: Ablauf, Rechte und Tipps vom Gutachter", "Was bei der Bauabnahme rechtlich passiert, wann Sie sie verweigern können, wie Sie sich vorbereiten und warum ein Sachverständiger dabei sein sollte. Mit kostenloser Checkliste."],
     h1: "Bauabnahme: So bereiten Sie sich richtig vor",
     lead: "Die Abnahme ist einer der wichtigsten Termine beim Bauen. Sie entscheidet mit darüber, wie gut Sie bei späteren Mängeln dastehen. Mit guter Vorbereitung gehen Sie entspannt hinein.",
     kurz: "Mit der Abnahme erklären Sie, dass die Bauleistung im Wesentlichen vertragsgemäß ist. Danach beginnt in der Regel die Gewährleistung, und Mängel müssen meist Sie beweisen. Gehen Sie deshalb vorbereitet, mit Zeit und am besten mit einem Sachverständigen in den Termin und lassen Sie alle Mängel ins Protokoll aufnehmen.",
@@ -2039,7 +2077,7 @@ function artikelPage(a) {
   <section class="section"><div class="wrap intro-grid">
     <article class="intro-text article">
       <div class="kurz"><span class="kurz-k">Kurz gesagt</span><p>${a.kurz}</p></div>
-      ${(a.print || clFor("art", a.slug).length) ? `<div class="art-actions">${clFor("art", a.slug).map(c => clLink(c)).join("")}${a.print ? `<button type="button" class="btn btn--outline print-btn" data-print>Seite drucken</button>` : ""}</div>` : ""}
+      ${clFor("art", a.slug).length ? `<div class="art-cl"><span class="kurz-k">Kostenlose ${clFor("art", a.slug).length > 1 ? "Checklisten" : "Checkliste"} dazu</span>${clFor("art", a.slug).map(c => `<div class="art-cl-i"><a href="#${c.slug}"><b>${c.title}</b></a><span>${clMeta(c)} · online abhaken oder drucken</span></div>`).join("")}<div class="art-actions">${clLink(clFor("art", a.slug)[0])}<a class="btn btn--outline" href="#${clFor("art", a.slug)[0].slug}">Online abhaken</a></div></div>` : ""}
       <nav class="toc" aria-label="Inhalt"><b>Inhalt</b><ol>${a.secs.map(([h]) => `<li><a href="#${slugId(h)}" data-toc>${h}</a></li>`).join("")}</ol></nav>
       ${a.secs.map(([h, ps]) => `<div class="isec" id="${slugId(h)}"><h2>${h}</h2>${ps.map(para).join("")}</div>` + (a.tool && a.tool[0] === h ? TOOLS[a.tool[1]] : "")).join("")}
       <aside class="author" aria-label="Über den Autor"><div class="author-head"><span class="ava ava--l" data-photo="andre-avatar"></span><div><span class="author-k">Über den Autor</span><b>André Niewerth</b></div></div><p>Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland), Maurer- und Stahlbetonbauermeister und Geprüfter Betriebswirt (HwO). Seit seiner Maurerlehre 1997 am Bau, heute mit eigenem Sachverständigenbüro in Borken.</p><div class="author-links"><a href="#ueber-mich">Mehr über mich&nbsp;→</a><a href="https://www.certipedia.com/quality_marks/0217466933?locale=de" target="_blank" rel="noopener">Zertifikat beim TÜV prüfen&nbsp;→</a></div></aside>
@@ -2064,51 +2102,277 @@ function artikelPage(a) {
 
 /* ---------- Kostenlose Checklisten (PDF) ---------- */
 const PDF_URL = "https://bsv-niewerth.de/wp-content/themes/bsv-niewerth/assets/pdf/";
-const rgLists = (slug, re) => RATGEBER.find(a => a.slug === slug).secs.filter(([h, it]) => it.some(Array.isArray) && (!re || re.test(h))).map(([h, it]) => [h, it.filter(Array.isArray).flat()]);
+const CL_STAND = "09.12.2026";
+const CL_GRUPPEN = [["kauf", "Haus oder Wohnung kaufen"], ["bau", "Bauen und Abnahme"], ["schaden", "Schäden im Haus"]];
 const CHECKLISTEN = [
-  { file: "BSV-Niewerth-Checkliste-Hausbesichtigung.pdf", art: "ratgeber-hauskauf-besichtigung", to: "hauskaufberatung", btn: "Checkliste als PDF", pages: 2, extra: "notes",
-    title: "Checkliste Hausbesichtigung", text: "Keller, Dach, Fassade, Heizung, Unterlagen und die richtigen Fragen an den Verkäufer: zum Abhaken bei der Besichtigung.",
-    fields: ["Objekt / Adresse", "Datum der Besichtigung", "Baujahr"], secs: () => rgLists("ratgeber-hauskauf-besichtigung") },
-  { file: "BSV-Niewerth-Checkliste-Bauabnahme.pdf", art: "ratgeber-bauabnahme", to: "baubegleitung", btn: "Checkliste als PDF", pages: 1, extra: "maengel",
-    title: "Checkliste Bauabnahme", text: "Vorbereitung, die wichtigsten Prüfpunkte bei der Begehung und eine Mängeltabelle für das Abnahmeprotokoll.",
-    fields: ["Bauvorhaben", "Datum der Abnahme", "Teilnehmer"], secs: () => rgLists("ratgeber-bauabnahme", /^(So bereiten|Checkliste)/) },
-  { file: "BSV-Niewerth-Checkliste-Neubau-Prueftermine.pdf", art: "ratgeber-baubegleitung-neubau", to: "baubegleitung", btn: "Prüftermine als PDF", pages: 2, extra: "neubau",
-    title: "Prüftermine beim Neubau", text: "Die Bauabschnitte, die Sie prüfen lassen sollten, bevor sie verdeckt werden, mit Tabelle zum Eintragen der Termine.",
-    fields: ["Bauvorhaben", "Bauunternehmen", "Baubeginn"], secs: () => rgLists("ratgeber-baubegleitung-neubau"),
-    moreTitle: "Worauf ich bei den Prüfterminen achte", more: [
-      ["Gründung und Keller", ["Baugrube, Arbeitsraum und Sauberkeitsschicht", "Bewehrung, Betondeckung und Fundamenterder vor dem Betonieren", "Abdichtung erdberührter Bauteile, Fugenbänder bei WU-Beton", "Perimeterdämmung lückenlos, Drainage und Rückstauschutz, falls geplant"]],
-      ["Rohbau", ["Maße, Lot und Fluchten der Wände", "Stürze, Auflager und Ringbalken", "Mauerwerk: Verband, Fugen und Kimmschicht", "Aussparungen und Durchbrüche nach Plan"]],
-      ["Dach", ["Dachstuhl, Verankerung und Holzfeuchte", "Unterdeckung und Anschlüsse an Kamin, Gauben und Dachfenster", "Dampfbremse sauber verklebt, Durchdringungen abgedichtet", "Dachentwässerung und Gefälle"]],
-      ["Fenster und Außentüren", ["Befestigung und Lage in der Dämmebene", "Anschlussfugen innen luftdicht, außen schlagregendicht", "Bodentiefe Elemente und Haustür: Abdichtung am Sockel"]],
-      ["Haustechnik und Dämmung", ["Leitungsführung, Rohrdämmung und Schallschutz", "Durchdringungen der luftdichten Ebene abgedichtet", "Dämmung vollständig und fugenfrei vor dem Verschließen", "Luftdichtheitsmessung (Blower-Door), wenn vereinbart"]],
-      ["Ausbau und Außenanlage", ["Estrich: Randdämmstreifen, Dicke, Gefälle im Bad", "Bad: Verbundabdichtung in Dusche und Spritzwasserbereich", "Sockel und Spritzwasserschutz an der Fassade", "Gelände mit Gefälle vom Haus weg"]]
-    ] },
-  { file: "BSV-Niewerth-Rissprotokoll.pdf", art: "ratgeber-risse-wand", to: "gebaeudeschaeden", btn: "Rissprotokoll als PDF", pages: 1, extra: "riss",
-    title: "Rissprotokoll zum Ausdrucken", text: "Risse richtig beobachten: Anleitung, Warnzeichen und eine Tabelle für Datum, Stelle und Rissbreite.",
-    fields: ["Gebäude / Adresse", "Begonnen am", "Messmittel (z. B. Rissbreitenkarte)"], secs: () => rgLists("ratgeber-risse-wand", /^(So beobachten|Warnzeichen)/) },
-  { file: "BSV-Niewerth-Lueftungsprotokoll-Schimmel.pdf", art: "ratgeber-schimmel-wohnung", to: "gebaeudeschaeden", btn: "Lüftungsprotokoll als PDF", pages: 2, extra: "klima",
-    title: "Lüftungs- und Raumklima-Protokoll", text: "Bei Schimmel zwei bis vier Wochen Temperatur, Luftfeuchte und Lüften notieren: eine sachliche Grundlage für Vermieter, Mieter und Sachverständige.",
+  { slug: "checkliste-hausbesichtigung", grp: "kauf", file: "BSV-Niewerth-Checkliste-Hausbesichtigung.pdf", art: "ratgeber-hauskauf-besichtigung", to: "hauskaufberatung", btn: "Checkliste als PDF", pages: 3, extra: "notes",
+    title: "Checkliste Hausbesichtigung",
+    h1: 'Checkliste Hausbesichtigung <span class="blue">zum Ausdrucken</span>',
+    seo: ["Checkliste Hausbesichtigung: Worauf achten? (PDF)", "Kostenlose Checkliste für die Hausbesichtigung vom Bausachverständigen: vom Keller bis zum Dach, Haustechnik, Unterlagen und Fragen an den Verkäufer. Online abhaken oder als PDF drucken."],
+    lead: "Vom Keller bis zum Dach, von der Heizung bis zu den Unterlagen: Mit dieser Liste übersehen Sie bei der Besichtigung nichts Wichtiges. Haken Sie direkt auf dem Handy ab oder drucken Sie die Liste aus.",
+    text: "Vom Grundstück über Keller, Dach und Haustechnik bis zu den Fragen an den Verkäufer: alles, worauf Sie bei der Besichtigung achten sollten.",
+    fields: ["Objekt / Adresse", "Datum der Besichtigung", "Baujahr"],
+    howto: ["Vorab Exposé, Grundriss und Energieausweis lesen und offene Fragen notieren", "Bei Tageslicht besichtigen und mindestens eine Stunde einplanen", "Erst außen, dann innen, vom Keller bis zum Dach", "Alles, was Ihnen auffällt, fotografieren und hier abhaken", "Zur zweiten Besichtigung einen Sachverständigen mitnehmen, vor dem Notartermin"],
+    secs: [
+      ["Lage und Grundstück", ["Umgebung zu verschiedenen Tageszeiten ansehen: Verkehr, Lärm, Gewerbe, Bahn", "Liegt das Haus tiefer als Straße oder Nachbarn? Das ist wichtig bei Starkregen", "Hochwasser- und Starkregengefahr in den Gefahrenkarten des Landes prüfen", "Große Bäume nah am Haus: Wurzeln, Laub in der Dachrinne, Setzungen bei Trockenheit", "Zustand von Zufahrt, Wegen, Mauern, Zäunen und Garage", "Im Ruhrgebiet: Hinweise auf früheren Bergbau, Auskunft bei der Bezirksregierung", "Glasfaser oder schnelles Internet verfügbar?"]],
+      ["Fassade und Außenwände", ["Risse, besonders schräg von Fenster- und Türecken oder treppenförmig im Mauerwerk", "Abplatzender Putz, weiße Ausblühungen, Algen oder Moos auf der Wetterseite", "Sockel: Feuchteflecken, Spritzwasserschutz, Abstand zwischen Gelände und Putz", "Fassadenplatten aus Faserzement an Häusern bis Baujahr 1993: möglicherweise Asbest", "Balkon und Terrasse: Risse, Rost am Geländer, Gefälle weg vom Haus, dichter Anschluss"]],
+      ["Dach, Dachrinnen und Schornstein", ["Alter und Material der Eindeckung, verrutschte, gebrochene oder stark bemooste Ziegel", "Dachrinnen und Fallrohre dicht und sauber, Wasser wird vom Haus weggeleitet", "Schornstein: Risse, braune Flecken (Versottung), Abdeckung", "Dachfenster und Gauben: dichte Anschlüsse, keine Wasserflecken innen", "Flachdach oder Garagendach: Pfützen, Blasen oder Risse in der Abdichtung"]],
+      ["Dachboden und Dachstuhl", ["Wasserflecken an Holz, Unterspannbahn oder Dämmung", "Fällt Licht durch die Eindeckung? Dann ist das Dach nicht dicht", "Bohrmehl, Fraßlöcher oder Pilzbefall am Holz", "Ist das Dach oder die oberste Geschossdecke gedämmt, und wie dick?", "Alte Mineralwolle (vor 1996 eingebaut) nicht ungeschützt anfassen"]],
+      ["Keller und Gründung", ["Feuchte Flecken, weiße Salzausblühungen, abplatzender Putz an Wänden und Boden", "Muffiger Geruch, auch wenn frisch gestrichen wurde", "Risse in Wänden und Bodenplatte", "Lichtschächte und Kellerabgang: Abdeckung, Ablauf, Laub", "Rückstausicherung für Abläufe unterhalb der Straße vorhanden und gewartet?", "Spuren früherer Überschwemmung: Wasserränder, neue Sockelleisten, Luftentfeuchter"]],
+      ["Wohnräume", ["Dunkle Stellen oder Schimmel in Außenecken, hinter Schränken und an Fensterlaibungen", "Risse an Wänden und Decken, besonders über Türen und am Deckenrand", "Böden: Knarren, Absätze, Wölbungen, gesprungene Fliesen", "Frisch gestrichene Einzelstellen oder neue Tapete nur an einer Wand: nachfragen", "Raumhöhen, Treppe und Grundriss: Passt das zu Ihren Plänen?", "Rauchwarnmelder in Schlafräumen, Kinderzimmern und Fluren"]],
+      ["Fenster und Türen", ["Alter der Fenster, das Herstelljahr steht oft im Scheibenzwischenraum", "Beschlagene Scheiben zwischen den Gläsern: Das Isolierglas ist undicht", "Öffnen, kippen, schließen: dicht, ohne Zugluft, ohne Kondenswasserspuren am Rahmen", "Rollladenkästen: Zugluft, Dämmung, Gurt und Mechanik", "Haus- und Terrassentür: Schwelle, Dichtung, Einbruchschutz"]],
+      ["Bad und Küche", ["Fliesen, Fugen und Silikon: Risse, Schimmel, hohl klingende Fliesen", "Wasserflecken an der Decke unter dem Bad", "Wasserdruck und Abfluss testen: Hahn und Dusche aufdrehen, WC spülen", "Lüftung im Bad: Fenster oder Lüfter vorhanden und in Betrieb?", "Unter Spüle und Waschtisch: Feuchte, Rost, provisorische Reparaturen"]],
+      ["Heizung und Warmwasser", ["Art und Baujahr der Heizung (Typenschild), Brennstoff, Wartungsnachweise", "Werden alle Räume warm? Heizkörper und Fußbodenheizung ansehen", "Heizungs- und Warmwasserrohre in unbeheizten Räumen gedämmt?", "Öltank: Alter, Zustand, Auffangwanne, letzte Prüfung", "Warmwasser zentral, mit Durchlauferhitzer oder Boiler? Wie alt?", "Kamin oder Ofen: Feuerstättenbescheid des Schornsteinfegers vorhanden?"]],
+      ["Wasser, Abwasser und Elektrik", ["Material der Wasserleitungen: Blei ist seit Januar 2026 verboten", "Verzinkte Stahlrohre: Rost, bräunliches Wasser beim ersten Aufdrehen", "Wann wurden Abwasser- und Grundleitung zuletzt geprüft, zum Beispiel mit Kamera?", "Sicherungskasten: Schraubsicherungen oder Sicherungsautomaten, FI-Schutzschalter vorhanden?", "Genug Steckdosen, Leitungen in Bad und außen fachgerecht verlegt", "Photovoltaik, Wallbox oder Wärmepumpe: Baujahr, Unterlagen, Wartung"]],
+      ["Fragen an den Verkäufer", ["Wann wurde das Haus gebaut, was wurde wann modernisiert, gibt es Belege?", "Gab es Wasserschäden, Feuchte, Schimmel, Risse oder Schädlinge, und wie wurden sie behoben?", "Gab es Versicherungsschäden? Wie hoch ist der Beitrag der Gebäudeversicherung?", "Wie alt sind Dach, Fenster, Heizung und Leitungen?", "Wie hoch waren Energieverbrauch und Nebenkosten in den letzten Jahren?", "Gibt es Baulasten, Wegerechte oder Streit mit Nachbarn?", "Wurde ohne Genehmigung an- oder umgebaut, etwa Wintergarten, Keller- oder Dachausbau?", "Warum wird verkauft, und wann ist das Haus frei?", "Bekannte Mängel bitte schriftlich bestätigen lassen"]],
+      ["Unterlagen, die Sie sehen sollten", ["Energieausweis, spätestens bei der Besichtigung", "Grundrisse, Wohnflächenberechnung und Baugenehmigung", "Grundbuchauszug und Auskunft aus dem Baulastenverzeichnis", "Rechnungen über Modernisierungen und Wartungsnachweise der Heizung", "Bei Eigentumswohnungen: Teilungserklärung, Protokolle der Eigentümerversammlungen, Erhaltungsrücklage"], 'Die vollständige Liste finden Sie in der <a href="#checkliste-unterlagen-hauskauf">Checkliste Unterlagen beim Hauskauf</a>.'],
+      ["Das sollten Sie mitnehmen", ["Diese Checkliste, ausgedruckt oder auf dem Handy", "Taschenlampe für Keller und Dachboden", "Zollstock oder Laser-Entfernungsmesser", "Handy für Fotos und Videos", "Kleine Wasserwaage für Böden und Fensterbänke", "Eine zweite Person, die zuhört, während Sie schauen"]]
+    ],
+    tipps: [
+      ["„Gekauft wie gesehen“: Was das für Sie bedeutet", "Beim Kauf eines gebrauchten Hauses wird die Haftung für Sachmängel fast immer ausgeschlossen. Was Sie bei der Besichtigung übersehen, ist danach in der Regel Ihr Problem. Eine Ausnahme gilt, wenn der Verkäufer einen Mangel arglistig verschwiegen hat, aber das müssen Sie beweisen. Lassen Sie sich bekannte Mängel deshalb schriftlich bestätigen oder in den Kaufvertrag schreiben."],
+      ["Nach dem Kauf: Nachrüstpflichten", "Wer ein Haus kauft, muss nach dem Gebäudemodernisierungsgesetz (GModG, früher Gebäudeenergiegesetz) einige Dinge innerhalb einer Frist nachrüsten, zum Beispiel eine ungedämmte oberste Geschossdecke und offen liegende Heizungsrohre in unbeheizten Räumen dämmen. Klären Sie vor dem Kauf, was in Ihrem Fall dazugehört, damit die Kosten in Ihre Planung passen."],
+      ["Bleileitungen sind seit 2026 verboten", "Trinkwasserleitungen aus Blei mussten bis zum 12. Januar 2026 entfernt oder stillgelegt werden. In älteren Häusern, vor allem aus der Zeit vor 1973, können sie noch vorkommen. Bleirohre sind grau, lassen sich leicht verbiegen und glänzen silbrig, wenn man sie ankratzt. Fragen Sie nach und lassen Sie sich den Austausch belegen."],
+      ["Asbest und alte Mineralwolle", "In Häusern, die vor 1993 gebaut oder saniert wurden, können asbesthaltige Baustoffe stecken, etwa in Fassadenplatten, Bodenbelägen, Fliesenkleber oder Dacheindeckungen. Mineralwolle, die vor 1996 eingebaut wurde, gilt ebenfalls als bedenklich. Das ist kein Grund zur Panik, gehört aber in die Kostenplanung, wenn Sie umbauen möchten."],
+      ["Wann sich ein Sachverständiger lohnt", "Bei einem Altbau, bei sichtbaren Schäden oder wenn Sie unsicher sind. Bei einer Besichtigung sind Sie aufgeregt, gezeigt werden vor allem die schönen Seiten, und die Zeit ist knapp. Ich gehe mit Ihnen vom Keller bis zum Dach, erkläre, was ich sehe, und schätze ein, welcher Sanierungsbedarf auf Sie zukommt. Das gibt Ihnen Sicherheit und sachliche Argumente für die Preisverhandlung."]
+    ],
+    faq: [["Wie lange dauert eine Hausbesichtigung?", "Für ein Einfamilienhaus sollten Sie mindestens eine Stunde einplanen. Mit einem Sachverständigen dauert es meist 1,5 bis 3 Stunden, je nach Größe und Zustand."], ["Wann sollte ich einen Gutachter mitnehmen?", "Spätestens zur zweiten Besichtigung und immer vor dem Notartermin. Bei Altbauten oder sichtbaren Schäden lohnt es sich fast immer."], ["Darf ich bei der Besichtigung fotografieren?", "Fragen Sie kurz nach. Die meisten Verkäufer haben nichts dagegen, wenn Sie Details für Ihre Entscheidung festhalten."], ["Ist die Checkliste kostenlos?", "Ja. Sie können sie ohne Anmeldung herunterladen, ausdrucken und gerne weitergeben."]],
+    quellen: [["Verbraucherzentrale: Bleileitungen verboten, Leitfaden zum Austausch", "https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/wasser/bleileitungen-verboten-leitfaden-zum-austausch-von-bleirohren-ab-2026-116272"], ["Trinkwasserverordnung § 17: Pflichten bei Bleileitungen", "https://www.gesetze-im-internet.de/trinkwv_2023/__17.html"], ["Verbraucherzentrale: Was steht im Gebäudemodernisierungsgesetz?", "https://www.verbraucherzentrale.de/wissen/energie/energetische-sanierung/gmodg-was-steht-im-gebaeudemodernisierungsgesetz-13886"], ["Bezirksregierung Arnsberg: Auskunft zu Bergbau und Bergschadensgefährdung", "https://www.bra.nrw.de/energie-bergbau/bergbaufolgen/auskunft-zur-bergbaulichen-situation-und-bergschadensgefaehrdung"]] },
+
+  { slug: "checkliste-unterlagen-hauskauf", grp: "kauf", file: "BSV-Niewerth-Checkliste-Unterlagen-Hauskauf.pdf", art: "ratgeber-hauskauf-besichtigung", to: "hauskaufberatung", btn: "Checkliste als PDF", pages: 2, extra: "notes",
+    title: "Checkliste Unterlagen beim Hauskauf",
+    h1: 'Unterlagen beim Hauskauf: <span class="blue">die Checkliste</span>',
+    seo: ["Unterlagen Hauskauf: Checkliste für Käufer (PDF)", "Welche Unterlagen Sie vor dem Hauskauf sehen sollten: Grundbuch, Baulasten, Bauakte, Energieausweis, Nachweise und bei Wohnungen die WEG-Unterlagen. Kostenlose Checkliste vom Bausachverständigen."],
+    lead: "Viele Risiken stehen nicht im Exposé, sondern in Grundbuch, Bauakte und Protokollen. Mit dieser Liste fordern Sie rechtzeitig alles an, was Sie vor dem Notartermin gelesen haben sollten.",
+    text: "Grundbuch, Baulasten, Bauakte, Energieausweis, Nachweise und bei Eigentumswohnungen die Unterlagen der Eigentümergemeinschaft.",
+    fields: ["Objekt / Adresse", "Verkäufer / Makler", "Notartermin"],
+    howto: ["Unterlagen früh beim Verkäufer oder Makler anfordern, nicht erst beim Notar", "Was fehlt, mit Vollmacht des Eigentümers selbst beantragen, etwa bei Grundbuchamt oder Bauamt", "Unterlagen mit dem Haus vergleichen: Stimmt die Bauakte mit dem überein, was Sie sehen?", "Unklare Einträge vom Notar oder einer Fachperson erklären lassen"],
+    secs: [
+      ["Grundstück und Rechte", ["Aktueller Grundbuchauszug: Eigentümer, Lasten und Beschränkungen (Abteilung II), Grundschulden (Abteilung III)", "Flurkarte (Liegenschaftskarte) mit Grenzen und Gebäuden", "Auszug aus dem Baulastenverzeichnis der Bauaufsicht von Stadt oder Kreis", "Auskunft aus dem Altlastenkataster (Untere Bodenschutzbehörde)", "Bebauungsplan oder Auskunft, was auf dem Grundstück erlaubt ist", "Bescheinigung über Erschließungs- und Anliegerbeiträge: Ist alles bezahlt?", "Denkmalschutz: Steht das Haus unter Schutz?", "Im Ruhrgebiet: Auskunft über Bergbau und Bergschadensgefährdung", "Hochwasser- und Starkregengefahr in den Karten des Landes"]],
+      ["Gebäude und Bauakte", ["Baugenehmigung mit genehmigten Plänen: Grundrisse, Schnitte, Ansichten", "Genehmigungen für An- und Umbauten, Dachausbau, Wintergarten, Garage", "Wohnflächenberechnung, am besten nach Wohnflächenverordnung", "Baubeschreibung, Statik und Schlussabnahme, soweit vorhanden", "Energieausweis, Pflicht beim Verkauf"]],
+      ["Technik, Wartung und Modernisierung", ["Rechnungen und Gewährleistungsfristen für Dach, Fenster, Heizung und Leitungen", "Wartungsnachweise der Heizung und Messprotokolle des Schornsteinfegers", "Feuerstättenbescheid des Schornsteinfegers", "Nachweis über ausgetauschte Bleileitungen oder Bestätigung, dass es keine gibt", "Prüfberichte, etwa zur Dichtheit der Abwasserleitung, zur Elektroanlage oder zum Öltank", "Unterlagen zu Photovoltaik, Wärmepumpe oder Wallbox: Anmeldung, Garantie, Wartung", "Gutachten oder Sanierungsberichte zu Feuchte, Schimmel, Rissen oder Schädlingen"]],
+      ["Kosten und Versicherung", ["Grundsteuerbescheid", "Nebenkosten der letzten zwei bis drei Jahre: Energie, Wasser, Abfall, Schornsteinfeger", "Wohngebäudeversicherung: Beitrag, Schäden der letzten Jahre, Elementarschutz enthalten?", "Bei vermieteten Objekten: Mietverträge, Kautionen, Mieterhöhungen, laufende Streitigkeiten"]],
+      ["Zusätzlich bei Eigentumswohnungen", ["Teilungserklärung mit Gemeinschaftsordnung und Aufteilungsplan", "Protokolle der Eigentümerversammlungen der letzten drei Jahre", "Beschluss-Sammlung: geplante Sanierungen, Sonderumlagen, Streitigkeiten", "Wirtschaftsplan und letzte Jahresabrechnung mit Hausgeld", "Höhe der Erhaltungsrücklage im Verhältnis zum Zustand des Hauses", "Vermögensbericht der Verwaltung und Verwaltervertrag", "Sondernutzungsrechte: Garten, Stellplatz, Keller"]],
+      ["Vor dem Notartermin", ["Entwurf des Kaufvertrags mindestens zwei Wochen vorher erhalten", "Haftungsausschluss und bekannte Mängel im Vertrag prüfen", "Übergabetermin, Zahlungsfälligkeit und mitverkauftes Inventar geregelt", "Finanzierung zugesagt, die Bank hat alle Unterlagen", "Fragen an den Notar aufgeschrieben"]]
+    ],
+    tipps: [
+      ["Was im Grundbuch steht", "In Abteilung I steht der Eigentümer. Abteilung II enthält Lasten und Beschränkungen, zum Beispiel Wegerechte, Leitungsrechte, ein Wohnrecht oder einen Nießbrauch. In Abteilung III stehen Grundschulden und Hypotheken. Gerade Einträge in Abteilung II können die Nutzung und den Wert stark beeinflussen. Lassen Sie sie sich vom Notar erklären."],
+      ["Baulasten stehen nicht im Grundbuch", "Eine Baulast ist eine Verpflichtung gegenüber der Bauaufsicht, etwa eine Zufahrt oder eine Abstandsfläche zugunsten des Nachbarn. In Nordrhein-Westfalen werden Baulasten im Baulastenverzeichnis der Bauaufsichtsbehörde geführt, nicht im Grundbuch. Die Auskunft kostet wenig und erspart böse Überraschungen."],
+      ["Bergbau im Ruhrgebiet", "In weiten Teilen des Ruhrgebiets wurde früher Kohle abgebaut. Ob unter einem Grundstück alter Bergbau umgegangen ist, erfahren Eigentümer oder Bevollmächtigte über eine Auskunft der Bezirksregierung Arnsberg, Abteilung Bergbau und Energie in NRW. Gerade wenn das Haus Risse hat, ist das eine wichtige Information."],
+      ["Papier und Zustand gehören zusammen", "Unterlagen zeigen, was genehmigt und gemacht wurde. Ob es fachgerecht ausgeführt ist und in welchem Zustand das Haus heute ist, sieht man nur vor Ort. Bei einer Hauskaufberatung gleiche ich beides ab und sage Ihnen, wo Kosten auf Sie zukommen."]
+    ],
+    faq: [["Wer besorgt die Unterlagen?", "Meist der Verkäufer oder der Makler. Grundbuchauszug und Baulastenauskunft können Sie mit einer Vollmacht des Eigentümers auch selbst beantragen. Der Notar holt vor der Beurkundung einen aktuellen Grundbuchauszug ein."], ["Was kostet ein Grundbuchauszug?", "Beim Grundbuchamt kostet ein einfacher Auszug 10 Euro, ein beglaubigter 20 Euro."], ["Muss der Verkäufer einen Energieausweis haben?", "In der Regel ja. Beim Verkauf eines Wohnhauses muss ein Energieausweis vorliegen und dem Käufer gezeigt und übergeben werden. Ausnahmen gibt es zum Beispiel für Baudenkmäler."], ["Wie viele Protokolle der Eigentümerversammlung sollte ich lesen?", "Mindestens die der letzten drei Jahre. Dort sehen Sie, welche Reparaturen besprochen, beschlossen oder verschoben wurden und ob es Streit gibt."]],
+    quellen: [["Bezirksregierung Arnsberg: Auskunft zu Bergbau und Bergschadensgefährdung", "https://www.bra.nrw.de/energie-bergbau/bergbaufolgen/auskunft-zur-bergbaulichen-situation-und-bergschadensgefaehrdung"], ["Verbraucherzentrale: Was steht im Gebäudemodernisierungsgesetz?", "https://www.verbraucherzentrale.de/wissen/energie/energetische-sanierung/gmodg-was-steht-im-gebaeudemodernisierungsgesetz-13886"]] },
+
+  { slug: "checkliste-bauabnahme", grp: "bau", file: "BSV-Niewerth-Checkliste-Bauabnahme.pdf", art: "ratgeber-bauabnahme", to: "baubegleitung", btn: "Checkliste als PDF", pages: 3, extra: "maengel",
+    title: "Checkliste Bauabnahme",
+    h1: 'Checkliste Bauabnahme <span class="blue">mit Mängelprotokoll</span>',
+    seo: ["Checkliste Bauabnahme (PDF) mit Mängelprotokoll", "Kostenlose Checkliste für die Bauabnahme vom Bausachverständigen: Vorbereitung, Prüfpunkte innen und außen, Abnahmeprotokoll, Vorbehalte und Fristen. Online abhaken oder als PDF drucken."],
+    lead: "Mit der Abnahme ändern sich Ihre Rechte. Diese Liste führt Sie durch Vorbereitung, Begehung und Protokoll, damit kein Mangel und kein Vorbehalt vergessen wird.",
+    text: "Vorbereitung, Prüfpunkte innen und außen, Vorbehalte im Abnahmeprotokoll und eine Mängeltabelle zum Ausfüllen.",
+    fields: ["Bauvorhaben", "Datum der Abnahme", "Teilnehmer"],
+    howto: ["Die Liste vor dem Termin einmal ganz durchlesen", "Bei der Begehung Raum für Raum vorgehen und jeden Mangel mit Ort und Foto notieren", "Am Ende alle Mängel und Vorbehalte ins Abnahmeprotokoll übernehmen", "Erst unterschreiben, wenn alles drinsteht und Sie es verstanden haben"],
+    secs: [
+      ["Vor dem Termin", ["Bauvertrag, Baubeschreibung, Pläne und Bemusterung bereitlegen", "Eigene Mängelliste aus Baustellenbesuchen und Bautagebuch zusammenstellen", "Ist wirklich alles fertig, was im Vertrag steht, auch Außenanlagen, Geländer und Vordach?", "Förmliche Abnahme mit festem Termin vereinbaren, bei Tageslicht", "Sachverständigen rechtzeitig beauftragen, am besten mit einer Vorbegehung", "Genug Zeit einplanen, beim Einfamilienhaus oft einen halben Tag", "Mitnehmen: Taschenlampe, Zollstock, Wasserwaage, Handy, Klebezettel, Steckdosenprüfer"]],
+      ["Vorsicht vor der stillen Abnahme", ["Keine Schlusszahlung vor der förmlichen Abnahme", "Nicht einziehen, ohne vorher die Abnahme ausdrücklich zu verweigern oder Vorbehalte zu erklären", "Setzt die Baufirma eine Frist zur Abnahme: nicht verstreichen lassen, sondern abnehmen oder schriftlich unter Angabe von Mängeln verweigern", "Abschiedstrinkgeld erst nach der Abnahme, auch so etwas kann als Billigung gelten"]],
+      ["Außen", ["Fassade und Putz: Risse, Beschädigungen, Farbunterschiede, saubere Anschlüsse", "Sockel: Abdichtung, Spritzwasserschutz, Abstand zum Gelände", "Dach: Eindeckung und Anschlüsse an Kamin, Gauben und Dachfenster", "Dachrinnen und Fallrohre: Gefälle, Befestigung, Anschluss an die Entwässerung", "Gelände mit Gefälle vom Haus weg, Lichtschächte und Abläufe sauber", "Balkon und Terrasse: Gefälle, Entwässerung, Geländer fest und hoch genug", "Außenanlagen, Wege, Zufahrt und Zaun fertig wie vereinbart"]],
+      ["Fenster und Türen", ["Jeden Flügel öffnen, kippen und schließen: leichtgängig und dicht", "Glas und Rahmen ohne Kratzer, Beschläge eingestellt", "Anschlussfugen innen und außen sauber und geschlossen", "Rollläden und Raffstores: Funktion, Endlagen, Antriebe", "Haustür und Terrassentür: Schwelle, Abdichtung, Schließen und Verriegeln", "Innentüren: gleichmäßige Spalte, schließen ohne Schleifen, Zargen fest"]],
+      ["Wände, Decken und Böden", ["Wände und Decken: Risse, Unebenheiten im Streiflicht, Putz- und Malerarbeiten vollständig", "Ecken und Kanten gerade, Anschlüsse an Fenster und Decken sauber", "Böden: Absätze, Risse, hohl klingende Fliesen, Randfugen", "Höhen an Übergängen und Türschwellen passend", "Treppe: gleichmäßige Stufen, Geländer fest, Belag ohne Schäden"]],
+      ["Bad und Küche", ["Gefälle in der bodengleichen Dusche: Das Wasser läuft vollständig ab", "Silikonfugen vollständig, sauber und ohne Löcher", "Fliesen: gerades Fugenbild, saubere Kanten, keine Hohlstellen oder Risse", "Armaturen, WC und Spülkasten fest und dicht, warmes Wasser kommt", "Abflüsse laufen frei, kein Geruch aus den Abläufen", "Lüftung im Bad funktioniert"]],
+      ["Haustechnik", ["Alle Schalter, Steckdosen und Leuchten ausprobieren, Sicherungen beschriftet", "FI-Schutzschalter vorhanden, Prüfprotokoll der Elektroanlage übergeben", "Heizung läuft, alle Räume werden warm, Regelung erklärt", "Lüftungsanlage läuft, Filter sauber, Einweisung erfolgt", "Rauchwarnmelder in Schlafräumen, Kinderzimmern und Fluren", "Zählerstände für Strom, Wasser, Gas und Wärme mit Datum notieren", "Photovoltaik, Wärmepumpe, Smart Home: Einweisung und Zugangsdaten"]],
+      ["Unterlagen zur Übergabe", ["Pläne des fertigen Hauses und die Nachweise, die Sie für Behörden und Bank brauchen", "Energieausweis und Nachweise zur Energieeffizienz, wichtig für Förderungen", "Bedienungs- und Wartungsanleitungen, Garantieunterlagen", "Prüfprotokolle, etwa Dichtheit der Leitungen, Elektroprüfung, Luftdichtheitsmessung", "Unterlage für spätere Arbeiten am Bauwerk, falls nach Baustellenverordnung erstellt", "Alle Schlüssel gezählt, Sicherungskarte der Schließanlage"]],
+      ["Das Abnahmeprotokoll", ["Jeden Mangel mit Ort, Beschreibung und Foto aufnehmen", "Auch früher gerügte, noch nicht beseitigte Mängel erneut aufführen", "Auch Punkte aufnehmen, bei denen Sie Zweifel an der Ausführung haben", "Mängelrechte für alle bekannten Mängel ausdrücklich vorbehalten", "Eine vereinbarte Vertragsstrafe ausdrücklich vorbehalten", "Fristen zur Beseitigung und einen Termin zur Nachkontrolle festhalten", "Bei wesentlichen Mängeln: Abnahme verweigern und das ins Protokoll schreiben", "Alle Beteiligten unterschreiben, eine Kopie sofort mitnehmen"]],
+      ["Nach der Abnahme", ["Für offene Mängel einen Teil der Schlusszahlung einbehalten, in der Regel das Doppelte der Beseitigungskosten", "Mängelbeseitigung zum vereinbarten Termin kontrollieren, am besten mit Sachverständigem", "Wohngebäudeversicherung ab Abnahme sicherstellen, das Risiko liegt jetzt bei Ihnen", "Ende der Gewährleistung notieren: bei Bauwerken in der Regel fünf Jahre ab Abnahme", "Vor Ablauf der Gewährleistung eine Begehung einplanen", "Später entdeckte Mängel schriftlich und konkret melden"]]
+    ],
+    tipps: [
+      ["Was die Abnahme rechtlich bewirkt", "Mit der Abnahme erkennen Sie die Bauleistung als im Wesentlichen vertragsgemäß an. Die Schlusszahlung wird fällig, die Gewährleistungsfrist beginnt, das Risiko für Schäden am Haus geht auf Sie über, und bei Mängeln müssen ab jetzt in der Regel Sie beweisen, dass es sie gibt. Wer einen bekannten Mangel nicht vorbehält, verliert dafür wichtige Rechte (§ 640 BGB). Diese Hinweise ersetzen keine Rechtsberatung, bei Vertragsfragen hilft ein Fachanwalt für Bau- und Architektenrecht."],
+      ["Die stille Abnahme vermeiden", "Abnehmen kann man auch ohne Unterschrift: durch Einziehen, durch Bezahlen der Schlussrechnung oder indem man eine Frist verstreichen lässt. Fordert die Baufirma Sie nach der Fertigstellung mit Frist zur Abnahme auf und hat sie Sie auf die Folgen hingewiesen, gilt das Haus danach als abgenommen, wenn Sie nicht unter Angabe mindestens eines Mangels widersprechen. Der Verband Privater Bauherren rät deshalb, immer auf einer förmlichen Abnahme zu bestehen."],
+      ["Abnahme verweigern, aber richtig", "Bei wesentlichen Mängeln dürfen Sie die Abnahme verweigern, und viele kleine Mängel können zusammen wesentlich sein. Die Baufirma kann dann verlangen, dass Sie gemeinsam den Zustand feststellen (§ 650g BGB). Bleiben Sie diesem Termin fern, kann sie den Zustand allein festhalten. Gehen Sie die Begehung deshalb vollständig durch und verweigern Sie erst am Ende, mit allen Mängeln im Protokoll."],
+      ["Neubauwohnung vom Bauträger", "Beim Kauf einer neuen Eigentumswohnung werden Sondereigentum, also Ihre Wohnung, und Gemeinschaftseigentum wie Dach, Fassade und Treppenhaus getrennt abgenommen, oft in verschiedenen Terminen. Achten Sie darauf, wie die Abnahme des Gemeinschaftseigentums im Vertrag geregelt ist."],
+      ["Warum ein Sachverständiger dabei sein sollte", "Viele Mängel sind für Laien nicht zu erkennen: ein fehlendes Gefälle, eine unzureichende Abdichtung oder eine falsch eingebaute Dämmung. Ich prüfe gezielt nach den Regeln der Technik und formuliere Mängel so, dass sie im Protokoll eindeutig sind. Das gibt Ihnen Sicherheit für einen Termin, der rechtlich viel bewirkt."]
+    ],
+    faq: [["Muss ich abnehmen, wenn noch Mängel da sind?", "Bei wesentlichen Mängeln können Sie die Abnahme verweigern. Kleinere Mängel werden ins Protokoll aufgenommen, vorbehalten und mit Frist beseitigt."], ["Wer schreibt das Abnahmeprotokoll?", "Oft die Bauleitung der Baufirma. Lesen Sie jeden Punkt, lassen Sie Ihre eigenen Punkte aufnehmen oder bringen Sie ein eigenes Protokoll mit. Unterschreiben Sie nichts, was nicht stimmt."], ["Wie lange dauert eine Bauabnahme?", "Beim Einfamilienhaus meist mehrere Stunden. Planen Sie großzügig, unter Zeitdruck wird leicht etwas übersehen."], ["Was ist, wenn ich nach der Abnahme Mängel finde?", "Dann haben Sie in der Regel weiterhin Ansprüche, bei Bauwerken meist fünf Jahre ab Abnahme. Melden Sie Mängel schriftlich und so früh wie möglich."]],
+    quellen: [["Verband Privater Bauherren: Vorsicht bei der Bauabnahme! (PDF)", "https://www.vpb.de/download/VPB-Ratgeber_Bauabnahme.pdf"], ["§ 640 BGB: Abnahme", "https://www.gesetze-im-internet.de/bgb/__640.html"], ["§ 650g BGB: Zustandsfeststellung bei Verweigerung der Abnahme", "https://www.gesetze-im-internet.de/bgb/__650g.html"], ["§ 634a BGB: Verjährung der Mängelansprüche", "https://www.gesetze-im-internet.de/bgb/__634a.html"]] },
+
+  { slug: "checkliste-hausbau", grp: "bau", file: "BSV-Niewerth-Checkliste-Hausbau.pdf", art: "ratgeber-baubegleitung-neubau", to: "baubegleitung", btn: "Checkliste als PDF", pages: 3, extra: "neubau",
+    title: "Checkliste Hausbau: Prüftermine und Bauherrenpflichten",
+    h1: 'Checkliste Hausbau: <span class="blue">Prüftermine und Pflichten als Bauherr</span>',
+    seo: ["Checkliste Hausbau (PDF): Prüftermine & Bauherrenpflichten", "Kostenlose Checkliste für Bauherren vom Bausachverständigen: Bauvertrag, Versicherungen, Pflichten auf der Baustelle und die wichtigen Prüftermine von der Bodenplatte bis zur Abnahme."],
+    lead: "Viele Baumängel entstehen in wenigen Stunden und sind danach für Jahre verdeckt. Diese Liste zeigt, was Sie vor Baubeginn regeln, welche Pflichten Sie als Bauherr haben und wann geprüft werden sollte.",
+    text: "Bauvertrag, Versicherungen, Ihre Pflichten auf der Baustelle und die Prüftermine von der Bodenplatte bis zur Abnahme, mit Tabelle zum Eintragen.",
+    fields: ["Bauvorhaben", "Bauunternehmen", "Baubeginn"],
+    howto: ["Vor der Vertragsunterschrift beginnen, viele Punkte lassen sich nur dann noch regeln", "Prüftermine mit der Baufirma abstimmen, bevor Bauteile verdeckt werden", "Nach jedem Termin Ergebnis und Fotos festhalten, am besten im Bautagebuch"],
+    secs: [
+      ["Vor der Unterschrift: Vertrag und Baubeschreibung", ["Baubeschreibung vollständig: Keller oder Bodenplatte, Dämmung, Fenster, Haustechnik, Schallschutz", "Erdarbeiten, Bodengutachten, Hausanschlüsse und Außenanlagen: enthalten oder extra?", "Verbindlicher Fertigstellungstermin oder feste Bauzeit im Vertrag", "Zahlungsplan nach Baufortschritt, keine Vorauszahlung für Leistungen, die noch nicht erbracht sind", "Sicherheit für die rechtzeitige Fertigstellung ohne wesentliche Mängel: beim Verbraucherbauvertrag 5 Prozent", "Recht, die Baustelle zu betreten und einen eigenen Sachverständigen mitzubringen", "Widerrufsrecht von 14 Tagen beim Verbraucherbauvertrag beachten", "Vertrag und Baubeschreibung vor der Unterschrift unabhängig prüfen lassen"]],
+      ["Versicherungen", ["Bauherrenhaftpflicht, wenn Sie nicht schlüsselfertig bauen oder selbst mitbauen", "Bauleistungsversicherung gegen Schäden am Rohbau, etwa durch Unwetter oder Vandalismus", "Feuerrohbauversicherung, oft beitragsfrei bei späterem Abschluss der Wohngebäudeversicherung", "Wohngebäudeversicherung spätestens ab Abnahme oder Einzug, mit Elementarschutz", "Eigene Absicherung bei Eigenleistung: Sie selbst und Ihr Ehepartner sind über die BG BAU nicht automatisch versichert"]],
+      ["Ihre Pflichten auf der Baustelle", ["Baugenehmigung liegt vor, Baubeginn rechtzeitig beim Bauamt angezeigt", "Arbeiten Beschäftigte mehrerer Firmen auf der Baustelle: einen Koordinator für Sicherheit und Gesundheitsschutz (SiGeKo) bestellen", "Vorankündigung an die Arbeitsschutzbehörde, wenn die Baustelle mehr als 30 Arbeitstage mit mehr als 20 Beschäftigten gleichzeitig oder mehr als 500 Personentage umfasst", "Schriftlich klären, ob die Baufirma diese Pflichten übernimmt, beim schlüsselfertigen Bau häufig der Fall", "Private Helfer innerhalb einer Woche nach Baubeginn bei der BG BAU anmelden", "Baustelle sichern: Zaun, Beschilderung, Wege für Nachbarn", "Nur Firmen mit Rechnung beauftragen, bei Schwarzarbeit gibt es keine Gewährleistung", "Beim Umbau Schadstoffe wie Asbest vorher erkunden und den Firmen mitteilen"]],
+      ["Die Prüftermine", ["<b>Baugrube und Gründung:</b> Sohle, Sauberkeitsschicht und Fundamenterder vor dem Betonieren", "<b>Bodenplatte und Abdichtung:</b> Bewehrung, Abdichtung, Fugenbänder und Perimeterdämmung, bevor verfüllt wird", "<b>Rohbau:</b> Mauerwerk, Stürze, Decken, Maße und Aussparungen", "<b>Dach:</b> Dachstuhl, Unterdeckung und Anschlüsse, bevor gedämmt und verkleidet wird", "<b>Fenster und Außentüren:</b> Befestigung und Anschlüsse, bevor verputzt wird", "<b>Vor dem Verputzen:</b> Rohinstallation, Dämmung und Luftdichtheit", "<b>Vor dem Estrich:</b> Trittschalldämmung, Randdämmstreifen, Leitungen und Abdichtung im Bad", "<b>Abnahme:</b> gemeinsame Begehung und Protokoll aller Mängel"]],
+      ["Prüfpunkte Gründung und Keller", ["Baugrube, Arbeitsraum und Sauberkeitsschicht", "Bewehrung, Betondeckung und Fundamenterder vor dem Betonieren", "Abdichtung erdberührter Bauteile, Fugenbänder bei WU-Beton", "Perimeterdämmung lückenlos, Drainage und Rückstauschutz, falls geplant"]],
+      ["Prüfpunkte Rohbau", ["Maße, Lot und Fluchten der Wände", "Stürze, Auflager und Ringbalken", "Mauerwerk: Verband, Fugen und Kimmschicht", "Aussparungen und Durchbrüche nach Plan"]],
+      ["Prüfpunkte Dach", ["Dachstuhl, Verankerung und Holzfeuchte", "Unterdeckung und Anschlüsse an Kamin, Gauben und Dachfenster", "Dampfbremse sauber verklebt, Durchdringungen abgedichtet", "Dachentwässerung und Gefälle"]],
+      ["Prüfpunkte Fenster und Außentüren", ["Befestigung und Lage in der Dämmebene", "Anschlussfugen innen luftdicht, außen schlagregendicht", "Bodentiefe Elemente und Haustür: Abdichtung am Sockel"]],
+      ["Prüfpunkte Haustechnik und Dämmung", ["Leitungsführung, Rohrdämmung und Schallschutz", "Durchdringungen der luftdichten Ebene abgedichtet", "Dämmung vollständig und fugenfrei, bevor sie verschlossen wird", "Luftdichtheitsmessung (Blower-Door), wenn vereinbart"]],
+      ["Prüfpunkte Ausbau und Außenanlage", ["Estrich: Randdämmstreifen, Dicke, Gefälle im Bad", "Bad: Verbundabdichtung in Dusche und Spritzwasserbereich", "Sockel und Spritzwasserschutz an der Fassade", "Gelände mit Gefälle vom Haus weg"]],
+      ["Während der Bauzeit", ["Regelmäßig auf die Baustelle gehen und ein Bautagebuch mit Fotos führen", "Mängel sofort schriftlich und mit Foto bei der Bauleitung melden", "Abschlagsrechnungen nur nach tatsächlichem Baufortschritt bezahlen", "Änderungen und Zusatzleistungen nur schriftlich und mit Preis beauftragen", "Nasse Baustoffe und Wasser in der Baugrube fotografieren und melden", "Baufeuchte einplanen: Estrich und Putz brauchen Zeit, im ersten Jahr mehr lüften und heizen"]]
+    ],
+    tipps: [
+      ["Warum Prüfen während des Baus so viel bringt", "Ist die Abdichtung erst verfüllt, der Estrich eingebracht und die Wand verputzt, lassen sich Fehler nur noch mit großem Aufwand finden und beheben. Deshalb sollte zu den Zeitpunkten geprüft werden, an denen die wichtigen Bauteile noch sichtbar sind."],
+      ["Ihre Pflichten nach der Baustellenverordnung", "Auch private Bauherren sind für die Sicherheit auf ihrer Baustelle verantwortlich. Arbeiten Beschäftigte mehrerer Firmen auf der Baustelle, und das ist beim Hausbau fast immer so, muss ein Koordinator bestellt werden. Bei größeren Baustellen kommen eine Vorankündigung an die Arbeitsschutzbehörde und ein Sicherheits- und Gesundheitsschutzplan dazu. Sie können diese Aufgaben einem Dritten übertragen, zum Beispiel der Baufirma. Lassen Sie sich das schriftlich bestätigen."],
+      ["Private Helfer und die BG BAU", "Helfen Freunde oder Verwandte beim Bau, müssen Sie das Bauvorhaben spätestens eine Woche nach Beginn der Arbeiten bei der Berufsgenossenschaft der Bauwirtschaft (BG BAU) anmelden, auch wenn niemand bezahlt wird. Die Helfer sind dann gesetzlich unfallversichert. Sie selbst und Ihr Ehepartner sind darüber nicht automatisch versichert, dafür gibt es eine freiwillige Versicherung."],
+      ["Schwarzarbeit wird teuer", "Wer ohne Rechnung bauen lässt, hat bei Mängeln in der Regel keinerlei Ansprüche, weder auf Nachbesserung noch auf Rückzahlung. So hat es der Bundesgerichtshof entschieden. Dazu kommen Bußgelder und fehlender Versicherungsschutz. Die Sozialkasse der Bauwirtschaft (SOKA-BAU) und der Zoll gehen inzwischen gemeinsam verstärkt gegen Schwarzarbeit am Bau vor."],
+      ["Eine zweite, unabhängige Sicht", "Die Bauleitung der Baufirma arbeitet für die Firma. Eine unabhängige Baubegleitung arbeitet für Sie. Das ist kein Misstrauen, sondern eine zweite fachliche Sicht, die Fehler früh erkennt und hilft, Streit zu vermeiden."]
+    ],
+    faq: [["Wann sollte ich die Baubegleitung beauftragen?", "Am besten vor Baubeginn, noch besser vor der Vertragsunterschrift. Dann lassen sich Prüftermine und Zugang zur Baustelle im Vertrag regeln."], ["Brauche ich als privater Bauherr einen SiGeKo?", "Sobald Beschäftigte mehrerer Firmen auf der Baustelle arbeiten, ja. Beim schlüsselfertigen Bau übernimmt das oft die Baufirma. Klären Sie das schriftlich."], ["Darf ich einen Gutachter auf die Baustelle mitbringen?", "In der Regel ja. Regeln Sie den Zugang zur Baustelle und die Termine am besten schon im Bauvertrag."], ["Gilt das auch für Umbau und Sanierung?", "Ja. Auch bei Modernisierungen gibt es Bauteile, die später verdeckt sind, etwa Abdichtungen im Bad oder die Dämmung im Dach."]],
+    quellen: [["Baustellenverordnung (BaustellV)", "https://www.gesetze-im-internet.de/baustellv/BJNR128300998.html"], ["BG BAU: Privates Bauvorhaben anmelden", "https://www.bgbau.de/service/haeufig-nachgefragt/privates-bauvorhaben-anmelden"], ["§ 650m BGB: Sicherheit beim Verbraucherbauvertrag", "https://www.gesetze-im-internet.de/bgb/__650m.html"], ["Verband Privater Bauherren: Vorsicht bei der Bauabnahme! (PDF)", "https://www.vpb.de/download/VPB-Ratgeber_Bauabnahme.pdf"]] },
+
+  { slug: "checkliste-bautagebuch", grp: "bau", file: "BSV-Niewerth-Bautagebuch-Vorlage.pdf", art: "ratgeber-baubegleitung-neubau", to: "baubegleitung", btn: "Vorlage als PDF", pages: 3, extra: "bautagebuch",
+    title: "Bautagebuch für Bauherren",
+    h1: 'Bautagebuch für Bauherren: <span class="blue">Vorlage zum Ausdrucken</span>',
+    seo: ["Bautagebuch Vorlage (PDF) für private Bauherren", "Kostenlose Bautagebuch-Vorlage vom Bausachverständigen: was hineingehört, wie Sie Mängel und Fotos richtig festhalten und warum das bei Streit mit der Baufirma hilft."],
+    lead: "Ein Bautagebuch kostet ein paar Minuten pro Baustellenbesuch und ist Gold wert, wenn es später Streit über Termine, Mängel oder Zusatzleistungen gibt. Hier steht, was hineingehört, und die Vorlage gibt es zum Ausdrucken.",
+    text: "Was ins Bautagebuch gehört, wie Sie Mängel und Fotos festhalten, und eine Vorlage zum Ausfüllen auf der Baustelle.",
+    fields: ["Bauvorhaben", "Baufirma / Bauleitung", "Blatt Nr."],
+    howto: ["Bei jedem Baustellenbesuch einen Eintrag machen, auch wenn nichts los war", "Fotos mit Datum aufnehmen und die Foto-Nummer im Tagebuch notieren", "Mängel und Absprachen zusätzlich per E-Mail an die Bauleitung bestätigen"],
+    secs: [
+      ["Das gehört in jeden Eintrag", ["Datum, Uhrzeit und Wetter: Temperatur, Regen, Frost", "Welche Firmen mit wie vielen Leuten auf der Baustelle waren", "Welche Arbeiten ausgeführt wurden und was fertig ist", "Gelieferte Baustoffe, zum Beispiel Steine, Dämmung, Fenster, mit Foto vom Lieferschein", "Auffälligkeiten und mögliche Mängel, mit genauem Ort", "Absprachen mit der Bauleitung: wer, was, bis wann", "Nummern der Fotos zu diesem Eintrag"]],
+      ["So fotografieren Sie richtig", ["Erst eine Übersicht, dann das Detail", "Zollstock oder Wasserwaage als Maßstab mit ins Bild", "Bauteile fotografieren, bevor sie verdeckt werden: Abdichtung, Dämmung, Leitungen, Bewehrung", "Fotos nach Datum ordnen und an einem zweiten Ort sichern"]],
+      ["Besonders wichtig festzuhalten", ["Frost oder Starkregen während Beton-, Mauer- oder Putzarbeiten", "Wasser in der Baugrube oder im Keller", "Ungeschützt gelagerte Baustoffe, nasse Dämmung, Holz im Regen", "Verzögerungen und Stillstand: wann, wie lange, mit welcher Begründung", "Änderungen gegenüber Plan und Baubeschreibung", "Zusatzleistungen und ihr Preis, schriftlich bestätigt"]],
+      ["Mängel richtig melden", ["Mangel konkret beschreiben: was, wo, seit wann", "Schriftlich an die Bauleitung, mit Foto und Frist zur Beseitigung", "Eingangsbestätigung aufheben", "Beseitigung kontrollieren und im Tagebuch eintragen"]]
+    ],
+    tipps: [
+      ["Wozu ein eigenes Bautagebuch?", "Die Bauleitung der Baufirma führt meist ein eigenes Bautagebuch, aber das gehört der Firma. Ihr eigenes Tagebuch ist Ihre Erinnerung und Ihr Beleg: Wann wurde was gemacht, wann war es nass, wer hat was zugesagt? Bei Streit über Mängel, Verzögerungen oder Nachträge sind diese Notizen oft entscheidend."],
+      ["Wann ein Sachverständiger dazukommen sollte", "Wenn Ihnen etwas merkwürdig vorkommt, zum Beispiel Wasser auf der Bodenplatte, nasse Dämmung oder schiefe Wände, rufen Sie lieber einmal zu früh an. Bei einer Baubegleitung prüfe ich zu festen Terminen und halte die Ergebnisse mit Fotos und Bericht fest."]
+    ],
+    faq: [["Muss ich als privater Bauherr ein Bautagebuch führen?", "Eine Pflicht gibt es für private Bauherren nicht. Es ist aber eine der einfachsten Arten, sich abzusichern."], ["Reicht es, Fotos zu machen?", "Fotos sind wichtig, aber ohne Datum, Ort und Notiz später oft schwer zuzuordnen. Schreiben Sie zu jedem Besuch kurz auf, was Sie gesehen haben."], ["Wie oft sollte ich auf die Baustelle?", "So oft es geht, mindestens einmal pro Woche und immer, bevor wichtige Bauteile verdeckt werden."]],
+    quellen: [] },
+
+  { slug: "checkliste-rissprotokoll", grp: "schaden", file: "BSV-Niewerth-Rissprotokoll.pdf", art: "ratgeber-risse-wand", to: "gebaeudeschaeden", btn: "Rissprotokoll als PDF", pages: 2, extra: "riss",
+    title: "Rissprotokoll zum Ausdrucken",
+    h1: 'Rissprotokoll: <span class="blue">Risse richtig beobachten</span>',
+    seo: ["Rissprotokoll Vorlage (PDF): Risse richtig messen", "Kostenlose Vorlage vom Bausachverständigen: Risse markieren, messen und festhalten, Warnzeichen erkennen. Mit Messtabelle zum Ausdrucken."],
+    lead: "Ob ein Riss harmlos ist, zeigt oft erst die Beobachtung über einige Wochen. Mit dieser Anleitung und der Messtabelle halten Sie die Entwicklung so fest, dass auch ein Sachverständiger etwas damit anfangen kann.",
+    text: "Anleitung, Warnzeichen und eine Messtabelle für Datum, Stelle, Rissbreite und Temperatur.",
+    fields: ["Gebäude / Adresse", "Begonnen am", "Messmittel (z. B. Rissbreitenkarte)"],
+    howto: ["Jeden Riss nummerieren und immer an derselben markierten Stelle messen", "Etwa alle zwei bis vier Wochen messen, bei Warnzeichen öfter", "Möglichst über mehrere Monate beobachten, ideal über Sommer und Winter"],
+    secs: [
+      ["Vorbereiten", ["Riss nummerieren und auf einer Skizze oder im Grundriss eintragen", "Beide Enden mit Bleistift markieren und das Datum daneben schreiben", "Messstelle markieren, zum Beispiel mit zwei kleinen Strichen quer zum Riss", "Rissbreitenkarte oder Risslupe besorgen"]],
+      ["Messen und festhalten", ["Breite an der markierten Stelle ablesen und in Millimetern notieren", "Länge prüfen: Ist der Riss über die Markierung hinaus gewachsen?", "Foto mit Lineal oder Rissbreitenkarte im Bild, immer aus derselben Position", "Temperatur und Wetter notieren, Risse arbeiten mit der Temperatur", "Prüfen, ob die Rissränder gegeneinander versetzt sind", "Innen und außen nachsehen: Ist der Riss auf beiden Seiten der Wand zu sehen?"]],
+      ["Warnzeichen: dann nicht abwarten", ["Der Riss wird breiter oder länger", "Die Rissränder sind gegeneinander versetzt", "Der Riss verläuft schräg oder treppenförmig, oft von Fenster- oder Türecken aus", "Der Riss ist innen und außen an derselben Stelle zu sehen", "Türen und Fenster klemmen plötzlich", "Fliesen springen oder Böden senken sich", "Es kommen schnell neue Risse dazu", "Durch den Riss dringt Wasser ein"]],
+      ["Häufige Fehler", ["Jedes Mal an einer anderen Stelle messen", "Den Riss vor der Beobachtung zuspachteln oder überstreichen", "Fotos ohne Maßstab und Datum", "Sich auf Gipsmarken verlassen: Sie lösen sich oft vom Untergrund und zeigen dann falsch an"]]
+    ],
+    tipps: [
+      ["Ab welcher Breite ist ein Riss bedenklich?", "Eine feste Grenze gibt es nicht. Wichtiger als die Breite sind Verlauf, Lage und ob sich der Riss verändert. Ein breiter, ruhender Riss kann harmloser sein als ein feiner, der wächst. Sehr feine Risse unter etwa 0,2 Millimetern werden oft als Haarrisse bezeichnet."],
+      ["Temperatur und Jahreszeit", "Viele Risse öffnen sich im Winter etwas und schließen sich im Sommer wieder, weil sich Bauteile mit der Temperatur bewegen. Das ist kein Wachstum. Deshalb gehört die Temperatur zu jeder Messung, und eine Beobachtung über mehrere Monate sagt mehr als zwei Messungen in einer Woche."],
+      ["Online statt auf Papier", 'Lieber auf dem Handy? Im Ratgeber <a href="#ratgeber-risse-wand">Risse in der Wand</a> finden Sie ein Riss-Tagebuch, das Ihre Messungen speichert und zeigt, ob sich ein Riss verändert.'],
+      ["Wann ich mir den Riss ansehen sollte", "Wenn ein Riss wächst, eines der Warnzeichen zeigt oder Sie vor einem Kauf Klarheit brauchen. Ich bewerte Verlauf, Breite und Ursache, beobachte den Riss bei Bedarf über längere Zeit und sage Ihnen, ob Handlungsbedarf besteht. Ihr Rissprotokoll ist dafür eine wertvolle Grundlage."]
+    ],
+    faq: [["Wie lange sollte ich einen Riss beobachten?", "Mindestens einige Wochen, besser mehrere Monate. Ideal ist eine Beobachtung über Sommer und Winter."], ["Wo bekomme ich eine Rissbreitenkarte?", "Im Baumarkt oder im Fachhandel für wenige Euro. Sie zeigt Linien in verschiedenen Breiten, die Sie mit dem Riss vergleichen."], ["Darf ich den Riss vorher zuspachteln?", "Besser nicht. Sonst lässt sich nicht mehr beobachten, ob er sich bewegt, und wichtige Hinweise gehen verloren."]],
+    quellen: [] },
+
+  { slug: "checkliste-lueftungsprotokoll", grp: "schaden", file: "BSV-Niewerth-Lueftungsprotokoll-Schimmel.pdf", art: "ratgeber-schimmel-wohnung", to: "gebaeudeschaeden", btn: "Lüftungsprotokoll als PDF", pages: 2, extra: "klima",
+    title: "Lüftungsprotokoll bei Schimmel",
+    h1: 'Lüftungsprotokoll bei Schimmel: <span class="blue">Vorlage zum Ausdrucken</span>',
+    seo: ["Lüftungsprotokoll Vorlage (PDF) bei Schimmel", "Kostenlose Vorlage vom Bausachverständigen: Temperatur, Luftfeuchte und Lüften richtig protokollieren, mit den Empfehlungen des Umweltbundesamts und Sofortmaßnahmen bei Schimmel."],
+    lead: "Bei Schimmel wird schnell gestritten: Liegt es am Gebäude oder am Lüften? Ein sauber geführtes Protokoll über zwei bis vier Wochen bringt Fakten auf den Tisch, für Mieter, Vermieter und Sachverständige.",
+    text: "Zwei bis vier Wochen Temperatur, Luftfeuchte und Lüften festhalten, mit den Empfehlungen des Umweltbundesamts und Sofortmaßnahmen.",
     fields: ["Wohnung / Raum", "Begonnen am", "Hygrometer (Modell)"],
-    secs: () => [["So messen Sie richtig", ["Hygrometer in Raummitte aufstellen, nicht direkt an der Außenwand oder an der Heizung", "Möglichst morgens und abends zur gleichen Uhrzeit ablesen", "Vor dem Lüften messen und notieren, wie lange gelüftet wurde", "Besondere Ereignisse festhalten, zum Beispiel Wäschetrocknen, Kochen oder Duschen", "Den Schimmelbefall zu Beginn und am Ende mit Datum fotografieren"]],
-                 ["Sofortmaßnahmen bei Schimmel", ["Mehrmals täglich kurz und kräftig lüften statt Fenster dauerhaft zu kippen", "Alle Räume gleichmäßig heizen, auch wenig genutzte", "Möbel einige Zentimeter von Außenwänden abrücken", "Kleine Flächen feucht entfernen, größere fachgerecht sanieren lassen", "Als Mieter: Schimmel dem Vermieter unverzüglich schriftlich melden"]]] },
-  { file: "BSV-Niewerth-Checkliste-Wasserschaden.pdf", art: null, to: "leckageortung", btn: "Checkliste als PDF", pages: 1, extra: "wasser",
-    title: "Wasserschaden: Checkliste für die ersten Stunden", text: "Was nach einem Wasserschaden zu tun ist: Sicherheit, Dokumentation für die Versicherung, Meldung und Trocknung.",
+    howto: ["Pro betroffenem Raum ein Hygrometer aufstellen, praktisch sind Geräte mit Höchst- und Tiefstwert", "Zwei bis vier Wochen lang morgens und abends ablesen", "Jedes Lüften mit Dauer eintragen"],
+    secs: [
+      ["So messen Sie richtig", ["Hygrometer etwa in Raummitte auf Tischhöhe aufstellen, nicht an der Außenwand, am Fenster oder an der Heizung", "Gerät vorher einige Stunden im Raum lassen, zwei Geräte zum Vergleich nebeneinanderlegen", "Morgens nach dem Aufstehen und abends zur gleichen Uhrzeit ablesen", "Vor dem Lüften messen und notieren, wie lange gelüftet wurde", "Besonderes festhalten: Wäschetrocknen, Kochen, Duschen, Besuch, Heizung aus", "Den Schimmel zu Beginn und am Ende mit Datum und Maßstab fotografieren"]],
+      ["Empfehlungen des Umweltbundesamts", ["Relative Luftfeuchte in Wohnräumen: 40 bis 60 Prozent", "In der kalten Jahreszeit 2 bis 3 Mal täglich stoßlüften, etwa 5 Minuten pro Raum", "Schlafzimmer: morgens nach dem Aufstehen 5 bis 10 Minuten weit öffnen", "Küche und Bad: während und direkt nach Kochen oder Duschen 5 bis 10 Minuten lüften", "In der warmen Jahreszeit länger lüften, etwa 10 bis 20 Minuten", "Fenster nicht dauerhaft kippen, das kühlt die Wand rund ums Fenster aus"]],
+      ["Sofortmaßnahmen bei Schimmel", ["Befall vor dem Entfernen mit Datum fotografieren", "Alle Räume ausreichend heizen, Türen zu kühleren Räumen geschlossen halten", "Möbel einige Zentimeter von Außenwänden abrücken, keine dicken Vorhänge vor kalten Wänden", "Wäsche möglichst nicht in der Wohnung trocknen", "Kleine Flächen auf glatten Oberflächen mit 70- bis 80-prozentigem Alkohol abwischen, nicht trocken abbürsten", "Größere Flächen, etwa ab einem halben Quadratmeter, fachgerecht entfernen lassen", "Als Mieter: Schimmel dem Vermieter unverzüglich schriftlich melden"]],
+      ["Hinweise auf eine Ursache im Gebäude", ["Schimmel, obwohl die Luftfeuchte dauerhaft unter 60 Prozent liegt", "Befall immer an derselben Stelle: Außenecke, Rollladenkasten, Fensteranschluss, Deckenrand", "Feuchte Stellen nach Regen oder an der Wetterseite", "Schimmel in mehreren Wohnungen desselben Hauses"]]
+    ],
+    tipps: [
+      ["Warum ein Protokoll hilft", "Ob Schimmel durch das Gebäude, durch das Wohnverhalten oder durch beides entsteht, lässt sich mit Messwerten viel sachlicher klären als mit Vermutungen. Ein Protokoll über mehrere Wochen zeigt, wie feucht es tatsächlich ist und wie gelüftet wurde. Für die Beurteilung der Wand messe ich zusätzlich Oberflächentemperaturen und Materialfeuchte."],
+      ["Nach neuen Fenstern oder einer Sanierung", "Neue, dichte Fenster lassen weniger Feuchte entweichen. Wird danach nicht anders gelüftet, steigt die Luftfeuchte, und kühle Wandstellen werden zum Problem. Das Umweltbundesamt rät, das Lüften nach einer Sanierung anzupassen. Vermieter sollten ihre Mieter darüber informieren."],
+      ["Im Neubau: Baufeuchte", "In einem neuen Massivhaus steckt viel Wasser in Estrich, Putz und Mauerwerk. Bis es heraus ist, vergehen nach Angaben des Umweltbundesamts etwa ein bis zwei Jahre. In dieser Zeit sollten Sie mehr lüften und heizen."]
+    ],
+    faq: [["Welche Luftfeuchte ist normal?", "Das Umweltbundesamt nennt für Wohnräume 40 bis 60 Prozent relative Luftfeuchte. Kurzzeitig mehr, etwa nach dem Duschen, ist normal. Liegt sie dauerhaft darüber, steigt das Risiko für Schimmel."], ["Wie lange sollte ich protokollieren?", "Zwei bis vier Wochen in der Heizperiode reichen meist für ein aussagekräftiges Bild."], ["Welches Hygrometer brauche ich?", "Ein einfaches digitales Gerät reicht. Praktisch sind Geräte, die Höchst- und Tiefstwerte speichern. Legen Sie zwei Geräte nebeneinander, um grobe Abweichungen zu erkennen."], ["Beweist ein Lüftungsprotokoll, wer schuld ist?", "Es ist eine wichtige Grundlage, ersetzt aber keine Untersuchung des Gebäudes. Zusammen mit den Messungen eines Sachverständigen ergibt sich ein klares Bild."]],
+    quellen: [["Umweltbundesamt: Wie lüfte ich richtig?", "https://www.umweltbundesamt.de/themen/gesundheit/umwelteinfluesse-auf-den-menschen/schimmel/wie-luefte-ich-richtig-tipps-tricks-zur"]] },
+
+  { slug: "checkliste-wasserschaden", grp: "schaden", file: "BSV-Niewerth-Checkliste-Wasserschaden.pdf", art: null, to: "leckageortung", btn: "Checkliste als PDF", pages: 2, extra: "wasser",
+    title: "Checkliste Wasserschaden",
+    h1: 'Wasserschaden: <span class="blue">Checkliste für die ersten Stunden</span>',
+    seo: ["Wasserschaden: Was tun? Checkliste für die ersten Stunden", "Rohrbruch oder Wasser im Keller? Kostenlose Checkliste vom Bausachverständigen: Sicherheit, Wasser stoppen, dokumentieren, Versicherung melden, Leck finden und richtig trocknen."],
+    lead: "Nach einem Wasserschaden zählt jede Stunde. Diese Liste hilft, in der Aufregung nichts zu vergessen: erst Sicherheit, dann den Schaden begrenzen, dokumentieren, melden und richtig trocknen.",
+    text: "Sicherheit, Wasser stoppen, Fotos für die Versicherung, Meldung, Leckortung und Trocknung, mit Feldern für Ihre wichtigen Kontakte.",
     fields: ["Gebäude / Adresse", "Schaden entdeckt am", "Betroffene Räume"],
-    secs: () => [["Sofort: Sicherheit", ["Bei Wasser in der Nähe von Steckdosen oder Geräten die Sicherung des Bereichs ausschalten", "Haupthahn oder den betroffenen Absperrhahn schließen", "Stehendes Wasser aufnehmen, Möbel und Wertsachen in Sicherheit bringen", "Bei Gefahr für das Gebäude oder Personen Hilfe holen"]],
-                 ["Dokumentieren", ["Fotos und Videos vom Schaden machen, bevor aufgeräumt wird", "Beschädigte Gegenstände auflisten und nicht vorschnell entsorgen", "Rechnungen und Belege von Notmaßnahmen aufbewahren"]],
-                 ["Melden", ["Versicherung unverzüglich informieren (Wohngebäude- oder Hausratversicherung)", "Als Mieter: Vermieter oder Hausverwaltung benachrichtigen", "Im Mehrfamilienhaus die Nachbarn darunter informieren"]],
-                 ["Ursache finden und richtig trocknen", ["Die Leckstelle orten lassen, bevor großflächig geöffnet wird", "Trocknung mit Feuchtemessungen begleiten lassen", "Erst nach nachgewiesener Trocknung Boden, Putz oder Tapete erneuern"]]] }
+    howto: ["Am besten jetzt schon ausdrucken und neben Haupthahn oder Sicherungskasten hängen", "Kontakte vorher eintragen: Versicherung, Installateur, Vermieter", "Im Ernstfall von oben nach unten abarbeiten"],
+    secs: [
+      ["Sofort: Sicherheit", ["Strom im betroffenen Bereich abschalten, wenn Wasser in die Nähe von Steckdosen, Leitungen oder Geräten kommt", "Räume mit stehendem Wasser nicht betreten, solange Strom anliegen könnte", "Bei Gefahr für Menschen oder großen Wassermengen die Feuerwehr rufen: 112", "Bei Wasser von oben nicht unter durchhängende Decken stellen"]],
+      ["Wasser stoppen und Schaden begrenzen", ["Absperrventil der Leitung oder den Haupthahn schließen", "Kommt das Wasser von oben: Nachbarn oder Hausverwaltung sofort informieren", "Stehendes Wasser aufnehmen, Möbel und Wertsachen ins Trockene bringen", "Nasse Teppiche, Kartons und Textilien aus dem Raum bringen", "Bei Starkregen oder Rückstau: Rückstauklappe prüfen, Kellerabläufe verschließen"]],
+      ["Dokumentieren", ["Fotos und Videos machen, bevor aufgeräumt wird", "Wasserstand und betroffene Flächen festhalten, mit Zollstock im Bild", "Stand der Wasseruhr notieren", "Beschädigte Gegenstände auflisten, aufbewahren und nicht vorschnell entsorgen", "Rechnungen und Belege für Notmaßnahmen sammeln"]],
+      ["Melden", ["Versicherung unverzüglich informieren: Schäden am Gebäude an die Wohngebäudeversicherung, Möbel und Inventar an die Hausratversicherung", "Schäden bei Nachbarn: an Ihre Haftpflichtversicherung", "Als Mieter: Vermieter oder Hausverwaltung sofort benachrichtigen", "Schadennummer notieren und vor größeren Arbeiten die Zustimmung der Versicherung einholen"]],
+      ["Ursache finden und richtig trocknen", ["Das Leck orten lassen, bevor großflächig Wände oder Böden geöffnet werden", "Feuchte in Wand, Estrich und Dämmschicht messen lassen, nicht nur an der Oberfläche", "Trocknung mit Feuchtemessungen zu Beginn, zwischendurch und am Ende begleiten lassen", "Boden, Putz oder Tapete erst erneuern, wenn die Trocknung nachgewiesen ist", "Auch Wochen später auf Geruch und Schimmel achten"]],
+      ["Vorbeugen", ["Wissen, wo Haupthahn und Absperrventile sind, und sie einmal im Jahr bewegen", "Schläuche von Wasch- und Spülmaschine regelmäßig prüfen, bei längerer Abwesenheit das Wasser abdrehen", "Leitungen in unbeheizten Räumen und Außenwasserhähne vor Frost schützen", "Rückstausicherung regelmäßig warten lassen", "Prüfen, ob Ihre Versicherung Starkregen und Rückstau abdeckt"]]
+    ],
+    tipps: [
+      ["Welche Versicherung zahlt?", "Leitungswasserschäden am Gebäude, etwa an Wänden, Böden und fest eingebauten Teilen, sind Sache der Wohngebäudeversicherung. Möbel, Kleidung und andere bewegliche Dinge zahlt die Hausratversicherung. Haben Sie bei Nachbarn einen Schaden verursacht, ist Ihre Haftpflichtversicherung zuständig. Wasser durch Starkregen oder Rückstau ist meist nur mit einem zusätzlichen Elementarschutz versichert."],
+      ["Schnell melden, Schaden klein halten", "Versicherungsverträge verlangen, dass Sie einen Schaden unverzüglich melden und alles Zumutbare tun, um ihn klein zu halten. Wer zu lange wartet oder Beweise vorschnell entsorgt, riskiert Kürzungen. In Einzelfällen haben Gerichte sogar die ganze Leistung versagt."],
+      ["Trocknen braucht Messungen", "Eine Wand kann sich nach wenigen Tagen trocken anfühlen und im Inneren noch nass sein. Besonders im Estrich und in der Dämmschicht darunter hält sich Wasser lange. Wird zu früh verschlossen, drohen Schimmel und ein zweiter Schaden. Deshalb sollte die Trocknung mit Messungen begleitet werden."]
+    ],
+    faq: [["Wie schnell muss ich der Versicherung einen Wasserschaden melden?", "Unverzüglich, also ohne schuldhaftes Zögern. Am besten noch am selben Tag telefonisch und danach schriftlich mit Fotos."], ["Darf ich schon aufräumen?", "Ja, Sie sollen den Schaden sogar möglichst klein halten. Fotografieren Sie aber vorher alles und heben Sie beschädigte Gegenstände auf, bis die Versicherung entschieden hat."], ["Wer bezahlt die Leckortung?", "Liegt ein versicherter Leitungswasserschaden vor, übernimmt die Wohngebäudeversicherung die Kosten für die Suche nach dem Leck in vielen Fällen. Maßgeblich sind Ihre Vertragsbedingungen."], ["Wie lange dauert eine Bautrocknung?", "Meist mehrere Wochen. Das hängt vom Baustoff, von der Wassermenge und davon ab, ob Estrich und Dämmung betroffen sind."]],
+    quellen: [["Stiftung Warentest: Wasserschaden, welche Versicherung wann zahlt", "https://www.test.de/Wasserschaden-Welche-Versicherung-wann-zahlt-5700777-0/"]] }
 ];
-SEO.checklisten = ["Kostenlose Checklisten zum Bauen und Kaufen (PDF)", "Checklisten zum Ausdrucken vom Bausachverständigen: Hausbesichtigung, Bauabnahme, Neubau, Rissprotokoll, Lüftungsprotokoll und Wasserschaden."];
+SEO.checklisten = ["Checklisten zum Hauskauf, Hausbau und bei Schäden (PDF, kostenlos)", "Kostenlose Checklisten vom Bausachverständigen: Hausbesichtigung, Unterlagen beim Hauskauf, Bauabnahme, Hausbau, Bautagebuch, Rissprotokoll, Lüftungsprotokoll und Wasserschaden. Online abhaken oder als PDF drucken."];
+CHECKLISTEN.forEach(c => { SEO[c.slug] = c.seo; });
+const clCount = c => c.secs.reduce((s, x) => s + x[1].length, 0);
 SEO["schadens-check"] = ["Schadens-Check: Feuchte, Riss oder Schimmel einordnen", "Drei Fragen, eine erste Einordnung: Was hinter Feuchte, Rissen, Schimmel oder Wasserflecken stecken kann und was jetzt sinnvoll ist."];
 const clFor = (key, val) => CHECKLISTEN.filter(c => c[key] === val);
 const clLink = (c, cls = "btn btn--primary") => `<a class="${cls}" href="${PDF_URL}${c.file}" download>${use("i-doc")}${c.btn}</a>`;
+const clMeta = c => `PDF · ${c.pages} ${c.pages > 1 ? "Seiten" : "Seite"} · ${clCount(c)} Punkte`;
+const clCard = c => `<article class="clcard"><span class="acard-k">${clMeta(c)}</span><h3><a href="#${c.slug}">${c.title}</a></h3><p>${c.text}</p><div class="clcard-act">${clLink(c)}<a class="need-more" href="#${c.slug}">Online ansehen und abhaken&nbsp;→</a></div></article>`;
 function renderChecklisten() {
   const el = document.getElementById("cl-list"); if (!el || el.children.length) return;
-  el.innerHTML = CHECKLISTEN.map(c => {
-    const a = c.art && RATGEBER.find(x => x.slug === c.art), l = LEISTUNGEN.find(x => x.slug === c.to);
-    return `<article class="clcard"><span class="acard-k">PDF · ${c.pages} ${c.pages > 1 ? "Seiten" : "Seite"} · kostenlos</span><h3>${c.title}</h3><p>${c.text}</p><div class="clcard-act">${clLink(c)}${a ? `<a class="need-more" href="#${a.slug}">Zum Ratgeber&nbsp;→</a>` : `<a class="need-more" href="#${l.slug}">Mehr zu ${l.title}&nbsp;→</a>`}</div></article>`;
-  }).join("");
+  el.innerHTML = CL_GRUPPEN.map(([g, name]) => `<div class="clgroup"><h2>${name}</h2><div class="clgrid">${CHECKLISTEN.filter(c => c.grp === g).map(clCard).join("")}</div></div>`).join("");
+}
+function checklistePage(c) {
+  const l = LEISTUNGEN.find(x => x.slug === c.to), cta = CTA[c.to], a = c.art && RATGEBER.find(x => x.slug === c.art), n = clCount(c);
+  let i = 0;
+  const liste = c.secs.map(([h, items, note]) => `<fieldset class="cl-sec"><legend>${h}</legend>${items.map(t => `<label class="cl-i"><input type="checkbox" data-i="${i++}"><span class="cl-box" aria-hidden="true"></span><span class="cl-t">${t}</span></label>`).join("")}${note ? `<p class="cl-note">${note}</p>` : ""}</fieldset>`).join("");
+  const andere = [...CHECKLISTEN.filter(x => x !== c && x.grp === c.grp), ...CHECKLISTEN.filter(x => x.grp !== c.grp)].slice(0, 3);
+  return `
+  <section class="page-hero page-hero--plain">
+    <svg class="bgroof" viewBox="0 0 600 260" aria-hidden="true"><path d="M10 250 L300 20 L590 250"/></svg>
+    <div class="wrap"><div class="page-hero-copy">
+      <div class="crumbs"><a href="#start">Start</a><span>/</span><a href="#ratgeber">Ratgeber</a><span>/</span><a href="#checklisten">Checklisten</a><span>/</span><span>${c.title.split(":")[0]}</span></div>
+      <h1>${c.h1}</h1>
+      <p>${c.lead}</p>
+      <div class="hero-actions">${clLink(c)}<a class="btn btn--outline-light" href="#cl-liste" data-toc>Online abhaken</a></div>
+      <p class="byline"><span class="ava ava--s" data-photo="andre-avatar"></span><span>Von <a href="#ueber-mich">André Niewerth</a>, Sachverständiger für Schäden an Gebäuden · Stand ${CL_STAND} · ${clMeta(c)} · kostenlos, ohne Anmeldung</span></p>
+    </div></div>
+  </section>
+  <section class="section"><div class="wrap intro-grid">
+    <article class="intro-text article">
+      <div class="kurz"><span class="kurz-k">So nutzen Sie die Checkliste</span><ul class="cl-how">${c.howto.map(x => `<li>${x}</li>`).join("")}</ul></div>
+      <div class="cl" data-tool="clist" data-key="${c.slug}" id="cl-liste">
+        <div class="cl-top"><h2>${c.title}</h2><div class="cl-prog" aria-live="polite"><span class="cl-count">0 von ${n} erledigt</span><span class="chk-bar"><i style="width:0%"></i></span></div></div>
+        ${liste}
+        <div class="cl-foot"><span>Ihre Häkchen bleiben nur auf diesem Gerät gespeichert.</span><button type="button" class="cl-reset" data-cl="reset">Alle Häkchen entfernen</button></div>
+      </div>
+      <div class="art-actions">${clLink(c)}<button type="button" class="btn btn--outline print-btn" data-print>Liste drucken</button></div>
+      ${c.tipps.map(([h, t]) => `<div class="isec" id="${slugId(h)}"><h2>${h}</h2><p>${t}</p></div>`).join("")}
+      ${c.quellen.length ? `<div class="isec cl-quellen"><h2>Quellen und weitere Informationen</h2><ul>${c.quellen.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("")}</ul></div>` : ""}
+      <aside class="author" aria-label="Über den Autor"><div class="author-head"><span class="ava ava--l" data-photo="andre-avatar"></span><div><span class="author-k">Zusammengestellt von</span><b>André Niewerth</b></div></div><p>Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland), Maurer- und Stahlbetonbauermeister und Geprüfter Betriebswirt (HwO). Die Checklisten beruhen auf meiner Arbeit auf Baustellen und in Bestandsgebäuden im Münsterland und im Ruhrgebiet sowie auf den Empfehlungen der genannten Fachstellen.</p><div class="author-links"><a href="#ueber-mich">Mehr über mich&nbsp;→</a><a href="https://www.certipedia.com/quality_marks/0217466933?locale=de" target="_blank" rel="noopener">Zertifikat beim TÜV prüfen&nbsp;→</a></div></aside>
+    </article>
+    <aside class="facts-box" aria-label="Hilfe vom Sachverständigen">
+      <h3>${cta[1]}</h3>
+      <p style="color:#d4deea">${cta[2]}</p>
+      <a class="btn btn--primary" href="#kontakt" data-thema="${c.to}">${cta[0]}</a>
+      ${a ? `<a class="fb-link" href="#${a.slug}">Ratgeber: ${a.h1.split(":")[0]}&nbsp;→</a>` : ""}
+      <a class="fb-link" href="#${l.slug}">Mehr zu ${l.title}&nbsp;→</a>
+      <p class="fb-regions">Vor Ort im <a href="#bausachverstaendiger-borken">Kreis Borken</a>, im <a href="#bausachverstaendiger-muensterland">Münsterland</a> und im <a href="#bausachverstaendiger-ruhrgebiet">Ruhrgebiet</a>.</p>
+    </aside>
+  </div></section>
+  <section class="section section--soft"><div class="wrap faq-grid">
+    <div class="head" style="margin:0;align-content:start"><span class="kicker">Häufige Fragen</span><h2>Kurz beantwortet</h2></div>
+    ${faqHtml(c.faq)}
+  </div></section>
+  <section class="section"><div class="wrap">
+    <div class="head"><span class="kicker">Kostenlos</span><h2>Weitere Checklisten</h2></div>
+    <div class="clgrid">${andere.map(clCard).join("")}</div>
+    <p class="needs-foot" style="margin-top:24px"><a class="need-more" href="#checklisten">Alle Checklisten ansehen&nbsp;→</a></p>
+  </div></section>`;
 }
 
 /* ---------- Schadens-Check: Entscheidungsbaum (Bereich → Symptom → Unterscheidungsfrage) ----------
@@ -2407,8 +2671,14 @@ function extraLd(key, d, strip) {
     { "@type": "Article", "@id": aurl(a) + "#artikel", "headline": a.h1, "description": d[1], "inLanguage": "de", "datePublished": a.pub || "2026-11-16", "dateModified": iso(RATGEBER_STAND), "author": author, "publisher": { "@id": base + "#buero" }, "image": base + "wp-content/themes/bsv-niewerth/assets/og-image.jpg", "mainEntityOfPage": aurl(a), "about": strip(l.title), "articleSection": "Ratgeber" },
     { "@type": "FAQPage", "mainEntity": a.faq.map(([q, t]) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": strip(t) } })) },
     bc([["Start", ""], ["Ratgeber", "ratgeber/"], [a.h1, "ratgeber/" + a.slug.replace("ratgeber-", "") + "/"]]) ] }); }
+  const c = CHECKLISTEN.find(x => x.slug === key), curl = x => base + "checklisten/" + x.slug.replace("checkliste-", "") + "/";
+  if (c) { const l = LEISTUNGEN.find(x => x.slug === c.to); return JSON.stringify({ "@context": "https://schema.org", "@graph": [
+    { "@type": "Article", "@id": curl(c) + "#checkliste", "headline": strip(c.h1), "description": d[1], "inLanguage": "de", "datePublished": "2026-12-09", "dateModified": iso(CL_STAND), "author": author, "publisher": { "@id": base + "#buero" }, "image": base + "wp-content/themes/bsv-niewerth/assets/og-image.jpg", "mainEntityOfPage": curl(c), "about": strip(l.title), "articleSection": "Checklisten", "isAccessibleForFree": true,
+      "hasPart": { "@type": "DigitalDocument", "name": c.title + " (PDF)", "encodingFormat": "application/pdf", "url": PDF_URL + c.file, "author": { "@id": base + "#andre" }, "isAccessibleForFree": true } },
+    { "@type": "FAQPage", "mainEntity": c.faq.map(([q, t]) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": strip(t) } })) },
+    bc([["Start", ""], ["Ratgeber", "ratgeber/"], ["Checklisten", "checklisten/"], [c.title, "checklisten/" + c.slug.replace("checkliste-", "") + "/"]]) ] }); }
   if (key === "checklisten") return JSON.stringify({ "@context": "https://schema.org", "@graph": [
-    { "@type": "CollectionPage", "name": "Kostenlose Checklisten zum Ausdrucken", "url": base + "checklisten/", "author": author, "mainEntity": { "@type": "ItemList", "itemListElement": CHECKLISTEN.map((c, i) => ({ "@type": "ListItem", "position": i + 1, "item": { "@type": "DigitalDocument", "name": c.title, "description": c.text, "encodingFormat": "application/pdf", "url": PDF_URL + c.file, "author": { "@id": base + "#andre" }, "isAccessibleForFree": true } })) } },
+    { "@type": "CollectionPage", "name": "Kostenlose Checklisten zum Ausdrucken", "url": base + "checklisten/", "author": author, "mainEntity": { "@type": "ItemList", "itemListElement": CHECKLISTEN.map((x, i) => ({ "@type": "ListItem", "position": i + 1, "url": curl(x), "name": x.title })) } },
     bc([["Start", ""], ["Ratgeber", "ratgeber/"], ["Checklisten", "checklisten/"]]) ] });
   if (key === "schadens-check") return JSON.stringify({ "@context": "https://schema.org", "@graph": [
     { "@type": "WebPage", "name": "Schadens-Check", "url": base + "schadens-check/", "description": d[1], "provider": { "@id": base + "#buero" } },
@@ -2651,10 +2921,31 @@ function initRisse(t) {
   });
   render();
 }
+/* Checkliste abhaken: Häkchen bleiben nur in diesem Browser */
+function initClist(t) {
+  const KEY = "bsvCl:" + t.dataset.key, boxes = [...t.querySelectorAll('input[type="checkbox"]')];
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) { return []; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(boxes.filter(b => b.checked).map(b => +b.dataset.i))); } catch (_) {} };
+  const upd = () => {
+    const n = boxes.filter(b => b.checked).length;
+    t.querySelector(".cl-count").textContent = `${n} von ${boxes.length} erledigt`;
+    t.querySelector(".chk-bar i").style.width = (n / boxes.length * 100).toFixed(1) + "%";
+    t.querySelector(".cl-reset").hidden = !n;
+  };
+  const done = load(); boxes.forEach(b => { b.checked = done.includes(+b.dataset.i); });
+  t.addEventListener("change", e => { if (e.target.matches('input[type="checkbox"]')) { save(); upd(); } });
+  t.addEventListener("click", e => {
+    if (!e.target.closest('[data-cl="reset"]')) return;
+    if (!confirm("Alle Häkchen in dieser Checkliste entfernen?")) return;
+    boxes.forEach(b => { b.checked = false; }); save(); upd();
+  });
+  upd();
+}
 function applyReveal(scope) {
   initTools(scope);
   scope.querySelectorAll('[data-tool="risse"]').forEach(t => { if (!t.dataset.ready) { t.dataset.ready = "1"; initRisse(t); } });
   scope.querySelectorAll('[data-tool="check"]').forEach(t => { if (!t.dataset.ready) { t.dataset.ready = "1"; initCheck(t); } });
+  scope.querySelectorAll('[data-tool="clist"]').forEach(t => { if (!t.dataset.ready) { t.dataset.ready = "1"; initClist(t); } });
   if (REDUCED || !io) return;
   scope.querySelectorAll(REVEAL).forEach(el => {
     if (el.classList.contains("reveal")) return;
@@ -2738,18 +3029,19 @@ const SHY = (() => {
 /* Seitenwechsel (in WordPress echte Seiten) */
 function swapPage() {
   const id = location.hash.slice(1) || "start";
-  const l = LEISTUNGEN.find(x => x.slug === id), rg = REGIONEN.find(x => x.slug === id), ar = RATGEBER.find(x => x.slug === id);
-  let page = l ? "leistung" : rg ? "region" : ar ? "artikel" : id;
+  const l = LEISTUNGEN.find(x => x.slug === id), rg = REGIONEN.find(x => x.slug === id), ar = RATGEBER.find(x => x.slug === id), cl = CHECKLISTEN.find(x => x.slug === id);
+  let page = l ? "leistung" : rg ? "region" : ar ? "artikel" : cl ? "checkliste" : id;
   if (rg) document.getElementById("region").innerHTML = regionPage(rg);
   if (ar) document.getElementById("artikel").innerHTML = artikelPage(ar);
+  if (cl) document.getElementById("checkliste").innerHTML = checklistePage(cl);
   if (!document.querySelector(`[data-page="${page}"]`)) page = "start";
   if (l) document.getElementById("leistung").innerHTML = leistungPage(l);
   document.querySelectorAll("[data-page]").forEach(p => p.classList.toggle("is-active", p.dataset.page === page));
-  const navKey = l ? "leistungen" : ar ? "ratgeber" : page;
+  const navKey = l ? "leistungen" : (ar || cl) ? "ratgeber" : page;
   document.querySelectorAll("[data-nav]").forEach(a => { if (a.dataset.nav === navKey) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   document.getElementById("kontaktband").hidden = page === "kontakt";
-  setKontaktband(l ? l.slug : ar ? ar.to : null);
-  setMeta(l ? l.slug : (rg || ar) ? id : page, l);
+  setKontaktband(l ? l.slug : ar ? ar.to : cl ? cl.to : null);
+  setMeta(l ? l.slug : (rg || ar || cl) ? id : page, l);
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   window.scrollTo(0, 0);
   if (page === "kontakt" && applyAnliegen()) requestAnimationFrame(() => document.getElementById("kontaktformular").scrollIntoView());

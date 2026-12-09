@@ -24,6 +24,7 @@ def url(k):
     if k == "start": return "/"
     if k in LEISTUNG_KEYS: return f"/leistungen/{k}/"
     if k.startswith("ratgeber-"): return f"/ratgeber/{k[len('ratgeber-'):]}/"
+    if k.startswith("checkliste-"): return f"/checklisten/{k[len('checkliste-'):]}/"
     return f"/{k}/"
 URLS = {k: url(k) for k in R}
 

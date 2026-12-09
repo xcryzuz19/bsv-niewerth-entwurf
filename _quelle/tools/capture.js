@@ -43,14 +43,14 @@ const [src, out] = process.argv.slice(2).map(x => require('path').resolve(x));
     callbar: __clean(document.querySelector('.callbar')),
     ldStatic: document.querySelector('script[type="application/ld+json"]:not(#ld-page)').textContent
   }));
-  const keys = await p.evaluate(() => ['start', 'leistungen', ...LEISTUNGEN.map(l => l.slug), 'ueber-mich', 'kontakt', 'impressum', 'datenschutz', 'ratgeber', 'checklisten', 'schadens-check', ...RATGEBER.map(a => a.slug), ...REGIONEN.map(r => r.slug)]);
+  const keys = await p.evaluate(() => ['start', 'leistungen', ...LEISTUNGEN.map(l => l.slug), 'ueber-mich', 'kontakt', 'impressum', 'datenschutz', 'ratgeber', 'checklisten', 'schadens-check', ...RATGEBER.map(a => a.slug), ...CHECKLISTEN.map(c => c.slug), ...REGIONEN.map(r => r.slug)]);
   const routes = {};
   for (const k of keys) {
     await p.evaluate(k => { location.hash = k; }, k); await p.waitForTimeout(400);
     routes[k] = await p.evaluate(k => {
-      const l = LEISTUNGEN.find(x => x.slug === k), rg = REGIONEN.find(x => x.slug === k), ar = RATGEBER.find(x => x.slug === k);
+      const l = LEISTUNGEN.find(x => x.slug === k), rg = REGIONEN.find(x => x.slug === k), ar = RATGEBER.find(x => x.slug === k), cl = CHECKLISTEN.find(x => x.slug === k);
       const act = document.querySelector('[data-page].is-active');
-      const key = l ? l.slug : (rg || ar) ? k : act.dataset.page;
+      const key = l ? l.slug : (rg || ar || cl) ? k : act.dataset.page;
       const ld = document.getElementById('ld-page');
       const kbh = document.getElementById('kontaktband').hidden;
       return {
@@ -58,9 +58,9 @@ const [src, out] = process.argv.slice(2).map(x => require('path').resolve(x));
         title: document.title, desc: document.querySelector('meta[name=description]').content,
         h1: (act.querySelector('h1') || {}).textContent || '',
         ld: ld ? ld.textContent : '{}',
-        nav: l ? 'leistungen' : ar ? 'ratgeber' : act.dataset.page,
+        nav: l ? 'leistungen' : (ar || cl) ? 'ratgeber' : act.dataset.page,
         kb: kbh ? null : { h: document.getElementById('kb-h').textContent, p: document.getElementById('kb-p').textContent, b: document.getElementById('kb-b').textContent, s: document.getElementById('kb-s').textContent, thema: document.getElementById('kb-cta').dataset.thema || '' },
-        name: l ? l.title.replace(/­/g, '') : rg ? 'Bausachverständiger ' + rg.name : ar ? ar.h1 : (act.querySelector('h1') || {}).textContent || k
+        name: l ? l.title.replace(/­/g, '') : rg ? 'Bausachverständiger ' + rg.name : ar ? ar.h1 : cl ? cl.title : (act.querySelector('h1') || {}).textContent || k
       };
     }, k);
   }

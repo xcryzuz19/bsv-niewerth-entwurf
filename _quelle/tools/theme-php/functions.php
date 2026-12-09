@@ -35,7 +35,7 @@ function bsv_route_key() {
 	} elseif (is_page()) {
 		$p = get_queried_object();
 		$parent = $p->post_parent ? get_post_field('post_name', $p->post_parent) : '';
-		$cand = $parent === 'ratgeber' ? 'ratgeber-' . $p->post_name : $p->post_name;
+		$cand = $parent === 'ratgeber' ? 'ratgeber-' . $p->post_name : ($parent === 'checklisten' ? 'checkliste-' . $p->post_name : $p->post_name);
 		if (isset(bsv_data()['routes'][$cand])) $k = $cand;
 	}
 	return $k;

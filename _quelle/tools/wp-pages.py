@@ -15,7 +15,7 @@ for k in order:
     v = pages[k]; parts = v["url"].strip("/").split("/")
     slug = parts[-1] if parts[0] else "start"
     parent = ids.get(parts[0] if parts[0] != "leistungen" or len(parts) > 1 else None, 0) if len(parts) > 1 else 0
-    if len(parts) > 1: parent = ids[{"leistungen": "leistungen", "ratgeber": "ratgeber"}[parts[0]]]
+    if len(parts) > 1: parent = ids[{"leistungen": "leistungen", "ratgeber": "ratgeber", "checklisten": "checklisten"}[parts[0]]]
     pid = existing.get((slug, parent))
     st = status if status != "auto" else (None if pid else "draft")
     body = {"title": v["title"], "slug": slug, "content": v["content"], "parent": parent, "comment_status": "closed", "ping_status": "closed"}
