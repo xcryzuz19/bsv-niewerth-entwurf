@@ -1,5 +1,5 @@
 /* BSV Niewerth – Bearbeiten-Modus
-   Texte anklicken und tippen, Fotos aus der Mediathek austauschen, speichern.
+   Texte anklicken und tippen, Größe/Blau/Link/Absätze, Fotos aus der Mediathek austauschen, speichern.
    Wird nur für angemeldete Redakteure geladen (texte.php), Besucher bekommen davon nichts. */
 (() => {
   "use strict";
@@ -8,16 +8,22 @@
   const D = document, root = D.documentElement;
   const read = id => { try { return JSON.parse(D.getElementById(id).textContent || "{}"); } catch (_) { return {}; } };
   const ORIG = read("bsve-orig");          // "STELLE~TEXT" -> { k: "p"|"g", o: ursprüngliches HTML }
-  const STATE = new Map();                 // Element -> Zustand
+  const STATE = new Map();                 // Textstelle -> Zustand
   const FOTOS = {};                        // Foto-Platz -> neue Mediathek-ID (0 = Original)
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const unwrap = x => x.replaceWith(...x.childNodes);
   const norm = h => String(h).replace(/­|&shy;|​/g, "").replace(/[ \t\n\r\f]+/g, " ").trim();
   const ICON = {
     cam: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>',
-    pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>'
+    pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',
+    link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>',
+    weg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12M12 5l-3 14"/><path d="M15 15l5 5M20 15l-5 5"/></svg>'
   };
-  let aktiv = null, gespeichert = false, verlassen = false;
+  // feste Stufen, passend zum Schriftbild der Website (Klassen stehen im Stylesheet der Seite)
+  const GROESSEN = [["t-s", "Klein"], ["", "Normal"], ["t-l", "Groß"], ["t-xl", "Sehr groß"]];
+  const SEL_GROESSE = "span.t-s, span.t-l, span.t-xl";
+  const SEL_FORMAT = "b, strong, i, em, u, font, " + SEL_GROESSE + ", span.t-blau";
+  let aktiv = null, feld = null, gespeichert = false, verlassen = false;
 
   /* ---------- Seite vorbereiten ---------- */
   root.classList.add("bsv-edit");
@@ -44,11 +50,49 @@
     c.querySelectorAll('span.w, span[style*="--i"], font, span[style]:not([class])').forEach(unwrap);
     c.querySelectorAll("div, p").forEach(x => { x.before(D.createElement("br")); unwrap(x); });
     c.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable"));
+    c.querySelectorAll(SEL_FORMAT + ", a:not([href^='tel:']):not([href^='mailto:'])").forEach(x => { if (!x.textContent.trim() && !x.querySelector("svg, img, br")) x.remove(); });
     return c.innerHTML.replace(/­|&shy;|​/g, "")
       .replace(/ &nbsp;|&nbsp; /g, " ")                               // Reste vom Tippen (Leerzeichen am Ende)
       .replace(/^(\s|&nbsp;|<br\s*\/?>)+|(\s|&nbsp;|<br\s*\/?>)+$/gi, "");
   }
   const textOf = h => { const t = D.createElement("template"); t.innerHTML = h; return norm(t.content.textContent || ""); };
+
+  /* ---------- Textstellen und neue Absätze ----------
+     Eine Textstelle (data-t) kann neue Absätze bzw. Listenpunkte direkt dahinter haben (data-tn = gleiche Kennung). */
+  const zusatz = host => { const o = []; let x = host.nextElementSibling; while (x && x.dataset.tn === host.dataset.t) { o.push(x); x = x.nextElementSibling; } return o; };
+  const feldVon = x => (x && x.closest) ? x.closest("[data-t], [data-tn]") : null;
+  function hostVon(x) {
+    const f = feldVon(x);
+    if (!f) return null;
+    if (f.dataset.t) return STATE.has(f) ? f : null;
+    let h = f.previousElementSibling;
+    while (h && h.dataset.t !== f.dataset.tn) h = h.previousElementSibling;
+    return h && STATE.has(h) ? h : null;
+  }
+  function editierbar(x, label) { x.contentEditable = "true"; x.spellcheck = true; x.setAttribute("aria-label", label); }
+  function neuerAbsatz(host, nach, inhalt) {
+    const n = D.createElement(host.tagName);
+    const cls = [...host.classList].filter(c => !/^bsve-/.test(c)).join(" ");
+    if (cls) n.className = cls;
+    n.dataset.tn = host.dataset.t;
+    if (host.hasAttribute("data-aus")) n.setAttribute("data-aus", "1");
+    editierbar(n, host.tagName === "LI" ? "Neuer Listenpunkt" : "Neuer Absatz");
+    if (inhalt) n.append(inhalt);
+    nach.after(n);
+    return n;
+  }
+  const wert = host => ({ h: html(host), n: zusatz(host).map(html).filter(textOf), aus: host.hasAttribute("data-aus") });
+  const sig = v => JSON.stringify([norm(v.h), v.n.map(norm), v.aus]);
+  const schnapp = host => ({ h: host.innerHTML, n: zusatz(host).map(x => x.innerHTML), aus: host.hasAttribute("data-aus") });
+  function setAus(host, an) { [host, ...zusatz(host)].forEach(x => { if (an) x.setAttribute("data-aus", "1"); else x.removeAttribute("data-aus"); }); }
+  function zurueck(host, snap) {
+    host.innerHTML = snap.h;
+    zusatz(host).forEach(x => x.remove());
+    let last = host;
+    snap.n.forEach(h => { const t = D.createElement("template"); t.innerHTML = h; last = neuerAbsatz(host, last, t.content); });
+    setAus(host, snap.aus);
+    [host, ...zusatz(host)].forEach(prep);
+  }
 
   const els = [...D.querySelectorAll("[data-t]")].filter(el => !el.closest(".bsve-ui"));
   els.forEach(el => {
@@ -57,10 +101,14 @@
     const o = ORIG[el.dataset.t];
     const mehr = E.g[g] || [1, 1];
     const art = p === g ? "kb" : (mehr[0] > 1 ? "mehr" : "");
-    STATE.set(el, { p, g, mehr, art, start: html(el), orig: o ? o.o : null, over: o ? o.k : "", scope: o ? o.k : (art === "mehr" ? "g" : "p"), changed: false });
-    el.contentEditable = "true";
-    el.spellcheck = true;
-    el.setAttribute("aria-label", "Text bearbeiten");
+    const s = { p, g, mehr, art, orig: o ? o.o : null, over: o ? o.k : "", scope: o ? o.k : (art === "mehr" ? "g" : "p"), changed: false,
+      absatz: /^(P|LI)$/.test(el.tagName) && art !== "kb" };
+    STATE.set(el, s);
+    editierbar(el, "Text bearbeiten");
+    zusatz(el).forEach(x => { prep(x); editierbar(x, el.tagName === "LI" ? "Listenpunkt" : "Absatz"); });
+    s.start = html(el);                  // HTML beim Laden (Original, falls noch nicht geändert)
+    s.init = schnapp(el);
+    s.startSig = sig(wert(el));
   });
 
   /* ---------- Bedienelemente ---------- */
@@ -76,11 +124,37 @@
     </span>`);
   bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Bearbeiten-Modus");
   const msg = bar.querySelector(".bsve-msg");
+  const seitenListe = () => {
+    const grp = {};
+    (E.seiten || []).forEach(x => { (grp[x.g] = grp[x.g] || []).push(x); });
+    return Object.keys(grp).map(g => `<optgroup label="${esc(g)}">${grp[g].map(x => `<option value="${esc(x.u)}">${esc(x.t)}</option>`).join("")}</optgroup>`).join("");
+  };
   const pop = ui("bsve-pop", `
-    <div class="bsve-row">
+    <div class="bsve-row" role="toolbar" aria-label="Text gestalten">
       <button type="button" data-a="b" title="Fett (Strg + B)" aria-label="Fett"><b>B</b></button>
       <button type="button" data-a="i" title="Kursiv (Strg + I)" aria-label="Kursiv"><i>I</i></button>
-      <span class="bsve-sep"></span>
+      <button type="button" data-a="gr" class="bsve-txt" title="Schriftgröße" aria-haspopup="true" aria-expanded="false">Größe <span aria-hidden="true">▾</span></button>
+      <button type="button" data-a="blau" class="bsve-txt bsve-blau" title="In Blau hervorheben" aria-pressed="false">Blau</button>
+      <button type="button" data-a="link" class="bsve-txt" title="Link einfügen oder ändern (Strg + K)">${ICON.link}<span>Link</span></button>
+      <button type="button" data-a="weg" title="Formatierung entfernen" aria-label="Formatierung entfernen">${ICON.weg}</button>
+    </div>
+    <div class="bsve-menu" hidden>${GROESSEN.map(([c, l]) => `<button type="button" data-g="${c}"><span class="${c}">${l}</span></button>`).join("")}</div>
+    <div class="bsve-linkbox" hidden>
+      <label class="bsve-lbl">Wohin soll der Link führen?
+        <input type="text" class="bsve-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.beispiel.de">
+      </label>
+      <select class="bsve-seite" aria-label="Seite der Website wählen"><option value="">… oder eine Seite der Website wählen</option>${seitenListe()}</select>
+      <div class="bsve-lrow">
+        <button type="button" class="bsve-b bsve-primary" data-l="ok">Übernehmen</button>
+        <button type="button" class="bsve-b bsve-hell" data-l="weg">Link entfernen</button>
+        <button type="button" class="bsve-b bsve-hell" data-l="x">Abbrechen</button>
+      </div>
+    </div>
+    <div class="bsve-row bsve-row2">
+      <button type="button" data-a="absatz" class="bsve-txt" title="Neuen Absatz dahinter einfügen (Enter)">+ Absatz</button>
+      <button type="button" data-a="loeschen" class="bsve-txt" title="Diesen neuen Absatz löschen">Absatz löschen</button>
+      <button type="button" data-a="aus" class="bsve-txt" title="Für Besucher ausblenden">Ausblenden</button>
+      <span class="bsve-sep bsve-sep2"></span>
       <button type="button" data-a="orig" class="bsve-txt" title="Ursprünglichen Text wiederherstellen">↺ Original</button>
       <button type="button" data-a="ok" class="bsve-txt bsve-ok">Fertig</button>
     </div>
@@ -89,6 +163,8 @@
     </div>
     <div class="bsve-info" hidden></div>`);
   pop.hidden = true;
+  const menu = pop.querySelector(".bsve-menu"), box = pop.querySelector(".bsve-linkbox");
+  const urlIn = box.querySelector(".bsve-url"), seiteIn = box.querySelector(".bsve-seite");
   const note = ui("bsve-note", "");
   note.hidden = true;
   const layer = ui("bsve-flayer", "");
@@ -120,21 +196,40 @@
     bar.querySelector('[data-b="speichern"]').disabled = !n;
     bar.querySelector('[data-b="verwerfen"]').hidden = !n;
   }
-  function check(el) {
-    const s = STATE.get(el);
-    s.changed = norm(html(el)) !== norm(s.start);
-    el.classList.toggle("bsve-neu", s.changed);
+  function check(host) {
+    const s = STATE.get(host);
+    s.changed = sig(wert(host)) !== s.startSig;
+    [host, ...zusatz(host)].forEach(x => {
+      x.classList.toggle("bsve-neu", s.changed);
+      if (x !== host) x.toggleAttribute("data-leer", !textOf(x.innerHTML));
+    });
     update();
   }
 
-  /* ---------- Text bearbeiten ---------- */
+  /* ---------- Leiste über dem Text ---------- */
   function wo(s) {
     if (s.art === "kb") return "Kontaktbereich: gilt für alle Seiten mit diesem Text.";
     const [n, seiten] = s.mehr;
     if (seiten >= Object.keys(BSV.urls || {}).length && seiten > 3) return `Dieser Text steht auf allen Seiten.`;
     return seiten > 1 ? `Dieser Text steht ${n}-mal auf ${seiten} Seiten.` : `Dieser Text steht ${n}-mal auf dieser Seite.`;
   }
+  // Element am Anfang der Auswahl (bei markiertem ganzen Wort: das Element selbst)
+  const auswahlElement = () => {
+    const s = getSelection();
+    if (!feld || !s.rangeCount) return null;
+    const r = s.getRangeAt(0);
+    let n = r.startContainer;
+    if (n.nodeType === 1 && !r.collapsed && n.childNodes[r.startOffset]) n = n.childNodes[r.startOffset];
+    return n.nodeType === 1 ? n : n.parentNode;
+  };
+  const inFormat = sel => {
+    const e = auswahlElement();
+    const x = e && e.closest ? e.closest(sel) : null;
+    return x && feld.contains(x) && x !== feld ? x : null;
+  };
+  const imLink = () => inFormat("a");
   function popFuellen() {
+    if (!aktiv) return;
     const s = STATE.get(aktiv);
     const sc = pop.querySelector(".bsve-scope"), info = pop.querySelector(".bsve-info");
     sc.hidden = s.art !== "mehr";
@@ -144,11 +239,26 @@
       sc.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s.scope)));
     }
     if (s.art === "kb") info.textContent = wo(s);
-    pop.querySelector('[data-a="orig"]').hidden = !(s.orig != null || s.changed);
+    const q = a => pop.querySelector(`[data-a="${a}"]`);
+    const li = aktiv.tagName === "LI", extra = feld && feld !== aktiv, aus = aktiv.hasAttribute("data-aus");
+    q("orig").hidden = !(s.orig != null || s.changed);
+    q("absatz").hidden = !s.absatz;
+    q("absatz").textContent = li ? "+ Listenpunkt" : "+ Absatz";
+    q("absatz").title = (li ? "Neuen Listenpunkt" : "Neuen Absatz") + " dahinter einfügen (Enter)";
+    q("loeschen").hidden = !extra;
+    q("loeschen").textContent = li ? "Punkt löschen" : "Absatz löschen";
+    q("aus").hidden = !s.absatz;
+    q("aus").textContent = aus ? "Einblenden" : "Ausblenden";
+    q("aus").title = aus ? "Wieder für Besucher anzeigen" : (li ? "Diesen Listenpunkt" : "Diesen Absatz") + " für Besucher ausblenden";
+    // Links in Links gehen nicht (z. B. Knöpfe und Menü-Links)
+    q("link").hidden = !!(aktiv.closest("a") || (feld && feld.closest("a")));
+    q("link").querySelector("span").textContent = imLink() ? "Link ändern" : "Link";
+    q("blau").setAttribute("aria-pressed", String(!!inFormat("span.t-blau")));
   }
   function platz() {
     if (!aktiv || pop.hidden) return;
-    const r = aktiv.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const ziel = feld || aktiv;
+    const r = ziel.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
     const hd = D.querySelector(".site-header"), ab = D.getElementById("wpadminbar");
     const oben = Math.max(hd ? hd.getBoundingClientRect().bottom : 0, ab ? ab.getBoundingClientRect().bottom : 0, 0) + 8;
     const unten = innerHeight - bar.offsetHeight - 8;
@@ -158,104 +268,291 @@
     const left = Math.min(Math.max(8, r.left), innerWidth - pw - 8);
     pop.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
   }
-  function oeffnen(el) {
-    if (aktiv === el) return;
-    aktiv = el;
-    const s = STATE.get(el);
-    s.focusStart = el.innerHTML;
-    fmenu.hidden = true;
+  function zuklappen() { menu.hidden = true; box.hidden = true; pop.querySelector('[data-a="gr"]').setAttribute("aria-expanded", "false"); }
+  function oeffnen(host, f) {
+    feld = f || host;
+    if (aktiv !== host) {
+      aktiv = host;
+      STATE.get(host).snap = schnapp(host);
+      fmenu.hidden = true;
+      zuklappen();
+    }
     pop.hidden = false;
     popFuellen();
     platz();
   }
-  function schliessen(el) {
-    const s = STATE.get(el);
-    if (!textOf(html(el))) {
-      el.innerHTML = s.focusStart;
-      zeige("Ein Text kann nicht ganz leer sein. Er wurde wiederhergestellt.", { fehler: true });
+  function schliessen(host) {
+    const s = STATE.get(host);
+    zusatz(host).forEach(x => { if (!textOf(html(x))) x.remove(); });
+    if (!textOf(html(host))) {
+      const z = zusatz(host)[0];
+      if (z) { host.innerHTML = z.innerHTML; z.remove(); }          // der nächste Absatz rückt nach
+      else { zurueck(host, s.snap); zeige("Ein Text kann nicht ganz leer sein. Er wurde wiederhergestellt. Zum Entfernen gibt es „Ausblenden“.", { fehler: true }); }
     }
-    check(el);
+    check(host);
     // gleicher Text an weiteren Stellen dieser Seite: gleich mit anzeigen
     if (s.changed && (s.scope === "g" || s.art === "kb")) {
-      STATE.forEach((o, x) => { if (x !== el && o.g === s.g && o.over !== "p") { x.innerHTML = el.innerHTML; prep(x); } });
+      STATE.forEach((o, x) => { if (x !== host && o.g === s.g && o.over !== "p") { x.innerHTML = host.innerHTML; prep(x); } });
     }
-    if (aktiv === el) { aktiv = null; pop.hidden = true; }
+    if (aktiv === host) { aktiv = null; feld = null; pop.hidden = true; zuklappen(); }
   }
 
   D.addEventListener("focusin", e => {
-    const el = e.target.closest && e.target.closest("[data-t]");
-    if (el && STATE.has(el)) oeffnen(el);
+    const h = hostVon(e.target);
+    if (h) oeffnen(h, feldVon(e.target));
   });
   D.addEventListener("focusout", e => {
-    const el = e.target.closest && e.target.closest("[data-t]");
-    if (!el || !STATE.has(el)) return;
-    setTimeout(() => { if (D.activeElement !== el && !pop.contains(D.activeElement)) schliessen(el); }, 0);
+    const h = hostVon(e.target);
+    if (!h) return;
+    setTimeout(() => { const a = D.activeElement; if (hostVon(a) === h || pop.contains(a)) return; schliessen(h); }, 0);
   });
   D.addEventListener("input", e => {
-    const el = e.target.closest && e.target.closest("[data-t]");
-    if (el && STATE.has(el)) { check(el); popFuellen(); }
+    const h = hostVon(e.target);
+    if (h) { check(h); popFuellen(); }
   }, true);
+  D.addEventListener("selectionchange", () => { if (aktiv && !pop.hidden) popFuellen(); });
+  // Fokus war im Link-Feld der Leiste und geht woandershin: Bearbeitung dieser Stelle beenden
+  pop.addEventListener("focusout", () => setTimeout(() => { const a = D.activeElement; if (aktiv && !pop.contains(a) && hostVon(a) !== aktiv) schliessen(aktiv); }, 0));
+
+  /* ---------- Formatieren ---------- */
+  function bereich() {   // markierter Text im Feld, sonst der ganze Text
+    const s = getSelection();
+    if (s.rangeCount) {
+      const r = s.getRangeAt(0);
+      if (!r.collapsed && feld.contains(r.startContainer) && feld.contains(r.endContainer)) return r;
+    }
+    const r = D.createRange(); r.selectNodeContents(feld); return r;
+  }
+  function waehle(nodes) {
+    nodes = nodes.filter(n => n.isConnected);
+    if (!nodes.length) return;
+    const r = D.createRange(); r.setStartBefore(nodes[0]); r.setEndAfter(nodes[nodes.length - 1]);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  // Auswahl von Formaten (sel) befreien und ggf. neu einpacken (neu = Klasse für <span>)
+  function formatieren(sel, neu) {
+    if (!feld) return;
+    const r = bereich();
+    const frag = r.extractContents();
+    frag.querySelectorAll(sel).forEach(unwrap);
+    let teile;
+    if (neu) { const w = D.createElement("span"); w.className = neu; w.append(frag); teile = [w]; }
+    else teile = [...frag.childNodes];
+    if (!teile.length) return;
+    const f2 = D.createDocumentFragment(); teile.forEach(t => f2.append(t));
+    r.insertNode(f2);
+    // umgebende Formate an der Stelle aufteilen, damit die Auswahl wirklich neu formatiert ist
+    let a;
+    while ((a = teile[0].parentElement) && a !== feld && (a = a.closest(sel)) && feld.contains(a) && a !== feld) {
+      const vorne = a.cloneNode(false), hinten = a.cloneNode(false);
+      const rv = D.createRange(); rv.setStart(a, 0); rv.setEndBefore(teile[0]); vorne.append(rv.extractContents());
+      const rh = D.createRange(); rh.setStartAfter(teile[teile.length - 1]); rh.setEnd(a, a.childNodes.length); hinten.append(rh.extractContents());
+      a.before(vorne); a.after(hinten); unwrap(a);
+      [vorne, hinten].forEach(x => { if (!x.textContent) x.remove(); });
+    }
+    feld.querySelectorAll(SEL_FORMAT).forEach(x => { if (!x.textContent && !x.querySelector("br, svg")) x.remove(); });
+    feld.normalize();
+    waehle(teile);
+    check(aktiv); popFuellen();
+  }
+
+  /* ---------- Links ---------- */
+  let linkRange = null, linkEl = null;
+  function linkOeffnen() {
+    if (!feld) return;
+    const s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null;
+    linkEl = imLink();
+    if (!linkEl && (!r || r.collapsed || !feld.contains(r.startContainer))) { zeige("Markieren Sie zuerst die Wörter, die zum Link werden sollen, und klicken Sie dann auf „Link“."); return; }
+    linkRange = r ? r.cloneRange() : null;
+    menu.hidden = true;
+    urlIn.value = linkEl ? linkEl.getAttribute("href") : "";
+    seiteIn.value = [...seiteIn.options].some(o => o.value && o.value === urlIn.value) ? urlIn.value : "";
+    box.querySelector('[data-l="weg"]').hidden = !linkEl;
+    box.hidden = false;
+    platz();
+    urlIn.focus();
+  }
+  function linkZu() { box.hidden = true; if (feld) { feld.focus(); if (linkRange) { const s = getSelection(); s.removeAllRanges(); s.addRange(linkRange); } } platz(); }
+  function linkSetzen() {
+    let u = urlIn.value.trim();
+    if (!u) { if (linkEl) linkWeg(); else linkZu(); return; }
+    if (/^www\./i.test(u)) u = "https://" + u;
+    else if (/^[^\s@/]+@[^\s@/]+\.[a-z]{2,}$/i.test(u)) u = "mailto:" + u;
+    else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(u)) u = "https://" + u;
+    if (!/^(https?:\/\/[^\s]+|\/[^\s]*|mailto:[^\s]+|tel:[+0-9 ()/-]+)$/i.test(u)) { zeige("Bitte eine vollständige Adresse eingeben, z. B. https://www.beispiel.de, oder unten eine Seite wählen.", { fehler: true }); urlIn.focus(); return; }
+    const extern = /^https?:\/\//i.test(u) && new URL(u).origin !== location.origin;
+    if (!linkEl) {
+      const r = linkRange;
+      const frag = r.extractContents();
+      frag.querySelectorAll("a").forEach(unwrap);
+      linkEl = D.createElement("a");
+      linkEl.append(frag);
+      r.insertNode(linkEl);
+    }
+    linkEl.setAttribute("href", u);
+    if (extern) { linkEl.target = "_blank"; linkEl.rel = "noopener"; } else { linkEl.removeAttribute("target"); linkEl.removeAttribute("rel"); }
+    box.hidden = true;
+    feld.focus(); waehle([linkEl]);
+    check(aktiv); popFuellen(); platz();
+  }
+  function linkWeg() {
+    const a = linkEl; box.hidden = true;
+    if (a) { const kids = [...a.childNodes]; unwrap(a); feld.focus(); waehle(kids); check(aktiv); }
+    popFuellen(); platz();
+  }
+  seiteIn.addEventListener("change", () => { if (seiteIn.value) urlIn.value = seiteIn.value; });
+  urlIn.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); linkSetzen(); }
+    if (e.key === "Escape") { e.preventDefault(); linkZu(); }
+  });
+  box.addEventListener("click", e => {
+    const b = e.target.closest("[data-l]"); if (!b) return;
+    if (b.dataset.l === "ok") linkSetzen();
+    if (b.dataset.l === "weg") linkWeg();
+    if (b.dataset.l === "x") linkZu();
+  });
+
+  /* ---------- Absätze ---------- */
+  function caretSetzen(el, anfang) {
+    const c = D.createRange(); c.selectNodeContents(el); c.collapse(!!anfang);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(c);
+  }
+  function teilen(f) {   // Enter: Text hinter dem Cursor wird zum neuen Absatz
+    const sel = getSelection(); if (!sel.rangeCount) return;
+    const r = sel.getRangeAt(0);
+    if (!r.collapsed) r.deleteContents();
+    const rest = D.createRange(); rest.setStart(r.startContainer, r.startOffset); rest.setEnd(f, f.childNodes.length);
+    const n = neuerAbsatz(aktiv, f, rest.extractContents());
+    [f, n].forEach(x => {
+      x.querySelectorAll(SEL_FORMAT + ", a").forEach(y => { if (!y.textContent && !y.querySelector("svg, img")) y.remove(); });
+      if (x.lastChild && x.lastChild.nodeName === "BR" && x.childNodes.length > 1) x.lastChild.remove();
+    });
+    n.focus(); caretSetzen(n, true);
+    check(aktiv);
+    return n;
+  }
+  const amRand = (f, r, anfang) => {
+    const t = D.createRange();
+    if (anfang) { t.setStart(f, 0); t.setEnd(r.startContainer, r.startOffset); } else { t.setStart(r.endContainer, r.endOffset); t.setEnd(f, f.childNodes.length); }
+    return t.toString().replace(/[​\s]/g, "") === "" && !t.cloneContents().querySelector("img, svg");
+  };
+  function zusammen(f) {   // Absatz f an den vorherigen anhängen
+    const vor = f.previousElementSibling;
+    if (!vor || hostVon(vor) !== aktiv) return;
+    while (vor.lastChild && vor.lastChild.nodeName === "BR") vor.lastChild.remove();
+    const n0 = vor.childNodes.length;
+    vor.append(...[...f.childNodes].filter(x => x.nodeName !== "BR" || f.childNodes.length > 1));
+    f.remove();
+    vor.focus();
+    const c = D.createRange(); c.setStart(vor, Math.min(n0, vor.childNodes.length)); c.collapse(true);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(c);
+    check(aktiv);
+  }
+
+  /* ---------- Tastatur und Eingabe ---------- */
   const ERLAUBT = /^(insertText|insertReplacementText|insertLineBreak|insertCompositionText|insertFromComposition|deleteCompositionText|historyUndo|historyRedo|formatBold|formatItalic|insertFromPaste|delete(?!ByDrag)\w*)$/;
+  function enter(f, mitUmschalt) {
+    if (mitUmschalt) { if (!D.execCommand("insertLineBreak")) D.execCommand("insertHTML", false, "<br>"); return; }
+    if (STATE.get(aktiv).absatz) teilen(f); else f.blur();
+  }
   D.addEventListener("beforeinput", e => {
-    const el = e.target.closest && e.target.closest("[data-t]");
-    if (el && STATE.has(el) && !ERLAUBT.test(e.inputType)) e.preventDefault();
+    const h = hostVon(e.target);
+    if (!h) return;
+    if (e.inputType === "insertParagraph") { e.preventDefault(); enter(feldVon(e.target), false); return; }   // Enter auf Handys ohne Tastendruck-Ereignis
+    if (!ERLAUBT.test(e.inputType)) e.preventDefault();
   }, true);
   D.addEventListener("keydown", e => {
-    const el = e.target.closest && e.target.closest("[data-t]");
-    if (!el || !STATE.has(el)) return;
-    if (e.key === "Enter") {
+    const h = hostVon(e.target);
+    if (!h) return;
+    const f = feldVon(e.target);
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); enter(f, e.shiftKey); return; }
+    if (e.key === "Escape") {
       e.preventDefault();
-      if (e.shiftKey) { if (!D.execCommand("insertLineBreak")) D.execCommand("insertHTML", false, "<br>"); }
-      else el.blur();
-      return;
+      if (!box.hidden || !menu.hidden) { zuklappen(); return; }
+      zurueck(h, STATE.get(h).snap); check(h); (D.activeElement && D.activeElement.blur && D.activeElement.blur()); return;
     }
-    if (e.key === "Escape") { e.preventDefault(); el.innerHTML = STATE.get(el).focusStart; check(el); el.blur(); return; }
-    if ((e.ctrlKey || e.metaKey) && /^[uk]$/i.test(e.key)) e.preventDefault();
+    const sel = getSelection(), r = sel.rangeCount ? sel.getRangeAt(0) : null;
+    if (e.key === "Backspace" && f !== h && r && r.collapsed && amRand(f, r, true)) { e.preventDefault(); zusammen(f); return; }
+    if (e.key === "Delete" && r && r.collapsed && amRand(f, r, false)) {
+      const nx = f.nextElementSibling;
+      if (nx && nx.dataset.tn === h.dataset.t) { e.preventDefault(); zusammen(nx); return; }
+    }
+    if ((e.ctrlKey || e.metaKey) && /^k$/i.test(e.key)) { e.preventDefault(); if (!pop.querySelector('[data-a="link"]').hidden) linkOeffnen(); return; }
+    if ((e.ctrlKey || e.metaKey) && /^u$/i.test(e.key)) e.preventDefault();
     if (e.key === " ") {
       e.stopPropagation();
       // In FAQ-Fragen (summary) schluckt der Browser das Leerzeichen zum Auf- und Zuklappen
-      if (el.closest("summary")) { e.preventDefault(); D.execCommand("insertText", false, " "); }
+      if (f.closest("summary")) { e.preventDefault(); D.execCommand("insertText", false, " "); }
     }
   }, true);
   D.addEventListener("keyup", e => {
     if (e.key === " " && e.target.closest && e.target.closest("summary")) e.preventDefault();
   }, true);
   D.addEventListener("paste", e => {
-    const el = e.target.closest && e.target.closest("[data-t]");
-    if (!el || !STATE.has(el)) return;
+    const h = hostVon(e.target);
+    if (!h) return;
     e.preventDefault();
-    const t = ((e.clipboardData || window.clipboardData).getData("text/plain") || "").replace(/\s*\n\s*/g, " ");
-    D.execCommand("insertText", false, t);
+    const t = ((e.clipboardData || window.clipboardData).getData("text/plain") || "").replace(/\r/g, "");
+    const teile = STATE.get(h).absatz ? t.split(/\s*\n\s*/).filter(Boolean) : [t.replace(/\s*\n\s*/g, " ")];
+    teile.forEach((x, i) => { if (i) teilen(feld); D.execCommand("insertText", false, x); });
   }, true);
-  D.addEventListener("drop", e => { if (e.target.closest && e.target.closest("[data-t]")) e.preventDefault(); }, true);
+  D.addEventListener("drop", e => { if (feldVon(e.target)) e.preventDefault(); }, true);
 
-  // Leiste über dem Text
+  // Klicks in der Leiste über dem Text
   pop.addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault(); });
   pop.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b || !aktiv) return;
+    const b = e.target.closest("button"); if (!b || !aktiv || b.dataset.l) return;
     const el = aktiv, s = STATE.get(el);
-    if (b.dataset.a === "b") D.execCommand("bold");
-    if (b.dataset.a === "i") D.execCommand("italic");
-    if (b.dataset.a === "orig") {
-      el.innerHTML = s.orig != null ? s.orig : s.start;
-      prep(el);
+    if (b.dataset.g != null) {
+      formatieren(SEL_GROESSE, b.dataset.g); zuklappen(); platz(); feld.focus(); return;
+    }
+    if (b.dataset.s) { s.scope = b.dataset.s; check(el); popFuellen(); (feld || el).focus(); return; }
+    const a = b.dataset.a;
+    if (a !== "gr") menu.hidden = true;
+    if (a !== "link") box.hidden = true;
+    if (a === "b") D.execCommand("bold");
+    if (a === "i") D.execCommand("italic");
+    if (a === "gr") {
+      menu.hidden = !menu.hidden;
+      b.setAttribute("aria-expanded", String(!menu.hidden));
+      platz(); return;
+    }
+    if (a === "blau") { if (inFormat("span.t-blau")) formatieren("span.t-blau", ""); else formatieren("span.t-blau", "t-blau"); }
+    if (a === "weg") formatieren(SEL_FORMAT, "");
+    if (a === "link") { if (box.hidden) linkOeffnen(); else linkZu(); return; }
+    if (a === "absatz") {
+      const n = neuerAbsatz(el, feld || el, null);
+      n.setAttribute("data-leer", "");
+      n.focus(); caretSetzen(n, true); check(el); popFuellen(); platz(); return;
+    }
+    if (a === "loeschen" && feld && feld !== el) {
+      const vor = feld.previousElementSibling; feld.remove(); feld = null;
+      vor.focus(); caretSetzen(vor, false); check(el); popFuellen(); platz(); return;
+    }
+    if (a === "aus") {
+      setAus(el, !el.hasAttribute("data-aus")); check(el);
+      if (el.hasAttribute("data-aus")) zeige("Ausgeblendet: Besucher sehen diesen Text nach dem Speichern nicht mehr. Mit „Einblenden“ holen Sie ihn zurück.");
+    }
+    if (a === "orig") {
+      if (s.orig != null) { el.innerHTML = s.orig; zusatz(el).forEach(x => x.remove()); setAus(el, false); prep(el); }
+      else zurueck(el, s.init);
+      feld = el;
       if (s.over) s.scope = s.over;
       check(el);
       if (s.orig != null && s.over === "g" && s.art === "mehr") zeige("Das Original gilt nach dem Speichern wieder überall, wo dieser Text steht.");
     }
-    if (b.dataset.a === "ok") { el.blur(); return; }
-    if (b.dataset.s) { s.scope = b.dataset.s; check(el); }
-    popFuellen();
-    el.focus();
+    if (a === "ok") { (feld || el).blur(); return; }
+    popFuellen(); platz();
+    (feld && feld.isConnected ? feld : el).focus();
   });
 
   /* ---------- Links führen im Bearbeiten-Modus nicht weiter ---------- */
   D.addEventListener("click", e => {
     const t = e.target;
     if (!t.closest || t.closest(".bsve-ui, #wpadminbar, .media-modal, .media-modal-backdrop, [id^='__wp-uploader']")) return;
-    const el = t.closest("[data-t]"), a = t.closest("a[href]");
+    const a = t.closest("a[href]");
     if (t.closest("summary")) e.preventDefault();
-    if (el && STATE.has(el)) {
+    if (hostVon(t)) {
       if (a) e.preventDefault();
       e.stopPropagation();
       return;
@@ -305,7 +602,7 @@
     const f = E.fotos[slot];
     const eigen = slot in FOTOS ? !!FOTOS[slot] : f.eigen;
     fotoMenuSlot = slot;
-    if (aktiv) aktiv.blur();
+    if (aktiv) (feld || aktiv).blur();
     fmenu.innerHTML = `<b>${esc(f.l)}</b>${f.h ? `<p>${esc(f.h)}</p>` : ""}<p class="bsve-fakt">Zurzeit: ${eigen ? "eigenes Foto" : "ursprüngliches Foto"}</p>
       <button type="button" class="bsve-b bsve-primary" data-f="pick">Foto aus der Mediathek wählen</button>
       ${eigen ? '<button type="button" class="bsve-b bsve-ghost" data-f="orig">Ursprüngliches Foto</button>' : ""}
@@ -353,19 +650,20 @@
 
   /* ---------- Speichern, Verwerfen, Fertig ---------- */
   async function speichern() {
-    if (aktiv) aktiv.blur();
+    if (aktiv) (feld || aktiv).blur();
     await new Promise(r => setTimeout(r, 10));
     const texte = new Map(), fertig = [];
     for (const [el, s] of STATE) {
       if (!s.changed) continue;
-      const v = html(el);
-      if (!textOf(v)) { el.focus(); zeige("Ein Text ist leer. Bitte etwas hineinschreiben oder „Original“ wählen.", { fehler: true }); return; }
+      const v = wert(el);
+      if (!textOf(v.h)) { el.focus(); zeige("Ein Text ist leer. Bitte etwas hineinschreiben oder „Original“ wählen.", { fehler: true }); return; }
       const o = s.orig != null ? s.orig : s.start;
-      if (s.art === "kb") texte.set(s.g, { k: s.g, h: v, o });
+      const e = { h: v.h, n: v.n, aus: v.aus, o };
+      if (s.art === "kb") texte.set(s.g, Object.assign({ k: s.g }, e));
       else if (s.scope === "g") {
-        texte.set(s.g, { k: s.g, h: v, o });
+        texte.set(s.g, Object.assign({ k: s.g }, e));
         if (s.over === "p") texte.set(s.p, { k: s.p, h: null });
-      } else texte.set(s.p, { k: s.p, h: v, o });
+      } else texte.set(s.p, Object.assign({ k: s.p }, e));
       fertig.push(el);
     }
     const btn = bar.querySelector('[data-b="speichern"]');
@@ -383,11 +681,11 @@
           : (j.message || "Das Speichern hat nicht geklappt. Bitte versuchen Sie es noch einmal."));
       }
       fertig.forEach(el => {
-        const s = STATE.get(el), v = html(el), o = s.orig != null ? s.orig : s.start;
-        if (norm(v) === norm(o)) { s.orig = null; s.over = ""; }
+        const s = STATE.get(el), v = wert(el), o = s.orig != null ? s.orig : s.start;
+        if (norm(v.h) === norm(o) && !v.n.length && !v.aus) { s.orig = null; s.over = ""; }
         else { s.orig = o; s.over = s.art === "kb" ? "g" : s.scope; }
-        s.start = v; s.changed = false;
-        el.classList.remove("bsve-neu");
+        s.startSig = sig(v); s.changed = false;
+        [el, ...zusatz(el)].forEach(x => x.classList.remove("bsve-neu"));
       });
       Object.keys(FOTOS).forEach(k => { E.fotos[k].eigen = !!FOTOS[k]; delete FOTOS[k]; });
       D.querySelectorAll("[data-photo].bsve-neu").forEach(x => x.classList.remove("bsve-neu"));
@@ -416,9 +714,10 @@
       <b class="bsve-h">So bearbeiten Sie diese Seite</b>
       <ul>
         <li><b>Text ändern:</b> Text anklicken und lostippen. Blau umrandet heißt: wird gerade bearbeitet.</li>
+        <li><b>Gestalten:</b> Wörter markieren, dann in der kleinen Leiste <b>B</b> (fett), <i>I</i> (kursiv), <b>Größe</b>, <b>Blau</b> oder <b>Link</b>. Ohne Markierung gilt die Größe für den ganzen Text.</li>
+        <li><b>Enter</b> beginnt in Absätzen und Listen einen neuen Absatz bzw. Punkt, in Überschriften beendet es die Eingabe. <b>Umschalt + Enter</b> macht einen Zeilenumbruch, <b>Esc</b> nimmt die Eingabe zurück.</li>
+        <li><b>Ausblenden</b> nimmt einen Absatz oder Listenpunkt von der Seite, ohne ihn zu löschen. <b>Einblenden</b> holt ihn zurück.</li>
         <li><b>Foto austauschen:</b> am Foto auf „Foto austauschen“ klicken und ein Bild aus der Mediathek wählen oder hochladen.</li>
-        <li><b>Fett oder kursiv:</b> Wörter markieren, dann <b>B</b> oder <i>I</i> in der kleinen Leiste.</li>
-        <li><b>Enter</b> beendet die Eingabe, <b>Umschalt + Enter</b> macht einen Zeilenumbruch, <b>Esc</b> nimmt die Eingabe zurück.</li>
         <li><b>Gelb umrandet</b> heißt: geändert, aber noch nicht gespeichert. Erst <b>Speichern</b> macht es öffentlich.</li>
         <li>Steht ein Text an mehreren Stellen, wählen Sie <b>Überall ändern</b> oder <b>Nur hier</b>.</li>
         <li>Links führen beim Bearbeiten nicht weiter. Andere Seiten öffnen Sie über das Menü und „Seite öffnen“.</li>

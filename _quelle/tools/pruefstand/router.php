@@ -89,6 +89,7 @@ function wp_kses($s, $allowed) { return strip_tags($s, array_map(function ($t) {
 function wp_attachment_is_image($id) { return (int) $id === 99; }
 function wp_get_attachment_image_src($id) { return (int) $id === 99 ? [home_url('/wp-content/themes/bsv-niewerth/assets/og-image.jpg'), 1200, 630] : false; }
 function wp_get_attachment_image_url($id) { $s = wp_get_attachment_image_src($id); return $s ? $s[0] : false; }
+function wp_make_link_relative($u) { return preg_replace("#^https?://[^/]+#", "", $u); }
 function get_post_meta() { return 'Testbild'; }
 function wp_date($f, $t) { return date($f, $t); }
 

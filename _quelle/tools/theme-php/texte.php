@@ -14,6 +14,16 @@ function bsv_texte() {
 	$t = get_option('bsv_texte', []);
 	return is_array($t) ? $t : [];
 }
+/* Eine Fassung: Text (h), neue Absätze dahinter (n), ausgeblendet (aus). null = Original */
+function bsv_fassung($v) {
+	if ($v === null || $v === false) return null;
+	if (is_string($v)) return ['h' => $v, 'n' => [], 'aus' => false];
+	if (!is_array($v)) return null;
+	return ['h' => isset($v['h']) ? (string) $v['h'] : '', 'n' => array_values(array_filter(isset($v['n']) ? (array) $v['n'] : [], 'is_string')), 'aus' => !empty($v['aus'])];
+}
+function bsv_eintrag($f) {
+	return ['h' => $f['h']] + ($f['n'] ? ['n' => $f['n']] : []) + ($f['aus'] ? ['aus' => true] : []);
+}
 function bsv_tnorm($h) {
 	return trim(preg_replace('/[ \t\n\r\f]+/', ' ', str_replace(["\u{00AD}", '&shy;'], '', (string) $h)), " \t\n\r\f");
 }
@@ -98,14 +108,24 @@ function bsv_texte_einsetzen($html) {
 	if (!preg_match_all('/<([a-z][a-z0-9]*) data-t="([0-9a-f]{10})~([0-9a-f]{10})"/', $html, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) return $html;
 	$orig = [];
 	for ($i = count($m) - 1; $i >= 0; $i--) {   // von hinten, damit die Positionen stimmen
+		$tag = $m[$i][1][0];
 		$p = $m[$i][2][0];
 		$g = $m[$i][3][0];
 		$k = isset($t[$p]) ? $p : (isset($t[$g]) ? $g : '');
 		if ($k === '') continue;
-		$r = bsv_element_bereich($html, $m[$i][1][0], $m[$i][0][1]);
+		$r = bsv_element_bereich($html, $tag, $m[$i][0][1]);
 		if (!$r) continue;
 		if ($edit) $orig[$p . '~' . $g] = ['k' => $k === $p ? 'p' : 'g', 'o' => substr($html, $r[0], $r[1] - $r[0])];
-		$html = substr_replace($html, $t[$k]['h'], $r[0], $r[1] - $r[0]);
+		$f = bsv_fassung($t[$k]);
+		$a = $m[$i][0][1];
+		$auf = substr($html, $a, $r[0] - $a);   // öffnendes Tag
+		if ($f['aus'] && !$edit) { $html = substr_replace($html, '', $a, $r[2] - $a); continue; }   // ausgeblendet
+		if ($f['aus']) $auf = preg_replace('/^(<[a-z0-9]+ data-t="[^"]*")/', '$1 data-aus="1"', $auf);
+		// neue Absätze bzw. Listenpunkte direkt dahinter, gleiche Gestaltung wie das Original
+		$cls = preg_match('/\sclass="([^"]*)"/', $auf, $c) ? ' class="' . $c[1] . '"' : '';
+		$dazu = '';
+		foreach ($f['n'] as $x) $dazu .= '<' . $tag . $cls . ($edit ? ' data-tn="' . $p . '~' . $g . '"' . ($f['aus'] ? ' data-aus="1"' : '') : '') . '>' . $x . '</' . $tag . '>';
+		$html = substr_replace($html, $auf . $f['h'] . '</' . $tag . '>' . $dazu, $a, $r[2] - $a);
 	}
 	if ($edit) {
 		$html = str_replace('<script type="application/json" id="bsve-orig">{}</script>',
@@ -130,7 +150,7 @@ function bsv_element_bereich($html, $tag, $pos) {
 	$re = '/<(\/?)' . preg_quote($tag, '/') . '(?=[\s>\/])[^>]*>/i';
 	while (preg_match($re, $html, $mm, PREG_OFFSET_CAPTURE, $off)) {
 		if ($mm[1][0] === '/') {
-			if (--$depth === 0) return [$start, $mm[0][1]];
+			if (--$depth === 0) return [$start, $mm[0][1], $mm[0][1] + strlen($mm[0][0])];
 		} elseif (substr($mm[0][0], -2) !== '/>') {
 			$depth++;
 		}
@@ -165,7 +185,19 @@ function bsv_editor_daten() {
 		'fotos' => $fotos,
 		'ende' => add_query_arg('bsv-bearbeiten', '0'),
 		'uebersicht' => admin_url('admin.php?page=bsv-website'),
+		'seiten' => bsv_link_seiten(),
 	];
+}
+/* Veröffentlichte Seiten für „Link einfügen“, nach Bereichen */
+function bsv_link_seiten() {
+	$o = [];
+	foreach (bsv_seiten_gruppen() as $gruppe => $liste) {
+		foreach ($liste as $x) {
+			if ($x[1]['status'] !== 'publish') continue;
+			$o[] = ['g' => $gruppe, 't' => $x[1]['titel'], 'u' => wp_make_link_relative($x[1]['url'])];
+		}
+	}
+	return $o;
 }
 
 /* ---------- Speichern ---------- */
@@ -194,6 +226,9 @@ function bsv_texte_erlaubt() {
 		'svg' => $svg, 'use' => ['href' => true, 'xlink:href' => true], 'path' => $form, 'circle' => $form, 'rect' => $form, 'g' => $form,
 	];
 }
+function bsv_texte_leer($h) {
+	return trim(html_entity_decode(wp_strip_all_tags((string) $h), ENT_QUOTES, 'UTF-8'), " \t\n\r\0\x0B\u{00A0}") === '';
+}
 function bsv_texte_sauber($h) {
 	$h = str_replace(["\u{00AD}", '&shy;', "\u{200B}"], '', (string) $h);
 	$h = preg_replace('/<\/?(div|p)\b[^>]*>/i', ' ', $h);
@@ -221,10 +256,19 @@ function bsv_bearbeiten_speichern(WP_REST_Request $req) {
 		$o = isset($t[$k]['o']) ? $t[$k]['o'] : bsv_texte_sauber(isset($e['o']) ? $e['o'] : '');
 		$neu = null;
 		if (isset($e['h']) && $e['h'] !== null) {
-			$neu = bsv_texte_sauber($e['h']);
-			if (trim(html_entity_decode(wp_strip_all_tags($neu), ENT_QUOTES, 'UTF-8')) === '') return new WP_Error('bsv_leer', 'Ein Text darf nicht ganz leer sein. Bitte schreiben Sie etwas hinein oder stellen Sie das Original wieder her.', ['status' => 400]);
-			if (strlen($neu) > 12000) return new WP_Error('bsv_lang', 'Ein Text ist zu lang (höchstens etwa 10.000 Zeichen).', ['status' => 400]);
-			if (bsv_tnorm($neu) === bsv_tnorm($o)) $neu = null;   // wieder wie im Original
+			$h = bsv_texte_sauber($e['h']);
+			if (bsv_texte_leer($h)) return new WP_Error('bsv_leer', 'Ein Text darf nicht ganz leer sein. Bitte schreiben Sie etwas hinein oder stellen Sie das Original wieder her.', ['status' => 400]);
+			if (strlen($h) > 12000) return new WP_Error('bsv_lang', 'Ein Text ist zu lang (höchstens etwa 10.000 Zeichen).', ['status' => 400]);
+			$nn = [];
+			foreach ((isset($e['n']) && is_array($e['n'])) ? array_slice($e['n'], 0, 30) : [] as $x) {
+				if (!is_string($x)) continue;
+				$x = bsv_texte_sauber($x);
+				if (bsv_texte_leer($x)) continue;
+				if (strlen($x) > 12000) return new WP_Error('bsv_lang', 'Ein Absatz ist zu lang (höchstens etwa 10.000 Zeichen).', ['status' => 400]);
+				$nn[] = $x;
+			}
+			$neu = ['h' => $h, 'n' => $nn, 'aus' => !empty($e['aus'])];
+			if (bsv_tnorm($h) === bsv_tnorm($o) && !$nn && !$neu['aus']) $neu = null;   // wieder wie im Original
 		}
 		$aend[$k] = [$neu, $o];
 	}
@@ -242,10 +286,10 @@ function bsv_bearbeiten_speichern(WP_REST_Request $req) {
 
 	$n = 0;
 	foreach ($aend as $k => list($neu, $o)) {
-		$alt = isset($t[$k]) ? $t[$k]['h'] : null;
-		if ($neu === $alt) continue;
+		$alt = isset($t[$k]) ? bsv_fassung($t[$k]) : null;
+		if ($neu == $alt) continue;
 		if ($neu === null) unset($t[$k]);
-		else $t[$k] = ['h' => $neu, 'o' => $o, 'r' => $route, 'z' => $jetzt, 'u' => $wer];
+		else $t[$k] = bsv_eintrag($neu) + ['o' => $o, 'r' => $route, 'z' => $jetzt, 'u' => $wer];
 		$log[] = ['z' => $jetzt, 'u' => $wer, 'k' => $k, 'r' => $route, 'alt' => $alt, 'neu' => $neu, 'o' => $o];
 		$n++;
 	}
@@ -416,17 +460,18 @@ function bsv_texte_seite() {
 		$wer = $u->display_name ?: $u->user_login;
 		$k = isset($_POST['bsv_k']) ? sanitize_key(wp_unslash($_POST['bsv_k'])) : '';
 		if ($_POST['bsv_aktion'] === 'original' && isset($t[$k])) {
-			$log[] = ['z' => time(), 'u' => $wer, 'k' => $k, 'r' => $t[$k]['r'], 'alt' => $t[$k]['h'], 'neu' => null, 'o' => $t[$k]['o']];
+			$log[] = ['z' => time(), 'u' => $wer, 'k' => $k, 'r' => $t[$k]['r'], 'alt' => bsv_fassung($t[$k]), 'neu' => null, 'o' => $t[$k]['o']];
 			unset($t[$k]);
 			$meldung = 'Das Original ist wiederhergestellt und online.';
 		} elseif ($_POST['bsv_aktion'] === 'fassung' && isset($_POST['bsv_i'], $log[(int) $_POST['bsv_i']])) {
 			$e = $log[(int) $_POST['bsv_i']];
 			if (!empty($e['k'])) {
 				$k = $e['k'];
-				$alt = isset($t[$k]) ? $t[$k]['h'] : null;
-				if ($e['alt'] === null) unset($t[$k]);
-				else $t[$k] = ['h' => $e['alt'], 'o' => $e['o'], 'r' => $e['r'], 'z' => time(), 'u' => $wer];
-				$log[] = ['z' => time(), 'u' => $wer, 'k' => $k, 'r' => $e['r'], 'alt' => $alt, 'neu' => $e['alt'], 'o' => $e['o']];
+				$alt = isset($t[$k]) ? bsv_fassung($t[$k]) : null;
+				$f = bsv_fassung($e['alt']);
+				if ($f === null) unset($t[$k]);
+				else $t[$k] = bsv_eintrag($f) + ['o' => $e['o'], 'r' => $e['r'], 'z' => time(), 'u' => $wer];
+				$log[] = ['z' => time(), 'u' => $wer, 'k' => $k, 'r' => $e['r'], 'alt' => $alt, 'neu' => $f, 'o' => $e['o']];
 				$meldung = 'Die frühere Fassung ist wiederhergestellt und online.';
 			}
 		}
@@ -451,7 +496,14 @@ function bsv_texte_seite() {
 		$ort = isset($seiten[$r]) ? '<br><span class="description">geändert auf der Seite „<a href="' . esc_url($seiten[$r]['url']) . '" target="_blank">' . esc_html($seiten[$r]['titel']) . '</a>“</span>' : '';
 		return 'Überall, wo dieser Text steht' . ($n && $n[0] > 1 ? ' (' . (int) $n[0] . ' Stellen)' : '') . $ort;
 	};
-	$kurz = function ($h) { return esc_html(wp_trim_words(html_entity_decode(wp_strip_all_tags(str_replace(["\u{00AD}", '<br>'], ['', ' '], (string) $h)), ENT_QUOTES, 'UTF-8'), 40, ' …')); };
+	$kurz = function ($h, $w = 40) { return esc_html(wp_trim_words(html_entity_decode(wp_strip_all_tags(str_replace(["\u{00AD}", '<br>'], ['', ' '], (string) $h)), ENT_QUOTES, 'UTF-8'), $w, ' …')); };
+	$zeige = function ($v) use ($kurz) {
+		$f = bsv_fassung($v);
+		if ($f === null) return '';
+		$s = ($f['aus'] ? '<i class="bsv-weg">Ausgeblendet:</i> ' : '') . $kurz($f['h']);
+		foreach ($f['n'] as $x) $s .= '<br><span class="description">+ neuer Absatz:</span> ' . $kurz($x, 25);
+		return $s;
+	};
 	bsv_admin_stil();
 	?>
 	<div class="wrap bsv-wb">
@@ -470,7 +522,7 @@ function bsv_texte_seite() {
 					<tr>
 						<td><?php echo $wo($k, $e['r']); ?><?php if (!$sichtbar) echo '<br><span class="bsv-weg">Wird nicht mehr angezeigt: Der ursprüngliche Text steht so nicht mehr auf der Seite.</span>'; ?></td>
 						<td class="bsv-alt"><?php echo $kurz($e['o']); ?></td>
-						<td><?php echo $kurz($e['h']); ?></td>
+						<td><?php echo $zeige($e); ?></td>
 						<td><?php echo esc_html(wp_date('d.m.Y, H:i', $e['z'])); ?><?php if ($e['u']) echo '<br>' . esc_html($e['u']); ?></td>
 						<td><form method="post"><?php wp_nonce_field('bsv_texte'); ?><input type="hidden" name="bsv_aktion" value="original"><input type="hidden" name="bsv_k" value="<?php echo esc_attr($k); ?>">
 							<button class="button" onclick="return confirm('Den ursprünglichen Text wiederherstellen?')">Original wiederherstellen</button></form></td>
@@ -496,8 +548,8 @@ function bsv_texte_seite() {
 							<td><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=bsv-fotos')); ?>">Zu den Fotos</a></td>
 						<?php else: ?>
 							<td><?php echo $wo($e['k'], $e['r']); ?></td>
-							<td class="bsv-alt"><?php echo $e['alt'] === null ? '<i>Original:</i> ' . $kurz($e['o']) : $kurz($e['alt']); ?></td>
-							<td><?php echo $e['neu'] === null ? '<i>Original wiederhergestellt</i>' : $kurz($e['neu']); ?></td>
+							<td class="bsv-alt"><?php echo $e['alt'] === null ? '<i>Original:</i> ' . $kurz($e['o']) : $zeige($e['alt']); ?></td>
+							<td><?php echo $e['neu'] === null ? '<i>Original wiederhergestellt</i>' : $zeige($e['neu']); ?></td>
 							<td><form method="post"><?php wp_nonce_field('bsv_texte'); ?><input type="hidden" name="bsv_aktion" value="fassung"><input type="hidden" name="bsv_i" value="<?php echo (int) $i; ?>">
 								<button class="button" onclick="return confirm('Die Fassung vor dieser Änderung wiederherstellen?')">Vorherige Fassung</button></form></td>
 						<?php endif; ?>
