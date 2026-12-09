@@ -118,6 +118,7 @@ class WP_REST_Response { public $data, $status; function __construct($d = null, 
 class WP_REST_Request { function get_json_params() { return json_decode(file_get_contents('php://input'), true); } function get_param($k) { $j = $this->get_json_params(); return $j[$k] ?? ($_REQUEST[$k] ?? null); } function get_body_params() { return $_POST; } function get_file_params() { return $_FILES; } }
 
 require $THEME . '/functions.php';
+do_action('after_setup_theme'); do_action('init');
 
 if ($IS_REST) {
 	do_action('rest_api_init');

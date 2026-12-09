@@ -6,7 +6,12 @@ const [src, out] = process.argv.slice(2).map(x => require('path').resolve(x));
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + src + '#start'); await p.waitForTimeout(5000);
+  // Die Quelle hat kein <meta charset>: ohne Angabe rät Chrome die Kodierung (und rät manchmal falsch).
+  // Deshalb eine Kopie mit ausdrücklichem UTF-8 im selben Ordner laden.
+  const tmp = require('path').join(require('path').dirname(src), '.capture-utf8.html');
+  fs.writeFileSync(tmp, '<meta charset="utf-8">\n' + fs.readFileSync(src, 'utf8'));
+  process.on('exit', () => { try { fs.unlinkSync(tmp); } catch (_) {} });
+  await p.goto('file://' + tmp + '#start'); await p.waitForTimeout(5000);
   await p.evaluate(() => {
     window.__clean = el => {
       const c = el.cloneNode(true);
@@ -64,7 +69,9 @@ const [src, out] = process.argv.slice(2).map(x => require('path').resolve(x));
       };
     }, k);
   }
-  fs.writeFileSync(out, JSON.stringify({ chrome, routes }));
+  const json = JSON.stringify({ chrome, routes });
+  if (/Ã[¤¶¼©Ÿ„–œ]/.test(json)) { console.error('Kodierungsfehler beim Erfassen (Umlaute kaputt), nichts gespeichert'); await b.close(); process.exit(1); }
+  fs.writeFileSync(out, json);
   console.log(Object.keys(routes).length, 'Ansichten', errs.length ? errs : 'ohne Fehler');
   await b.close();
 })();

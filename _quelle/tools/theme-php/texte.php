@@ -33,6 +33,31 @@ function bsv_texte_info() {
 	}
 	return $i;
 }
+/* Alle Kennungen, die es auf der Website gibt (Stellen und Texte) */
+function bsv_texte_bekannt() {
+	static $b = null;
+	if ($b !== null) return $b;
+	$i = bsv_texte_info();
+	$b = array_flip($i['gall']);
+	foreach ($i['keys'] as $ks) foreach ((array) $ks as $pk) $b[$pk] = 1;
+	return $b;
+}
+/* Einmalig aufräumen: Einträge ohne gültige Kennung und ohne ursprünglichen Text
+   (können nicht aus dem Bearbeiten-Modus stammen) aus Texten und Verlauf entfernen */
+add_action('init', function () {
+	if ((int) get_option('bsv_texte_pflege', 0) >= 1) return;
+	$b = bsv_texte_bekannt();
+	if (!$b) return;
+	$t = bsv_texte();
+	$weg = [];
+	foreach ($t as $k => $e) if (!isset($b[$k]) && (!isset($e['o']) || trim((string) $e['o']) === '')) $weg[$k] = 1;
+	if ($weg) {
+		update_option('bsv_texte', array_diff_key($t, $weg), true);
+		$log = get_option('bsv_texte_verlauf', []);
+		if (is_array($log)) update_option('bsv_texte_verlauf', array_values(array_filter($log, function ($e) use ($weg) { return !isset($e['k']) || !isset($weg[$e['k']]); })), false);
+	}
+	update_option('bsv_texte_pflege', 1, false);
+});
 function bsv_darf_bearbeiten() {
 	return is_user_logged_in() && current_user_can('edit_pages');
 }
@@ -187,10 +212,12 @@ function bsv_bearbeiten_speichern(WP_REST_Request $req) {
 	$jetzt = time();
 
 	// erst alles prüfen, dann speichern (nichts halb übernehmen)
+	$bekannt = bsv_texte_bekannt();
 	$aend = [];
 	foreach ((isset($d['texte']) && is_array($d['texte'])) ? $d['texte'] : [] as $e) {
 		if (!is_array($e) || !isset($e['k']) || !preg_match('/^[0-9a-f]{10}$/', (string) $e['k'])) continue;
 		$k = $e['k'];
+		if ($bekannt && !isset($bekannt[$k]) && !isset($t[$k])) continue;   // gibt es auf der Website nicht
 		$o = isset($t[$k]['o']) ? $t[$k]['o'] : bsv_texte_sauber(isset($e['o']) ? $e['o'] : '');
 		$neu = null;
 		if (isset($e['h']) && $e['h'] !== null) {
