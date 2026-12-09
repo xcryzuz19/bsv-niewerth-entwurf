@@ -354,11 +354,9 @@ add_action('wp_head', function () {
 	if (bsv_route_key() === 'start' && !empty($o['hero'])) echo '<link rel="preload" as="image" href="' . esc_url($o['hero']['src']) . '" fetchpriority="high">' . "\n";
 }, 2);
 
-add_action('admin_menu', function () {
-	add_menu_page('Fotos der Website', 'Fotos', 'edit_pages', 'bsv-fotos', 'bsv_fotos_seite', 'dashicons-format-image', 21);
-});
-add_action('admin_enqueue_scripts', function ($hook) {
-	if ($hook === 'toplevel_page_bsv-fotos') wp_enqueue_media();
+/* Seite „Fotos“ (im Menü „Website“, siehe texte.php) braucht die Mediathek */
+add_action('admin_enqueue_scripts', function () {
+	if (isset($_GET['page']) && $_GET['page'] === 'bsv-fotos') wp_enqueue_media();
 });
 function bsv_fotos_seite() {
 	if (!current_user_can('edit_pages')) return;
@@ -472,25 +470,16 @@ function bsv_fotos_seite() {
 	<?php
 }
 
-/* Knopf „Fotos ändern“ neben „Seite bearbeiten“ in der oberen Leiste */
-add_action('admin_bar_menu', function ($bar) {
-	if (is_admin() || !current_user_can('edit_pages')) return;
-	$k = bsv_route_key();
-	$bar->add_node([
-		'id' => 'bsv-fotos',
-		'title' => '<span class="ab-icon dashicons dashicons-format-image" style="top:2px"></span><span class="ab-label">Fotos ändern</span>',
-		'href' => admin_url('admin.php?page=bsv-fotos' . ($k ? '&seite=' . rawurlencode($k) : '')),
-		'meta' => ['title' => 'Fotos dieser Seite austauschen'],
-	]);
-}, 81);
-
-/* Hinweis im Seiten-Editor: Inhalte werden zentral gepflegt, Fotos über das Menü „Fotos“ */
+/* Hinweis im Seiten-Editor (nur über &bsv-html=1 erreichbar): besser direkt auf der Website bearbeiten */
 add_action('enqueue_block_editor_assets', function () {
 	$post = get_post();
 	if (!$post || $post->post_type !== 'page' || !preg_match('/<!-- bsv:seo ([A-Za-z0-9+\/=]+) -->/', $post->post_content, $m)) return;
 	$d = json_decode(base64_decode($m[1]), true);
 	$k = is_array($d) && !empty($d['key']) ? $d['key'] : '';
-	wp_register_script('bsv-editor', false, ['wp-data', 'wp-notices', 'wp-dom-ready'], BSV_VERSION, true);
-	wp_enqueue_script('bsv-editor');
-	wp_add_inline_script('bsv-editor', 'wp.domReady(function(){wp.data.dispatch("core/notices").createWarningNotice(' . wp_json_encode('Texte und Aufbau dieser Seite werden zentral gepflegt; Änderungen hier werden beim nächsten Website-Update überschrieben. Fotos tauschen Sie dauerhaft über das Menü „Fotos“ aus.') . ',{isDismissible:true,actions:[{label:"Fotos dieser Seite ändern",url:' . wp_json_encode(admin_url('admin.php?page=bsv-fotos' . ($k ? '&seite=' . rawurlencode($k) : ''))) . '}]});});');
+	wp_register_script('bsv-quelltext', false, ['wp-data', 'wp-notices', 'wp-dom-ready'], BSV_VERSION, true);
+	wp_enqueue_script('bsv-quelltext');
+	wp_add_inline_script('bsv-quelltext', 'wp.domReady(function(){wp.data.dispatch("core/notices").createWarningNotice(' . wp_json_encode('Dies ist der Quelltext der Seite. Änderungen hier werden beim nächsten Website-Update überschrieben. Texte und Fotos ändern Sie dauerhaft direkt auf der Website.') . ',{isDismissible:false,actions:[{label:"Direkt auf der Website bearbeiten",url:' . wp_json_encode(add_query_arg('bsv-bearbeiten', '1', get_permalink($post))) . '}]});});');
 });
+
+/* Website selbst bearbeiten (Texte und Fotos direkt auf der Seite) */
+require __DIR__ . '/texte.php';

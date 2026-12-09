@@ -49,6 +49,87 @@ def links(html, here=None):
 def fix(html):
     return links(DATA_RE.sub(data_to_file, html))
 
+# ---------- Texte zum Selbst-Bearbeiten markieren (Bearbeiten-Modus in WordPress) ----------
+# Jedes Element mit eigenem Text bekommt data-t="SEITE~TEXT" als erstes Attribut:
+#   SEITE = genau diese Stelle (Bereich, Text, wievieltes Vorkommen), TEXT = alle Stellen mit gleichem Inhalt.
+# Ausgenommen: Formulare, Rechner/Checklisten (data-tool), Fotos, Logo, Brotkrumen, Telefon-/Mail-Links und Listen, die das Skript neu zeichnet.
+from html.parser import HTMLParser
+T_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+T_BLOCK = {"div", "p", "ul", "ol", "li", "section", "article", "aside", "header", "footer", "nav", "main", "h1", "h2", "h3", "h4", "h5", "h6",
+           "table", "thead", "tbody", "tfoot", "tr", "td", "th", "form", "input", "textarea", "select", "option", "button", "img", "picture",
+           "video", "audio", "iframe", "figure", "figcaption", "details", "summary", "dl", "dt", "dd", "blockquote", "hr", "label", "canvas",
+           "fieldset", "legend", "address", "pre", "template", "object", "embed", "dialog", "menu"}
+T_SKIP_TAGS = {"script", "style", "svg", "noscript", "template", "form", "header", "nav", "textarea", "select", "iframe", "video", "audio", "canvas"}
+T_SKIP_CLASS = {"brand", "crumbs", "callbar", "curtain"}
+T_SKIP_ID = {"kb-h", "kb-p", "kb-b", "kb-s", "list-ms", "list-ruhr", "cases", "mnav"}
+
+def tnorm(h):
+    return re.sub(r"[ \t\n\r\f]+", " ", h.replace("­", "").replace("&shy;", "")).strip(" \t\n\r\f")
+
+class _Tagger(HTMLParser):
+    def __init__(self, src):
+        super().__init__(convert_charrefs=False)
+        self.src = src; self.stack = []; self.hosts = []
+        self.lines = [0]
+        for m in re.finditer("\n", src): self.lines.append(m.end())
+    def pos(self):
+        l, c = self.getpos(); return self.lines[l - 1] + c
+    def skipped(self, tag, attrs):
+        a = dict(attrs)
+        if tag in T_SKIP_TAGS or a.get("id") in T_SKIP_ID or "data-tool" in a or "data-photo" in a: return True
+        if tag == "a" and re.match(r"(tel|mailto):", a.get("href") or ""): return True
+        return bool(T_SKIP_CLASS & set((a.get("class") or "").split()))
+    def handle_starttag(self, tag, attrs):
+        start = self.pos(); txt = self.get_starttag_text()
+        parent_skip = self.stack[-1]["skip"] if self.stack else False
+        if self.stack and tag in T_BLOCK:
+            for e in self.stack: e["block"] = True
+        if tag in T_VOID: return
+        self.stack.append({"tag": tag, "start": start, "inner": start + len(txt), "skip": parent_skip or self.skipped(tag, attrs),
+                           "text": False, "block": False})
+    def handle_startendtag(self, tag, attrs):
+        if self.stack and tag in T_BLOCK:
+            for e in self.stack: e["block"] = True
+    def handle_endtag(self, tag):
+        if tag in T_VOID: return
+        idx = next((i for i in range(len(self.stack) - 1, -1, -1) if self.stack[i]["tag"] == tag), None)
+        if idx is None: return
+        end = self.pos()
+        while len(self.stack) > idx + 1: self.stack.pop()  # nicht geschlossene Elemente
+        e = self.stack.pop()
+        if e["text"] and not e["block"] and not e["skip"]:
+            self.hosts.append((e["start"], e["inner"], end, tag))
+    def _text(self, data):
+        if self.stack and data.replace("­", "").strip(" \t\n\r\f"): self.stack[-1]["text"] = True
+    def handle_data(self, data): self._text(data)
+    def handle_entityref(self, name): self._text("&" + name + ";")
+    def handle_charref(self, name): self._text("&#" + name + ";")
+
+T_ALL = {}   # Text-Schlüssel -> {"routes": set(), "n": Anzahl Stellen}
+T_KEYS = {}  # Bereich -> [Stellen-Schlüssel]
+def tag_texts(html, scope):
+    # Wort-Animation der Startseite (vom Skript erzeugt, beim Abgreifen mitgekommen) zurück zu normalem Text,
+    # sonst wäre jedes Wort der Hauptüberschrift einzeln zu bearbeiten. Das Skript zerlegt sie im Browser wieder.
+    html = re.sub(r'<span class="w"><span style="--i:\d+">([^<]*)</span></span>', r'\1', html)
+    p = _Tagger(html); p.feed(html); p.close()
+    hosts = sorted(p.hosts)
+    outer = []
+    for h in hosts:  # nur äußerste Elemente (keine verschachtelten Schlüssel)
+        if outer and h[0] < outer[-1][2]: continue
+        outer.append(h)
+    seen = {}; out = []; last = 0
+    for start, inner, end, tag in outer:
+        n = tnorm(html[inner:end])
+        occ = seen.get(n, 0); seen[n] = occ + 1
+        pk = hashlib.sha1(f"{scope}|{occ}|{n}".encode()).hexdigest()[:10]
+        gk = hashlib.sha1(n.encode()).hexdigest()[:10]
+        g = T_ALL.setdefault(gk, {"routes": set(), "n": 0}); g["routes"].add(scope); g["n"] += 1
+        T_KEYS.setdefault(scope, []).append(pk)
+        at = start + 1 + len(tag)
+        out.append(html[last:at] + f' data-t="{pk}~{gk}"'); last = at
+    out.append(html[last:])
+    return "".join(out)
+
 # ---------- CSS ----------
 css = src[src.index("<style>") + 7: src.index("</style>")]
 fonts_css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts-cache", "fonts.css")).read()
@@ -184,11 +265,28 @@ for k, v in R.items():
         html = html.replace('<input id="f-ds" type="checkbox" required="">', '<input id="f-ds" name="einwilligung" value="ja" type="checkbox" required="">')
         html = html.replace('<form id="kontaktformular" novalidate="">', '<form id="kontaktformular" novalidate="" enctype="multipart/form-data"><div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><input type="hidden" name="ts" value="">')
         assert 'name="fotos[]"' in html and 'name="einwilligung"' in html and 'name="website"' in html
+    html = tag_texts(html, k)
     meta = {"key": k, "page": v["page"], "title": v["title"], "desc": v["desc"], "ld": v["ld"], "nav": v["nav"], "kb": v["kb"]}
     marker = "<!-- bsv:seo " + base64.b64encode(json.dumps(meta, ensure_ascii=False).encode()).decode() + " -->"
     pages[k] = {"url": URLS[k], "title": v["name"].strip(), "content": "<!-- wp:html -->\n" + marker + "\n" + html.strip() + "\n<!-- /wp:html -->"}
 os.makedirs(os.path.join(OUT, "wp"), exist_ok=True)
 json.dump(pages, open(os.path.join(OUT, "wp", "pages.json"), "w", encoding="utf-8"), ensure_ascii=False)
+
+# ---------- Text-Schlüssel fürs Theme (Bearbeiten-Modus: wo kommt ein Text vor, welche Schlüssel gibt es) ----------
+def esc_html(t):  # wie esc_html() in WordPress
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;").replace("'", "&#039;")
+def write_texte():
+    n_routes = len(R)
+    # Kontaktbereich unten: Überschrift und Text je Seite (Schlüssel wie bsv_tkey() in texte.php)
+    for k, v in R.items():
+        kbt = v.get("kb") or {"h": "Klarheit beginnt mit einem Gespräch.", "p": "Schildern Sie mir Ihr Anliegen. Ich freue mich auf Ihre Anfrage."}
+        if k == "kontakt": continue
+        for f in ("h", "p"):
+            gk = hashlib.sha1(tnorm(esc_html(kbt[f])).encode()).hexdigest()[:10]
+            e = T_ALL.setdefault(gk, {"routes": set(), "n": 0}); e["routes"].add(k); e["n"] += 1
+    g = {gk: [v["n"], n_routes if "chrome" in v["routes"] else len(v["routes"])] for gk, v in T_ALL.items() if v["n"] > 1 or "chrome" in v["routes"]}
+    json.dump({"g": g, "gall": sorted(T_ALL), "keys": T_KEYS}, open(os.path.join(TDIR, "inc/texte.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    print(sum(len(x) for x in T_KEYS.values()), "bearbeitbare Textstellen,", len(g), "davon mehrfach")
 
 # ---------- Routen-Daten fürs Theme ----------
 routes = {}
@@ -237,7 +335,7 @@ for key in list(used) + [k for k in PH if k not in used]:
     if f.get("ar") and not hint: hint = "Das Bild wird vollständig im eigenen Seitenverhältnis gezeigt."
     slots[key] = {"label": label, "hint": hint, "src": f["src"], "alt": f.get("alt", ""),
                   "w": im.width if im else 0, "h": im.height if im else 0,
-                  "alpha": bool(im and im.mode in ("RGBA", "LA")), "all": key in chrome_keys,
+                  "alpha": bool(im and im.mode in ("RGBA", "LA")), "all": key in chrome_keys, "ar": bool(f.get("ar")),
                   "pages": [[k, page_name(k), URLS[k]] for k in used.get(key, [])]}
 json.dump(slots, open(os.path.join(TDIR, "inc/fotos.json"), "w", encoding="utf-8"), ensure_ascii=False)
 print(len(slots), "Foto-Plätze für das Menü „Fotos“")
@@ -245,13 +343,14 @@ print(len(slots), "Foto-Plätze für das Menü „Fotos“")
 # ---------- Rahmen (Kopf/Fuß) ----------
 ch = {k: fix(v) for k, v in cap["chrome"].items() if k != "ldStatic"}
 favicon = re.search(r'<link rel="icon"[^>]*>', src).group(0)
-kb = ch["kontaktband"]
-kb = kb.replace('<h2 id="kb-h">Klarheit beginnt mit einem Gespräch.</h2>', '<h2 id="kb-h"><?php echo esc_html($kb["h"]); ?></h2>')
-kb = kb.replace('<p id="kb-p">Schildern Sie mir Ihr Anliegen. Ich freue mich auf Ihre Anfrage.</p>', '<p id="kb-p"><?php echo esc_html($kb["p"]); ?></p>')
+ch["footer"] = tag_texts(ch["footer"], "chrome")
+kb = tag_texts(ch["kontaktband"], "chrome")
+kb = kb.replace('<h2 id="kb-h">Klarheit beginnt mit einem Gespräch.</h2>', '<h2 data-t="<?php echo bsv_tkey(esc_html($kb["h"])); ?>" id="kb-h"><?php echo esc_html($kb["h"]); ?></h2>')
+kb = kb.replace('<p id="kb-p">Schildern Sie mir Ihr Anliegen. Ich freue mich auf Ihre Anfrage.</p>', '<p data-t="<?php echo bsv_tkey(esc_html($kb["p"])); ?>" id="kb-p"><?php echo esc_html($kb["p"]); ?></p>')
 kb = kb.replace('id="kb-cta"', 'id="kb-cta"<?php if (!empty($kb["thema"])) echo \' data-thema="\' . esc_attr($kb["thema"]) . \'"\'; ?>')
 kb = kb.replace('<b id="kb-b">Anfrage senden</b>', '<b id="kb-b"><?php echo esc_html($kb["b"]); ?></b>')
 kb = kb.replace('<small id="kb-s">info@bsv-niewerth.de</small>', '<small id="kb-s"><?php echo esc_html($kb["s"]); ?></small>')
-assert kb.count("<?php") == 5, kb[:400]
+assert kb.count("<?php") == 7, kb[:400]
 
 header = f'''<!doctype html>
 <html <?php language_attributes(); ?>>
@@ -259,7 +358,7 @@ header = f'''<!doctype html>
 <meta charset="<?php bloginfo('charset'); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1d2e">
-<script>(function(){{var r=document.documentElement,n=null;try{{n=sessionStorage.getItem("bsvNav");sessionStorage.removeItem("bsvNav")}}catch(e){{}}if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches)r.classList.add("cu-arrive");<?php if (bsv_route_key() === 'start') : ?>if(!n)r.classList.add("intro-on");<?php endif; ?>}})();</script>
+<script>(function(){{var r=document.documentElement,n=null;try{{n=sessionStorage.getItem("bsvNav");sessionStorage.removeItem("bsvNav")}}catch(e){{}}if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches)r.classList.add("cu-arrive");<?php if (bsv_route_key() === 'start' && !bsv_bearbeiten_aktiv()) : ?>if(!n)r.classList.add("intro-on");<?php endif; ?>}})();</script>
 <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?> data-route="<?php echo esc_attr(bsv_route_key() ?: 'seite'); ?>">
@@ -284,6 +383,7 @@ footer = f'''</main>
 </body>
 </html>
 '''
+write_texte()
 open(os.path.join(TDIR, "header.php"), "w", encoding="utf-8").write(header)
 open(os.path.join(TDIR, "footer.php"), "w", encoding="utf-8").write(footer)
 

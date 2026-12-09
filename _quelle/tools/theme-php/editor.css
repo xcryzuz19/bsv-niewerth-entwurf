@@ -1,0 +1,106 @@
+/* BSV Niewerth – Bearbeiten-Modus (nur für angemeldete Redakteure) */
+.bsv-edit { --bsve-blue: #2f78c4; --bsve-blue-d: #1f5ea6; --bsve-amber: #e0a516; --bsve-ink: #0f1d2e; --bsve-z: 2147482000; }
+
+/* Bearbeitbare Texte */
+.bsv-edit [data-t] { cursor: text; -webkit-user-select: text; user-select: text; pointer-events: auto; border-radius: 3px;
+  outline: 1.5px dashed transparent; outline-offset: 3px; transition: outline-color .15s, background-color .15s; caret-color: var(--bsve-blue); }
+.bsv-edit [data-t]:hover { outline-color: rgb(47 120 196 / .7); }
+.bsv-edit [data-t]:focus { outline: 2px solid var(--bsve-blue); background-color: rgb(47 120 196 / .08); }
+.bsv-edit [data-t].bsve-neu { outline: 2px dashed var(--bsve-amber); }
+.bsv-edit [data-t].bsve-neu:focus { outline-style: solid; }
+.bsv-edit [data-t] [contenteditable="false"] { cursor: default; }
+@media (hover: none) { .bsv-edit [data-t] { outline-color: rgb(47 120 196 / .35); } }
+.bsv-edit [data-photo].bsve-neu { outline: 3px dashed var(--bsve-amber); outline-offset: -3px; }
+
+/* Was im Bearbeiten-Modus stört */
+.bsv-edit .callbar, .bsv-edit .curtain, .bsv-edit #bsv-intro { display: none !important; }
+.bsv-edit .reveal, .bsv-edit .reveal-img { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+.bsv-edit body { padding-bottom: 76px; }
+
+/* Grundstil der Bedienelemente (unabhängig von der Website) */
+.bsve-ui, .bsve-ui * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: normal; text-transform: none; line-height: 1.4; text-align: left; }
+.bsve-ui svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.bsve-ui button { font: 600 14px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; cursor: pointer; text-decoration: none; box-shadow: none; min-height: 0; width: auto; }
+.bsve-b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 8px; border: 1px solid transparent; white-space: nowrap; }
+.bsve-primary { background: var(--bsve-blue); color: #fff; border-color: var(--bsve-blue); }
+.bsve-primary:hover:not(:disabled) { background: var(--bsve-blue-d); }
+.bsve-primary:disabled { background: #46566b; border-color: #46566b; color: #c9d3de; cursor: default; opacity: 1; }
+.bsve-ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .35); }
+.bsve-ghost:hover { background: rgb(255 255 255 / .1); }
+.bsve-ui button:focus-visible { outline: 3px solid #8fc0f2; outline-offset: 2px; }
+
+/* Leiste unten */
+.bsve-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: var(--bsve-z); width: min(860px, calc(100vw - 20px));
+  display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 14px; background: var(--bsve-ink); color: #fff;
+  box-shadow: 0 12px 40px rgb(0 0 0 / .35), 0 0 0 1px rgb(255 255 255 / .08); }
+.bsve-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: #8fc0f2; white-space: nowrap; }
+.bsve-msg { flex: 1; min-width: 0; font-size: 14px; color: #dbe4ee; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bsve-msg::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #6b7a8c; margin-right: 8px; vertical-align: 1px; }
+.bsve-bar.is-offen .bsve-msg::before { background: var(--bsve-amber); }
+.bsve-bar.is-ok .bsve-msg::before { background: #3ec27a; }
+.bsve-acts { display: flex; gap: 8px; flex: none; }
+@media (max-width: 680px) {
+  .bsve-bar { flex-wrap: wrap; bottom: 8px; gap: 8px; padding: 10px; }
+  .bsve-badge { display: none; }
+  .bsve-msg { flex-basis: 100%; white-space: normal; font-size: 13px; }
+  .bsve-acts { width: 100%; }
+  .bsve-acts .bsve-b { flex: 1; padding: 10px 8px; }
+  .bsve-acts [data-b="hilfe"] { flex: 0 0 auto; }
+  .bsv-edit body { padding-bottom: 120px; }
+}
+
+/* Kleine Leiste über dem Text */
+.bsve-pop { position: fixed; left: 0; top: 0; z-index: var(--bsve-z); background: #fff; color: var(--bsve-ink); border-radius: 10px; padding: 6px;
+  box-shadow: 0 8px 28px rgb(15 29 46 / .28), 0 0 0 1px rgb(15 29 46 / .08); max-width: calc(100vw - 16px); display: grid; gap: 6px; }
+.bsve-pop[hidden], .bsve-note[hidden], .bsve-fmenu[hidden] { display: none !important; }
+.bsve-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.bsve-pop button { background: transparent; color: var(--bsve-ink); border: 0; border-radius: 6px; padding: 7px 10px; min-width: 34px; }
+.bsve-pop button:hover { background: #eef3f9; }
+.bsve-pop [data-a="b"] b, .bsve-pop [data-a="i"] i { font-size: 15px; font-family: Georgia, serif; }
+.bsve-pop .bsve-ok { color: var(--bsve-blue); }
+.bsve-sep { width: 1px; height: 20px; background: #d9e0e8; margin: 0 2px; }
+.bsve-scope, .bsve-info { font-size: 13px; color: #46566b; padding: 2px 6px 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 420px; }
+.bsve-scope[hidden], .bsve-info[hidden] { display: none; }
+.bsve-seg { display: inline-flex; border: 1px solid #c9d3de; border-radius: 8px; overflow: hidden; }
+.bsve-pop .bsve-seg button { border-radius: 0; padding: 6px 10px; font-size: 13px; }
+.bsve-pop .bsve-seg button + button { border-left: 1px solid #c9d3de; }
+.bsve-pop .bsve-seg button[aria-pressed="true"] { background: var(--bsve-blue); color: #fff; }
+
+/* Hinweise über der Leiste */
+.bsve-note { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: var(--bsve-z); width: min(620px, calc(100vw - 20px));
+  display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 12px; background: #fff; color: var(--bsve-ink);
+  font-size: 14px; box-shadow: 0 10px 34px rgb(15 29 46 / .3), 0 0 0 1px rgb(15 29 46 / .08); border-left: 4px solid var(--bsve-blue); }
+.bsve-note > div { flex: 1; }
+.bsve-note.is-fehler { border-left-color: #c0392b; }
+.bsve-note .bsve-x { background: transparent; border: 0; color: #46566b; font-size: 22px; line-height: 1; padding: 4px 8px; border-radius: 6px; }
+@media (max-width: 680px) { .bsve-note { bottom: 128px; } }
+
+/* Fotos */
+.bsve-flayer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: calc(var(--bsve-z) - 10); }
+.bsve-fbtn { position: absolute; left: 0; top: 0; display: inline-flex; white-space: nowrap; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
+  border: 0; background: rgb(15 29 46 / .88); color: #fff; box-shadow: 0 6px 20px rgb(0 0 0 / .3), 0 0 0 1px rgb(255 255 255 / .25); backdrop-filter: blur(4px); }
+.bsve-fbtn:hover { background: var(--bsve-blue); }
+.bsve-fbtn[hidden] { display: none; }
+.bsve-fbtn.is-klein { padding: 8px; }
+.bsve-fbtn.is-klein span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.bsve-fmenu { position: fixed; left: 0; top: 0; z-index: var(--bsve-z); width: min(340px, calc(100vw - 16px)); background: #fff; color: var(--bsve-ink);
+  border-radius: 12px; padding: 14px; display: grid; gap: 8px; box-shadow: 0 12px 36px rgb(15 29 46 / .3), 0 0 0 1px rgb(15 29 46 / .08); font-size: 14px; }
+.bsve-fmenu p { margin: 0; color: #46566b; font-size: 13px; }
+.bsve-fmenu .bsve-fakt { font-weight: 600; color: var(--bsve-ink); }
+.bsve-fmenu .bsve-ghost { color: var(--bsve-ink); border-color: #c9d3de; }
+.bsve-fmenu .bsve-ghost:hover { background: #eef3f9; }
+
+/* Hilfe */
+.bsve-help { position: fixed; inset: 0; z-index: calc(var(--bsve-z) + 5); background: rgb(15 29 46 / .55); display: grid; place-items: center; padding: 16px; }
+.bsve-help-in { background: #fff; color: var(--bsve-ink); border-radius: 14px; padding: 22px 24px; width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  box-shadow: 0 20px 60px rgb(0 0 0 / .4); display: grid; gap: 12px; font-size: 15px; }
+.bsve-help .bsve-h { font-size: 19px; }
+.bsve-help ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.bsve-help p { margin: 0; color: #46566b; font-size: 14px; }
+.bsve-help a { color: var(--bsve-blue); }
+.bsve-help .bsve-b { justify-self: start; }
+
+/* WordPress-Mediathek über der Website */
+.bsv-edit .media-modal, .bsv-edit .media-modal-backdrop { z-index: calc(var(--bsve-z) + 10) !important; }
+.bsv-edit .media-modal-backdrop { z-index: calc(var(--bsve-z) + 9) !important; }
