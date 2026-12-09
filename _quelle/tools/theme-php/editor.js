@@ -293,7 +293,10 @@
       b.hidden = false;
       const klein = r.width < 170 || r.height < 110;
       b.classList.toggle("is-klein", klein);
-      const x = klein ? r.left + r.width / 2 : r.right - 12, y = klein ? r.top + r.height / 2 : r.bottom - 12;
+      // Große Fotos (z. B. Startbild) ragen über den Fensterrand: Knopf in die sichtbare Ecke holen
+      const unten = Math.min(r.bottom, bar.getBoundingClientRect().top - 8, innerHeight), rechts = Math.min(r.right, root.clientWidth);
+      const sichtbar = unten - Math.max(r.top, 0) > 90 && rechts - Math.max(r.left, 0) > 170;
+      const x = klein ? r.left + r.width / 2 : (sichtbar ? rechts : r.right) - 12, y = klein ? r.top + r.height / 2 : (sichtbar ? unten : r.bottom) - 12;
       b.style.transform = `translate(${Math.round(x + scrollX)}px, ${Math.round(y + scrollY)}px) translate(${klein ? "-50%, -50%" : "-100%, -100%"})`;
     });
   }
@@ -419,6 +422,7 @@
         <li><b>Gelb umrandet</b> heißt: geändert, aber noch nicht gespeichert. Erst <b>Speichern</b> macht es öffentlich.</li>
         <li>Steht ein Text an mehreren Stellen, wählen Sie <b>Überall ändern</b> oder <b>Nur hier</b>.</li>
         <li>Links führen beim Bearbeiten nicht weiter. Andere Seiten öffnen Sie über das Menü und „Seite öffnen“.</li>
+        <li><b>Alle Seiten, alle Fotos und geänderte Texte</b> finden Sie oben in der schwarzen Leiste unter <b>Website</b>.</li>
       </ul>
       <p>Jede Änderung lässt sich unter <a href="${esc(E.uebersicht)}">Website → Geänderte Texte</a> rückgängig machen.</p>
       <button type="button" class="bsve-b bsve-primary">Verstanden</button></div>`);

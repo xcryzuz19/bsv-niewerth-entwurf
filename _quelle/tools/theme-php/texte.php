@@ -281,6 +281,15 @@ add_action('admin_bar_menu', function ($bar) {
 		'meta' => ['title' => $an ? 'Bearbeiten-Modus beenden' : 'Texte und Fotos dieser Seite direkt ändern'],
 	]);
 }, 82);
+/* Menü „Website“ auch in der schwarzen Leiste (auf der Website und im Dashboard) */
+add_action('admin_bar_menu', function ($bar) {
+	if (!bsv_darf_bearbeiten()) return;
+	$bar->add_node(['id' => 'bsv-website', 'title' => '<span class="ab-icon dashicons dashicons-admin-site-alt3" style="top:2px"></span><span class="ab-label">Website</span>',
+		'href' => admin_url('admin.php?page=bsv-website'), 'meta' => ['title' => 'Alle Seiten, Fotos und geänderte Texte']]);
+	$bar->add_node(['parent' => 'bsv-website', 'id' => 'bsv-website-seiten', 'title' => 'Alle Seiten bearbeiten', 'href' => admin_url('admin.php?page=bsv-website')]);
+	$bar->add_node(['parent' => 'bsv-website', 'id' => 'bsv-website-fotos', 'title' => 'Fotos austauschen', 'href' => admin_url('admin.php?page=bsv-fotos')]);
+	$bar->add_node(['parent' => 'bsv-website', 'id' => 'bsv-website-texte', 'title' => 'Geänderte Texte', 'href' => admin_url('admin.php?page=bsv-texte')]);
+}, 83);
 
 /* „Bearbeiten“ in der Seitenliste und im Block-Editor führt zum Bearbeiten-Modus auf der Website.
    Für Fachleute bleibt der Quelltext über &bsv-html=1 erreichbar. */
