@@ -89,7 +89,7 @@ add_action('wp_head', function () {
 	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 	echo '<script type="application/ld+json">' . bsv_data()['ld'] . "</script>\n";
 	if ($r && $r['ld'] && $r['ld'] !== '{}') echo '<script type="application/ld+json">' . $r['ld'] . "</script>\n";
-	if (bsv_route_key() === 'start' && !empty(bsv_data()['hero'])) echo '<link rel="preload" as="image" href="' . esc_url(bsv_data()['hero']) . '" fetchpriority="high">' . "\n";
+	if (bsv_route_key() === 'start' && !empty(bsv_data()['hero']) && empty(bsv_fotos_overrides()['hero'])) echo '<link rel="preload" as="image" href="' . esc_url(bsv_data()['hero']) . '" fetchpriority="high">' . "\n";
 }, 1);
 
 /* Gestaltung und Skript */
@@ -313,3 +313,184 @@ add_action('template_redirect', function () {
 	include __DIR__ . '/zugang.php';
 	exit;
 }, 0);
+
+/* ---------- Fotos austauschen: Menü „Fotos“ und Knopf „Fotos ändern“ in der oberen Leiste ----------
+   Die Plätze (welches Foto wo erscheint) stehen in inc/fotos.json. Ausgetauschte Fotos werden als
+   Mediathek-IDs in der Option bsv_fotos gespeichert und überstehen Theme-Updates. */
+function bsv_fotos_slots() {
+	static $s = null;
+	if ($s === null) {
+		$f = __DIR__ . '/inc/fotos.json';
+		$s = file_exists($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
+	}
+	return $s;
+}
+function bsv_fotos_ids() {
+	$ids = get_option('bsv_fotos', []);
+	return is_array($ids) ? $ids : [];
+}
+function bsv_fotos_overrides() {
+	static $out = null;
+	if ($out !== null) return $out;
+	$out = [];
+	$ids = bsv_fotos_ids();
+	foreach (bsv_fotos_slots() as $k => $slot) {
+		if (empty($ids[$k])) continue;
+		$id = (int) $ids[$k];
+		$img = wp_get_attachment_image_src($id, $k === 'hero' ? '2048x2048' : '1536x1536');
+		if (!$img) continue;
+		$alt = trim((string) get_post_meta($id, '_wp_attachment_image_alt', true));
+		$out[$k] = ['src' => $img[0], 'alt' => $alt, 'ar' => ($img[1] && $img[2]) ? $img[1] . ' / ' . $img[2] : ''];
+	}
+	return $out;
+}
+add_action('wp_enqueue_scripts', function () {
+	$o = bsv_fotos_overrides();
+	if ($o) wp_add_inline_script('bsv', 'window.BSV=window.BSV||{};BSV.fotos=' . wp_json_encode($o) . ';', 'before');
+}, 21);
+/* Vorladen des Startbilds: ausgetauschtes Bild statt des mitgelieferten */
+add_action('wp_head', function () {
+	$o = bsv_fotos_overrides();
+	if (bsv_route_key() === 'start' && !empty($o['hero'])) echo '<link rel="preload" as="image" href="' . esc_url($o['hero']['src']) . '" fetchpriority="high">' . "\n";
+}, 2);
+
+add_action('admin_menu', function () {
+	add_menu_page('Fotos der Website', 'Fotos', 'edit_pages', 'bsv-fotos', 'bsv_fotos_seite', 'dashicons-format-image', 21);
+});
+add_action('admin_enqueue_scripts', function ($hook) {
+	if ($hook === 'toplevel_page_bsv-fotos') wp_enqueue_media();
+});
+function bsv_fotos_seite() {
+	if (!current_user_can('edit_pages')) return;
+	$slots = bsv_fotos_slots();
+	$gespeichert = false;
+	if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bsv_fotos'])) {
+		check_admin_referer('bsv_fotos');
+		$neu = array_intersect_key(bsv_fotos_ids(), $slots);
+		foreach ((array) wp_unslash($_POST['bsv_fotos']) as $k => $id) {
+			$k = sanitize_key($k);
+			if (!isset($slots[$k])) continue;
+			$id = absint($id);
+			if ($id && wp_attachment_is_image($id)) $neu[$k] = $id; else unset($neu[$k]);
+		}
+		update_option('bsv_fotos', $neu, true);
+		if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache();
+		$gespeichert = true;
+	}
+	$ids = bsv_fotos_ids();
+	$seite = isset($_GET['seite']) ? sanitize_key(wp_unslash($_GET['seite'])) : '';
+	$zeige = $slots;
+	$seitenname = '';
+	if ($seite) {
+		$zeige = array_filter($slots, function ($s) use ($seite) {
+			foreach ($s['pages'] as $p) if ($p[0] === $seite) return true;
+			return !empty($s['all']);
+		});
+		foreach ($slots as $s) foreach ($s['pages'] as $p) if ($p[0] === $seite) $seitenname = $p[1];
+	}
+	?>
+	<div class="wrap bsv-fotos">
+		<h1>Fotos der Website<?php if ($seitenname) echo ': ' . esc_html($seitenname); ?></h1>
+		<?php if ($gespeichert) echo '<div class="notice notice-success is-dismissible"><p>Gespeichert. Die Fotos sind jetzt online.</p></div>'; ?>
+		<p class="bsv-intro">Klicken Sie bei einem Foto auf <b>Foto ersetzen</b>, wählen Sie ein Bild aus der Mediathek oder laden Sie ein neues hoch, und speichern Sie danach. <b>Original</b> stellt das ursprüngliche Foto wieder her.<br>Tragen Sie in der Mediathek beim Bild einen <b>Alternativtext</b> ein (was auf dem Foto zu sehen ist). Das hilft blinden Besuchern und bei Google.</p>
+		<?php if ($seite) echo '<p><a href="' . esc_url(admin_url('admin.php?page=bsv-fotos')) . '">Alle Fotos der Website anzeigen</a></p>'; ?>
+		<form method="post">
+			<?php wp_nonce_field('bsv_fotos'); ?>
+			<div class="bsv-grid">
+			<?php foreach ($zeige as $k => $s):
+				$id = isset($ids[$k]) ? (int) $ids[$k] : 0;
+				$neu = $id ? wp_get_attachment_image_url($id, 'medium_large') : '';
+				$orig = home_url($s['src']);
+				?>
+				<div class="bsv-card<?php echo $id ? ' is-eigen' : ''; ?>" data-orig="<?php echo esc_url($orig); ?>">
+					<div class="bsv-thumb<?php echo $s['alpha'] ? ' is-frei' : ''; ?>"><img src="<?php echo esc_url($neu ?: $orig); ?>" alt=""></div>
+					<div class="bsv-body">
+						<b><?php echo esc_html($s['label']); ?></b>
+						<span class="bsv-wo"><?php
+							if (!empty($s['all'])) echo 'Auf fast allen Seiten';
+							else echo implode(', ', array_map(function ($p) { return '<a href="' . esc_url(home_url($p[2])) . '" target="_blank">' . esc_html($p[1]) . '</a>'; }, $s['pages']));
+						?></span>
+						<?php if ($s['hint']) echo '<span class="bsv-hint">' . esc_html($s['hint']) . '</span>'; ?>
+						<span class="bsv-hint">Bisher: <?php echo (int) $s['w']; ?> × <?php echo (int) $s['h']; ?> Pixel</span>
+						<span class="bsv-status"><?php echo $id ? 'Eigenes Foto' : 'Original'; ?></span>
+						<input type="hidden" name="bsv_fotos[<?php echo esc_attr($k); ?>]" value="<?php echo $id ?: ''; ?>">
+						<div class="bsv-btns">
+							<button type="button" class="button button-primary bsv-pick" data-titel="<?php echo esc_attr($s['label']); ?>">Foto ersetzen</button>
+							<button type="button" class="button bsv-reset"<?php echo $id ? '' : ' disabled'; ?>>Original</button>
+						</div>
+					</div>
+				</div>
+			<?php endforeach; ?>
+			</div>
+			<p class="bsv-save"><button type="submit" class="button button-primary button-hero">Änderungen speichern</button> <span class="bsv-dirty" hidden>Noch nicht gespeichert</span></p>
+		</form>
+	</div>
+	<style>
+		.bsv-fotos .bsv-intro { max-width: 760px; font-size: 14px; }
+		.bsv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 16px; }
+		.bsv-card { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+		.bsv-card.is-eigen { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+		.bsv-card.is-dirty { border-color: #dba617; box-shadow: 0 0 0 1px #dba617; }
+		.bsv-thumb { aspect-ratio: 4 / 3; background: #f0f0f1; position: relative; overflow: hidden; }
+		.bsv-thumb.is-frei { background: #0f1d2e; }
+		.bsv-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+		.bsv-body { padding: 12px 14px 14px; display: grid; gap: 6px; flex: 1; align-content: start; }
+		.bsv-body b { font-size: 14px; }
+		.bsv-wo { color: #50575e; }
+		.bsv-hint { color: #646970; font-size: 12px; }
+		.bsv-status { font-size: 12px; font-weight: 600; color: #2271b1; }
+		.bsv-btns { display: flex; gap: 8px; margin-top: 6px; }
+		.bsv-save { position: sticky; bottom: 0; background: #f0f0f1; padding: 14px 0; margin: 18px 0 0; display: flex; align-items: center; gap: 12px; }
+		.bsv-dirty { color: #996800; font-weight: 600; }
+	</style>
+	<script>
+	(function () {
+		var dirty = document.querySelector('.bsv-dirty');
+		function mark(card, id, url, eigen) {
+			card.querySelector('input').value = id;
+			card.querySelector('.bsv-thumb img').src = url;
+			card.querySelector('.bsv-status').textContent = eigen ? 'Eigenes Foto (noch speichern)' : 'Original (noch speichern)';
+			card.querySelector('.bsv-reset').disabled = !eigen;
+			card.classList.add('is-dirty'); dirty.hidden = false;
+		}
+		document.querySelectorAll('.bsv-card').forEach(function (card) {
+			card.querySelector('.bsv-pick').addEventListener('click', function () {
+				var frame = wp.media({ title: 'Foto wählen: ' + this.dataset.titel, button: { text: 'Dieses Foto verwenden' }, library: { type: 'image' }, multiple: false });
+				frame.on('select', function () {
+					var a = frame.state().get('selection').first().toJSON();
+					var url = (a.sizes && (a.sizes.medium_large || a.sizes.large || a.sizes.medium) || a).url;
+					mark(card, a.id, url, true);
+				});
+				frame.open();
+			});
+			card.querySelector('.bsv-reset').addEventListener('click', function () { mark(card, '', card.dataset.orig, false); });
+		});
+		window.addEventListener('beforeunload', function (e) { if (!dirty.hidden && !document.querySelector('form').dataset.sending) { e.preventDefault(); e.returnValue = ''; } });
+		document.querySelector('.bsv-fotos form').addEventListener('submit', function () { this.dataset.sending = '1'; });
+	})();
+	</script>
+	<?php
+}
+
+/* Knopf „Fotos ändern“ neben „Seite bearbeiten“ in der oberen Leiste */
+add_action('admin_bar_menu', function ($bar) {
+	if (is_admin() || !current_user_can('edit_pages')) return;
+	$k = bsv_route_key();
+	$bar->add_node([
+		'id' => 'bsv-fotos',
+		'title' => '<span class="ab-icon dashicons dashicons-format-image" style="top:2px"></span><span class="ab-label">Fotos ändern</span>',
+		'href' => admin_url('admin.php?page=bsv-fotos' . ($k ? '&seite=' . rawurlencode($k) : '')),
+		'meta' => ['title' => 'Fotos dieser Seite austauschen'],
+	]);
+}, 81);
+
+/* Hinweis im Seiten-Editor: Inhalte werden zentral gepflegt, Fotos über das Menü „Fotos“ */
+add_action('enqueue_block_editor_assets', function () {
+	$post = get_post();
+	if (!$post || $post->post_type !== 'page' || !preg_match('/<!-- bsv:seo ([A-Za-z0-9+\/=]+) -->/', $post->post_content, $m)) return;
+	$d = json_decode(base64_decode($m[1]), true);
+	$k = is_array($d) && !empty($d['key']) ? $d['key'] : '';
+	wp_register_script('bsv-editor', false, ['wp-data', 'wp-notices', 'wp-dom-ready'], BSV_VERSION, true);
+	wp_enqueue_script('bsv-editor');
+	wp_add_inline_script('bsv-editor', 'wp.domReady(function(){wp.data.dispatch("core/notices").createWarningNotice(' . wp_json_encode('Texte und Aufbau dieser Seite werden zentral gepflegt; Änderungen hier werden beim nächsten Website-Update überschrieben. Fotos tauschen Sie dauerhaft über das Menü „Fotos“ aus.') . ',{isDismissible:true,actions:[{label:"Fotos dieser Seite ändern",url:' . wp_json_encode(admin_url('admin.php?page=bsv-fotos' . ($k ? '&seite=' . rawurlencode($k) : ''))) . '}]});});');
+});

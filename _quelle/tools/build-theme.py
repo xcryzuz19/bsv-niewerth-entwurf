@@ -193,11 +193,53 @@ json.dump(pages, open(os.path.join(OUT, "wp", "pages.json"), "w", encoding="utf-
 routes = {}
 for k, v in R.items():
     routes[k] = {"page": v["page"], "title": v["title"], "desc": v["desc"], "ld": v["ld"], "nav": v["nav"], "kb": v["kb"], "url": URLS[k]}
-hero = re.search(r'"hero": \{"src": "([^"]+)"', js)
+hero = re.search(r'"hero":\s*\{"src":\s*"([^"]+)"', js)
 ldb = json.loads(cap["chrome"]["ldStatic"])
 ldb["logo"] = "https://bsv-niewerth.de" + ASSET_URL + "icons/icon-512.png"
 ldb["image"] = "https://bsv-niewerth.de" + ASSET_URL + "og/start.jpg"
 json.dump({"routes": routes, "ld": json.dumps(ldb, ensure_ascii=False), "urls": URLS, "hero": hero.group(1) if hero else ""}, open(os.path.join(TDIR, "inc/routes.json"), "w", encoding="utf-8"), ensure_ascii=False)
+
+# ---------- Fotos zum Austauschen im WordPress-Menü „Fotos“ ----------
+pm = re.search(r"const PHOTOS = ", js)
+PH, _ = json.JSONDecoder().raw_decode(js[pm.end():])
+def page_name(k):
+    fixed = {"start": "Startseite", "ueber-mich": "Über mich", "kontakt": "Kontakt", "leistungen": "Leistungen"}
+    if k in fixed: return fixed[k]
+    h = R[k].get("h1", "").replace("\u00ad", "").strip()
+    return ("Ratgeber: " + h.split(":")[0]) if k.startswith("ratgeber-") else h
+SLOT = {
+    "hero": ("Großes Bild oben auf der Startseite", "Querformat, mindestens 2000 Pixel breit. Das Bild wird je nach Bildschirm beschnitten."),
+    "about": ("Porträt im Abschnitt „André Niewerth“", "Hochformat 4:5, Gesicht im oberen Drittel."),
+    "andre-ueber": ("André am Logo, Kopfbereich „Über mich“", "Nur ein freigestelltes Bild (PNG mit durchsichtigem Hintergrund) verwenden, sonst erscheint ein Rechteck vor dem gezeichneten Logo."),
+    "andre-start": ("André vor dem Logo, Bild „Mein Anspruch“", "Nur ein freigestelltes Bild (PNG mit durchsichtigem Hintergrund) verwenden, sonst erscheint ein Rechteck vor dem gezeichneten Logo."),
+    "andre-avatar": ("Rundes Profilbild", "Quadratisch, Gesicht mittig. Erscheint im Kontaktbereich unten auf fast allen Seiten, auf der Kontaktseite und bei den Ratgeber-Artikeln."),
+    "z-ortstermin": ("Bild im Abschnitt „Ortstermin“", ""), "z-ursache": ("Bild im Abschnitt „Ursache“", ""),
+    "z-baustelle": ("Bild im Abschnitt „Baustelle“", ""), "z-mess": ("Bild im Abschnitt „Messung vor Ort“", ""),
+}
+chrome_keys = set()
+for v in cap["chrome"].values():
+    if isinstance(v, str): chrome_keys |= set(re.findall(r'data-photo="([^"]+)"', v))
+used = {}
+for k, v in R.items():
+    for key in re.findall(r'data-photo="([^"]+)"', v["html"]):
+        used.setdefault(key, [])
+        if k not in used[key]: used[key].append(k)
+slots = {}
+for key in list(used) + [k for k in PH if k not in used]:
+    if key not in PH: continue
+    f = PH[key]; fn = os.path.join(TDIR, "assets/img", os.path.basename(f["src"]))
+    im = Image.open(fn) if os.path.exists(fn) else None
+    if key in SLOT: label, hint = SLOT[key]
+    elif key.endswith("-3"): label, hint = "Zweites Bild „Im Detail“ (klein, überlappend)", ""
+    elif key.endswith("-2"): label, hint = "Bild „Im Detail“", ""
+    else: label, hint = "Hauptbild der Leistungsseite", ""
+    if f.get("ar") and not hint: hint = "Das Bild wird vollständig im eigenen Seitenverhältnis gezeigt."
+    slots[key] = {"label": label, "hint": hint, "src": f["src"], "alt": f.get("alt", ""),
+                  "w": im.width if im else 0, "h": im.height if im else 0,
+                  "alpha": bool(im and im.mode in ("RGBA", "LA")), "all": key in chrome_keys,
+                  "pages": [[k, page_name(k), URLS[k]] for k in used.get(key, [])]}
+json.dump(slots, open(os.path.join(TDIR, "inc/fotos.json"), "w", encoding="utf-8"), ensure_ascii=False)
+print(len(slots), "Foto-Plätze für das Menü „Fotos“")
 
 # ---------- Rahmen (Kopf/Fuß) ----------
 ch = {k: fix(v) for k, v in cap["chrome"].items() if k != "ldStatic"}
