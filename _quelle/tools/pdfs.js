@@ -11,7 +11,8 @@ const empty = n => Array.from({ length: n }, () => []);
 const lines = n => `<div class="lines">${'<i></i>'.repeat(n)}</div>`;
 const NEUBAU = ['Erdarbeiten und Gründung', 'Bodenplatte und Abdichtung', 'Kellerwände und Perimeterdämmung', 'Rohbau', 'Dachstuhl und Dach', 'Fenster und Außentüren', 'Rohinstallation Haustechnik', 'Dämmung und Luftdichtheit', 'Innenputz und Trockenbau', 'Estrich', 'Bad und Abdichtung', 'Fassade und Sockel', 'Abnahme'];
 const EXTRA = {
-  notes: n => `<section class="tab"><h2>Notizen</h2>${lines(4 + n)}</section>`,
+  notes: n => `<section class="tab"><h2>Notizen und offene Fragen</h2>${lines(4 + n)}</section>`,
+  besichtigung: n => `<section class="tab"><h2>Was mir aufgefallen ist</h2>${table(['Raum / Stelle', 'Was ist aufgefallen?', 'Foto-Nr.', 'Nachfragen'], empty(4 + n), ['110px', '', '50px', '150px'])}</section>`,
   maengel: n => `<section class="tab"><h2>Mängel für das Protokoll</h2>${table(['Nr.', 'Ort', 'Beschreibung des Mangels', 'Frist'], empty(4 + n), ['30px', '110px', '', '70px'])}</section>`,
   neubau: n => `<section class="tab"><h2>Meine Prüftermine</h2>${table(['Prüftermin', 'geplant am', 'geprüft am', 'Ergebnis / Auffälligkeiten'], NEUBAU.map(x => [x]).concat(empty(n)), ['170px', '68px', '68px', ''])}</section>`,
   riss: n => `<section class="tab"><h2>Messungen</h2>${table(['Datum', 'Riss-Nr. / Stelle', 'Breite (mm)', 'Länge (cm)', 'Temp. °C', 'Foto-Nr.', 'Bemerkung'], empty(6 + n), ['60px', '140px', '56px', '56px', '50px', '46px', ''])}</section>`,
@@ -56,7 +57,7 @@ const EXTRA = {
       table { width:100%; border-collapse:collapse; font-size:9pt; } th { text-align:left; background:#eef2f6; font-family:var(--font-head); font-size:7.5pt; }
       th, td { border:1px solid #c9d3de; padding:4px 6px; height:21px; } tr { break-inside:avoid; }
       .contacts { display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; }
-      .contacts div { display:grid; gap:2px; border:1px solid #d9e0e8; border-radius:4px; padding:8px 10px; }
+      .contacts div { break-inside:avoid; display:grid; gap:2px; border:1px solid #d9e0e8; border-radius:4px; padding:8px 10px; }
       .contacts b { font-family:var(--font-head); color:#12305b; font-size:9pt; }
       .contacts span { border-bottom:1px solid #9aa6b5; padding-top:14px; font-size:7pt; color:#586579; }
       .contacts em { font-style:normal; font-weight:600; font-size:9.5pt; }
@@ -79,7 +80,7 @@ const EXTRA = {
       return +/Pages:\s+(\d+)/.exec(execFileSync('pdfinfo', [dest]).toString())[1];
     };
     const target = Math.max(c.pages || 1, await make(0));
-    let lo = 0, hi = 80;
+    let lo = 0, hi = 140;
     while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (await make(mid) <= target) lo = mid; else hi = mid - 1; }
     const pages = await make(lo);
     execFileSync('python3', ['-I', '-c', `import sys, pypdf

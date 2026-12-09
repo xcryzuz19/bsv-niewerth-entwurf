@@ -5,6 +5,8 @@ from PIL import Image
 src_path, out_path = sys.argv[1], sys.argv[2]
 src = open(src_path, encoding="utf-8").read()
 src = src.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "")
+# Test-Version: PDFs aus dem Repository statt von der Live-Seite (dort erst nach dem WordPress-Upload)
+src = src.replace('const PDF_URL = "https://bsv-niewerth.de/wp-content/themes/bsv-niewerth/assets/pdf/";', 'const PDF_URL = "_quelle/tools/generated/pdf/";', 1)
 a = src.index("<style>")
 b = src.index("</style>") + len("</style>")
 head_bits, style, body = src[:a], src[a:b], src[b:]
