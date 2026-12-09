@@ -53,10 +53,10 @@ def scene(p, vb, tf, *, card=False, sub=None, dim=1.0, flare=(-390, 390), glow=N
         a(f'<rect width="{W}" height="{H}" fill="url(#{p}bg)"/>')
     # großes Leuchten hinter dem Logo
     a(f'<rect x="{gx-gr}" y="{gy-gr}" width="{2*gr}" height="{2*gr}" fill="url(#{p}g1)"/>')
-    if beam:  # Lichtkegel von oben auf den Dachfirst
-        bx, by, brx, bry = beam
-        a(f'<ellipse cx="{bx}" cy="{by}" rx="{brx}" ry="{bry}" fill="url(#{p}g2)"/>')
-        a(f'<ellipse cx="{bx}" cy="{by + bry*.18}" rx="{brx*.3}" ry="{bry*.72}" fill="url(#{p}g3)" opacity=".55"/>')
+    if beam:  # kurzer Lichtschein direkt über dem Dachfirst (bx, Firsthöhe, Länge)
+        bx, py, L = beam
+        a(f'<ellipse cx="{bx:.1f}" cy="{py - L*.22:.1f}" rx="{L*.55:.1f}" ry="{L*.6:.1f}" fill="url(#{p}g2)"/>')
+        a(f'<ellipse cx="{bx:.1f}" cy="{py - L*.1:.1f}" rx="{L*.14:.1f}" ry="{L*.3:.1f}" fill="url(#{p}g3)" opacity=".5"/>')
     a(f'<g transform="{tf}">')
     # Dach: Leuchten, Unterkante, Fläche, Lichtkante
     a(f'<g mask="url(#{p}rm)">')
@@ -125,12 +125,12 @@ def scene(p, vb, tf, *, card=False, sub=None, dim=1.0, flare=(-390, 390), glow=N
 
 # Über mich: Aufbau wie Andrés Bild (er lehnt mit dem Arm auf dem Dach)
 HP = scene("hp", (1536, 1024), "translate(1015 660) scale(1.2)",
-           sub=(88, 33, 652), glow=(1015, 430, 640), beam=(1015, 250, 150, 300),
+           sub=(88, 33, 652), glow=(1015, 430, 640), beam=(1015, 660 - 293.78*1.2, 190),
            person=(142, 87, 831, 1024), contact=(772, 432, 62, 9, -26))
 # Startseite: Logo mittig hinter ihm, Buchstaben gedämpft (wie Andrés zweites Bild)
 sc = 1.4
 ST = scene("st", (1000, 1000), f"translate({500 - 49*sc:.1f} 520) scale({sc})", card=True, dim=.55,
-           flare=(-420, 480), glow=(455, 330, 560), beam=(500 - 49*sc, 150, 150, 260),
+           flare=(-420, 480), glow=(455, 330, 560), beam=(500 - 49*sc, 520 - 293.78*sc, 150),
            person=(500 - 425 * 1234 / 1570, 150, 500 + 425 * 1234 / 1570, 1000))
 
 old_hp = '<div class="hero-portrait" data-photo="andre-ueber"></div>'
