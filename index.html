@@ -356,10 +356,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .tc span { color: var(--muted); font-size: 1.02rem; line-height: 1.4; display: block; }
 .tci { width: 58px; height: 58px; border-radius: 50%; background: var(--blue-pale); display: grid !important; place-items: center; }
 .tci svg { width: 28px; height: 28px; stroke: var(--blue); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tc--seal { display: flex; align-items: center; justify-content: center; padding: 14px; transition: background .2s; }
-.tc--seal img { height: 92px; width: auto; max-width: 100%; display: block; }
-@media (max-width: 900px) { .tc--seal img { height: 92px; width: auto; max-width: 100%; } }
-@media (max-width: 520px) { .tc--seal img { height: auto; width: 100%; max-width: 250px; } }
+.tc--seal { display: flex; align-items: center; justify-content: center; padding: 12px 16px; transition: background .2s; }
+.tc--seal img { width: 100%; max-width: 340px; height: auto; display: block; }
+@media (max-width: 900px) { .tc--seal img { width: 100%; max-width: 340px; height: auto; } }
+@media (max-width: 520px) { .tc--seal img { height: auto; width: 100%; max-width: 300px; } }
 .tc--seal:hover { background: var(--soft); }
 .seal-ph { width: 48px; height: 48px; font-size: .5rem !important; padding: 3px !important; line-height: 1.1 !important; border: 1px dashed var(--ph); background: var(--ph-bg); color: var(--ph); border-radius: 6px; display: grid; place-items: center; text-align: center; font-size: .66rem; line-height: 1.25; padding: 6px; font-weight: 600; }
 @media (max-width: 900px) { .trustcard .inner { grid-template-columns: 1fr 1fr; } .tc--seal { grid-column: span 2; border-right: 0 !important; border-bottom: 1px solid var(--line); } }
@@ -367,7 +367,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .trustcard { margin-top: -64px; --tc-cut: 64px; padding-bottom: 28px; }
   .trustcard .inner { grid-template-columns: 1fr 1fr; }
   .tc--seal { grid-column: span 2; padding: 14px 16px; }
-  .tc--seal img { max-width: 260px; margin-inline: auto; }
+  .tc--seal img { max-width: 300px; margin-inline: auto; }
   .tc:not(.tc--seal) { grid-template-columns: 1fr; justify-items: center; align-content: start; text-align: center; gap: 8px; padding: 18px 12px 20px; border-bottom: 0; }
   .tc:not(.tc--seal):nth-child(2) { border-right: 1px solid var(--line) !important; }
   .tc b { font-size: .98rem; }
@@ -395,14 +395,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ava--s { width: 40px; height: 40px; }
 .ava--l { width: 68px; height: 68px; }
 .statement-side { display: grid; gap: 24px; align-content: start; }
-.statement-photo { aspect-ratio: 4 / 5; border-radius: var(--r); background: var(--navy) center top / cover no-repeat; box-shadow: 0 24px 48px -28px rgb(15 29 46 / .6); }
+.statement-photo { aspect-ratio: 1 / 1; border-radius: var(--r); background: var(--navy) center / cover no-repeat; box-shadow: 0 24px 48px -28px rgb(15 29 46 / .6); }
 .statement .sig .sig-ava { display: none; }
 @media (max-width: 820px) { .statement-photo, .statement .sig .sig-mark { display: none; } .statement .sig .sig-ava { display: block; width: 64px; height: 64px; } }
-.page-hero.page-hero--about .wrap { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; padding-bottom: 0; }
+.page-hero.page-hero--about .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: end; padding-bottom: 0; }
 .page-hero--about .page-hero-copy { align-self: center; padding-bottom: clamp(48px, 7vw, 96px); }
 /* Hintergrund des Porträts = Navy der Seite; "lighten" lässt die Dachlinie durchscheinen */
-.hero-portrait { width: 100%; max-width: 440px; aspect-ratio: 4 / 5; justify-self: end; background: var(--navy) center top / cover no-repeat; mix-blend-mode: lighten; }
-@media (max-width: 860px) { .page-hero.page-hero--about .wrap { grid-template-columns: minmax(0, 1fr); } .page-hero--about .page-hero-copy { padding-bottom: 4px; } .hero-portrait { justify-self: center; max-width: 360px; } }
+.hero-portrait { width: 100%; max-width: 680px; aspect-ratio: 3 / 2; justify-self: end; margin-top: clamp(24px, 4vw, 48px); background: var(--navy) center bottom / cover no-repeat; -webkit-mask-image: linear-gradient(to right, transparent, #000 9%), linear-gradient(to bottom, transparent, #000 9%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 9%), linear-gradient(to bottom, transparent, #000 9%); mask-composite: intersect; }
+@media (max-width: 860px) { .page-hero.page-hero--about .wrap { grid-template-columns: minmax(0, 1fr); } .page-hero--about .page-hero-copy { padding-bottom: 4px; } .hero-portrait { justify-self: center; max-width: 560px; margin-top: 8px; } }
 .byline { display: flex; align-items: center; gap: 12px; }
 .byline .ava { border: 2px solid rgb(255 255 255 / .25); }
 .author-head { display: flex; align-items: center; gap: 16px; }
@@ -443,6 +443,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .zcopy p { color: var(--muted); font-size: 1.1rem; }
 .zmedia { position: relative; padding-top: 34px; }
 .zmedia .photo { aspect-ratio: 4 / 3; }
+.zmedia--duo { padding-bottom: 30%; }
+.zmedia--duo .photo--inset { position: absolute; left: 8%; bottom: 0; width: 54%; border: 4px solid #fff; box-shadow: 0 18px 40px rgb(15 29 46 / .3); z-index: 1; }
 .zmedia::after { content: ""; position: absolute; left: 28px; right: -18px; top: 62px; bottom: -22px; border: 2px solid var(--blue-light); border-radius: var(--r); z-index: -1; }
 .zrow:nth-child(even) .zmedia::after { left: -18px; right: 28px; }
 .dim { position: absolute; left: 0; right: 0; top: 0; height: 22px; display: flex; align-items: center; color: var(--blue); font-family: var(--font-head); font-weight: 600; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
@@ -475,6 +477,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .intro-text .isec:last-child { border-bottom: 0; padding-bottom: 0; }
 .intro-text .isec h2 { font-size: clamp(1.3rem, 2.2vw, 1.7rem); }
 .intro-text .isec:not(:first-child) { padding-top: 10px; }
+.vgl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 4px 0; }
+.vgl-col { border: 1px solid var(--line); border-top: 3px solid var(--blue-light); border-radius: var(--r); padding: 18px 18px 16px; background: #fff; display: grid; gap: 4px; align-content: start; }
+.vgl-col--b { border-top-color: var(--navy); background: var(--soft); }
+.vgl-col > b { font-family: var(--font-head); font-size: 1.12rem; color: var(--ink); }
+.vgl-col > small { color: var(--muted); font-size: .88rem; }
+.vgl-col dl { margin: 10px 0 0; display: grid; gap: 2px; }
+.vgl-col dt { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-top: 8px; }
+.vgl-col dd { margin: 0; font-size: .95rem; color: var(--ink); }
+@media (max-width: 560px) { .vgl { grid-template-columns: minmax(0, 1fr); } }
 .tagline { font-family: var(--font-head); font-weight: 700; font-size: clamp(1.1rem, 1.8vw, 1.35rem) !important; color: #fff !important; margin-top: -6px; }
 .intro-text p.first { font-family: var(--font-head); font-weight: 600; font-size: clamp(1.2rem, 2vw, 1.45rem); line-height: 1.45; color: var(--ink); }
 .facts-box { background: var(--navy); color: #fff; border-radius: var(--r); padding: 28px; display: grid; gap: 18px; position: sticky; top: 110px; }
@@ -540,19 +551,19 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .tile--docs:hover { color: inherit; }
 .tile--docs:hover p { color: var(--muted); }
 .tile--docs .go { color: var(--blue); text-decoration: none; }
-.certs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.certs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .cert { display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; align-content: start; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 18px; color: inherit; text-decoration: none; font: inherit; cursor: pointer; transition: box-shadow .2s, transform .2s; min-width: 0; }
 .cert:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
 .cert--soon { cursor: default; opacity: .75; }
 .cert--soon:hover { box-shadow: none; transform: none; }
 .cert-img { height: 170px; display: grid; place-items: center; background: var(--soft); border-radius: 3px; margin-bottom: 8px; overflow: hidden; }
 .cert-img img { max-height: 150px; max-width: 92%; width: auto; box-shadow: 0 4px 14px rgb(0 0 0 / .12); }
-.cert-img--seal img { box-shadow: none; max-height: 90px; }
+.cert-img--seal img { box-shadow: none; max-height: 110px; }
 .cert-img--ph { color: var(--muted); font-size: .85rem; border: 1px dashed var(--line); }
 .cert b { font-family: var(--font-head); line-height: 1.3; }
 .cert > span:not(.cert-img):not(.go) { color: var(--muted); font-size: .9rem; }
 .cert .go { font-family: var(--font-head); font-weight: 700; font-size: .85rem; color: var(--blue); margin-top: 6px; }
-@media (max-width: 1000px) { .certs { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .certs { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .certs { grid-template-columns: minmax(0, 1fr); } }
 .zoom { position: fixed; inset: 0; z-index: 80; background: rgb(8 17 28 / .88); display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); cursor: zoom-out; }
 .zoom img { max-width: min(900px, 100%); max-height: 100%; width: auto; height: auto; box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
@@ -816,6 +827,8 @@ textarea { min-height: 140px; resize: vertical; }
 .finder-stage svg.house { width: 100%; height: auto; display: block; }
 .house .ln { fill: none; stroke: rgb(255 255 255 / .8); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .house .ln-thin { fill: none; stroke: rgb(255 255 255 / .35); stroke-width: 1.4; }
+.house .crane .ln { stroke-width: 1.7; stroke: rgb(255 255 255 / .7); }
+.house .crane .ln-thin { stroke-width: 1; stroke: rgb(255 255 255 / .28); }
 .house .roof { fill: none; stroke: var(--blue-light); stroke-width: 9; stroke-linejoin: miter; }
 .house .room { fill: rgb(255 255 255 / .035); }
 .house .warm { fill: rgb(90 162 234 / .12); }
@@ -829,6 +842,10 @@ textarea { min-height: 140px; resize: vertical; }
 .hs .pt { width: 22px; height: 22px; border-radius: 50%; background: var(--navy); border: 3px solid var(--blue-light); box-shadow: 0 0 0 0 rgb(90 162 234 / .6); animation: ping 2.4s ease-out infinite; flex: none; transition: background .2s, transform .2s; }
 .hs .tx { font-family: var(--font-head); font-weight: 700; font-size: .78rem; letter-spacing: .04em; background: rgb(15 29 46 / .85); border: 1px solid rgb(255 255 255 / .18); padding: 5px 10px; border-radius: 999px; white-space: nowrap; transition: background .2s, border-color .2s; }
 .hs--l { flex-direction: row-reverse; transform: translate(calc(-100% + 11px), -50%); }
+.hs .tx-s { display: none; }
+.finder-stage { container-type: inline-size; }
+@container (max-width: 620px) { .hs .tx-l { display: none; } .hs .tx-s { display: inline; } }
+@container (max-width: 440px) { .hs { left: var(--mx, var(--x)); } .hs.hs--bm { flex-direction: column; gap: 4px; transform: translate(-50%, -9px); } }
 @media (max-width: 520px) { .hs { transform: translate(-9px, -50%); } .hs--l { transform: translate(calc(-100% + 9px), -50%); } }
 .hs:hover .pt, .hs[aria-pressed="true"] .pt { background: var(--blue-light); transform: scale(1.15); }
 .hs[aria-pressed="true"] .tx { background: var(--blue); border-color: var(--blue); }
@@ -1204,7 +1221,7 @@ main { overflow-x: clip; }
         <div class="hero-copy">
           <h1><span class="kicker">Bausachverständiger für Münsterland und Ruhrgebiet</span> <span class="hl">Der Sache auf den Grund.</span> <span class="blue">Für Sie auf den Punkt.</span></h1>
           <p class="hero-sub">Gebäudeschäden verstehen. Fundierte Entscheidungen treffen.</p>
-          <p class="hero-lead">Unabhängige Gutachten, Beratung beim Haus- und Wohnungskauf, Schadensanalyse, Baubegleitung und Bauberatung. Ich begründe meine Einschätzungen fachlich und erkläre sie verständlich.</p>
+          <p class="hero-lead">Unabhängige Gutachten, Beratung beim Haus- und Wohnungskauf, Schadensanalyse, Baubegleitung und Bauleitung. Ich begründe meine Einschätzungen fachlich und erkläre sie verständlich.</p>
           <ul class="promises">
             <li><svg aria-hidden="true"><use href="#i-check"/></svg>Unabhängig</li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg>TÜV-zertifiziert</li>
@@ -1236,13 +1253,13 @@ main { overflow-x: clip; }
           <p>Tippen Sie auf eine Stelle im Haus. Sie sehen, worauf ich dort achte und welche Leistung Ihnen weiterhilft.</p>
           <div class="finder-card" id="finder-card" aria-live="polite">
             <span class="fc-k">Schadens-Finder</span>
-            <h3>Fünf typische Stellen</h3>
-            <p>Dach, Fenster, Bad, Wände und Keller: Hier entstehen die meisten Schäden, die ich bei Ortsterminen untersuche.</p>
+            <h3>Typische Schadensstellen</h3>
+            <p>Vom Keller bis zum Dach, vom Rohbau bis zum Innenausbau: An diesen Stellen finde ich bei Ortsterminen die meisten Schäden und Mängel.</p>
             <a class="fc-more" href="#schadens-check">Lieber Schritt für Schritt? Zum Schadens-Check&nbsp;→</a>
           </div>
         </div>
         <div class="finder-stage">
-          <svg class="house" viewBox="0 0 640 520" role="img" aria-label="Gezeichnetes Haus im Schnitt mit Keller, zwei Geschossen und Dach">
+          <svg class="house" viewBox="0 0 640 520" role="img" aria-label="Gezeichnetes Haus im Schnitt mit Keller, zwei Geschossen und Dach, daneben ein Baukran">
             <defs>
               <pattern id="earth" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" stroke="rgba(255,255,255,.12)" stroke-width="2"/></pattern>
               <linearGradient id="scanGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa2ea" stop-opacity="0"/><stop offset="1" stop-color="#5aa2ea" stop-opacity=".35"/></linearGradient>
@@ -1264,6 +1281,17 @@ main { overflow-x: clip; }
             <path class="ln-thin" d="M226 322 V345" stroke-dasharray="4 4"/>
             <path class="ln draw" pathLength="1" d="M150 266 l-7 11 l8 9 l-8 13 l6 11" style="--d:1.2s; stroke: #5aa2ea"/>
             <path class="ln-thin" d="M300 330 V345 M360 330 V345"/>
+            <g class="crane" aria-hidden="true">
+              <path class="ln draw" pathLength="1" d="M562 330 L580 316 M610 330 L592 316 M574 330 H600" style="--d:1.3s"/>
+              <path class="ln draw" pathLength="1" d="M580 330 V40 M592 330 V40" style="--d:1.3s"/>
+              <path class="ln-thin" d="M580 330 L592 314 L580 298 L592 282 L580 266 L592 250 L580 234 L592 218 L580 202 L592 186 L580 170 L592 154 L580 138 L592 122 L580 106 L592 90 L580 74 L592 58 L580 42 L592 40"/>
+              <path class="ln draw" pathLength="1" d="M250 32 H628 M250 40 H628 M250 32 V40" style="--d:1.5s"/>
+              <path class="ln-thin" d="M250 40 L262 40 L276 32 L290 40 L304 32 L318 40 L332 32 L346 40 L360 32 L374 40 L388 32 L402 40 L416 32 L430 40 L444 32 L458 40 L472 32 L486 40 L500 32 L514 40 L528 32 L542 40 L556 32 L570 40"/>
+              <path class="ln draw" pathLength="1" d="M586 32 L586 10 M586 10 L272 32 M586 10 L626 32" style="--d:1.6s"/>
+              <rect class="warm" x="610" y="40" width="18" height="14"/><path class="ln draw" pathLength="1" d="M610 40 V54 H628 V40" style="--d:1.7s"/>
+              <rect class="warm" x="594" y="42" width="14" height="13"/><path class="ln draw" pathLength="1" d="M594 42 V55 H608 V42" style="--d:1.7s"/>
+              <path class="ln draw" pathLength="1" d="M294 40 V44 H306 V40 M300 44 V56 M300 56 Q300 62 305 62 Q309 62 309 58" style="--d:1.8s"/>
+            </g>
             <g class="scan"><rect x="100" y="20" width="440" height="40" fill="url(#scanGlow)"/><path d="M100 60 H540" stroke="#5aa2ea" stroke-width="2"/></g>
           </svg>
           <div id="hotspots"></div>
@@ -1345,7 +1373,7 @@ main { overflow-x: clip; }
             <span class="kicker">Baubegleitung</span>
             <h2>Fehler finden, bevor sie überbaut sind</h2>
             <p>Ich begleite Ihren Neubau oder Ihre Sanierung bei wichtigen Bauabschnitten und Abnahmen. Dabei prüfe ich die Ausführung, solange entscheidende Details noch sichtbar sind und Mängel mit weniger Aufwand behoben werden können. Auf Wunsch übernehme ich die Bauleitung für Ihr Vorhaben.</p>
-            <a class="btn btn--outline" href="#bauueberwachung">Mehr zur Bauüberwachung <span class="arrow">→</span></a>
+            <a class="btn btn--outline" href="#baubegleitung">Mehr zur Baubegleitung <span class="arrow">→</span></a>
           </div>
         </div>
       </div>
@@ -1429,7 +1457,7 @@ main { overflow-x: clip; }
       <div class="wrap"><div class="page-hero-copy">
         <div class="crumbs"><a href="#start">Start</a><span>/</span><span>Leistungen</span></div>
         <h1>Leistungen des <span class="blue">Bausachverständigen</span></h1>
-        <p>Acht Bereiche, ein Ansprechpartner im Kreis Borken. Wählen Sie Ihr Anliegen.</p>
+        <p>Ein Ansprechpartner für alle Fragen rund um Ihr Gebäude. Wählen Sie Ihr Anliegen.</p>
       </div></div>
     </section>
     <section class="section section--soft"><div class="wrap"><h2 class="sr-only">Alle Leistungen im Überblick</h2><div class="tiles" id="all-tiles"></div></div></section>
@@ -1493,19 +1521,14 @@ main { overflow-x: clip; }
             <b>Sachverständiger für Schäden an Gebäuden</b><span>persCert TÜV Rheinland · Prüfzeichen-ID 0217466933 · gültig bis 27.04.2029</span>
             <span class="go">Bei TÜV Rheinland prüfen <span class="arrow">↗</span></span>
           </a>
-          <button class="cert" type="button" data-zoom="img/65ba361dbebb.webp">
-            <span class="cert-img"><img src="img/65ba361dbebb.webp" alt="Meisterbrief der Handwerkskammer Münster"></span>
-            <b>Maurer- und Stahlbetonbauermeister</b><span>Meisterprüfung im Maurer- und Betonbauer-Handwerk · Handwerkskammer Münster, 2015</span>
-            <span class="go">Meisterbrief ansehen <span class="arrow">→</span></span>
-          </button>
           <button class="cert" type="button" data-zoom="img/df76bfbf4a47.webp">
             <span class="cert-img"><img src="img/df76bfbf4a47.webp" alt="Urkunde Geprüfter Betriebswirt nach der Handwerksordnung"></span>
             <b>Geprüfter Betriebswirt (HwO)</b><span>Anerkannter Fortbildungsabschluss · Handwerkskammer Münster, 2017</span>
             <span class="go">Urkunde ansehen <span class="arrow">→</span></span>
           </button>
           <button class="cert" type="button" data-zoom="img/287825b40449.webp">
-            <span class="cert-img"><img src="img/287825b40449.webp" alt="Meisterbrief (Schmuckurkunde) der Handwerkskammer Münster"></span>
-            <b>Meisterbrief (Schmuckurkunde)</b><span>Maurer- und Betonbauer-Handwerk · Handwerkskammer Münster, 27.05.2015</span>
+            <span class="cert-img"><img src="img/287825b40449.webp" alt="Meisterbrief der Handwerkskammer Münster im Maurer- und Betonbauer-Handwerk"></span>
+            <b>Maurer- und Stahlbetonbauermeister</b><span>Meisterbrief im Maurer- und Betonbauer-Handwerk · Handwerkskammer Münster, 27.05.2015</span>
             <span class="go">Meisterbrief ansehen <span class="arrow">→</span></span>
           </button>
         </div>
@@ -1547,7 +1570,7 @@ main { overflow-x: clip; }
             <label for="f-ort">Ort des Objekts<input id="f-ort" name="ort" placeholder="z. B. Borken"></label>
           </div>
           <label for="f-msg">Nachricht *<textarea id="f-msg" name="nachricht" required placeholder="z. B. Feuchter Fleck an der Kellerwand seit dem Frühjahr, Baujahr 1978"></textarea></label>
-          <div class="upload"><span class="upload-l">Fotos (optional)</span><label class="upload-btn" for="f-file"><svg aria-hidden="true"><use href="#i-photo"/></svg><span id="f-file-txt">Fotos auswählen</span><input id="f-file" name="fotos" type="file" accept="image/*" multiple></label><small>Fotos vom Schaden helfen mir bei der ersten Einschätzung.</small></div>
+          <div class="upload"><span class="upload-l">Fotos (optional)</span><label class="upload-btn" for="f-file"><svg aria-hidden="true"><use href="#i-photo"/></svg><span id="f-file-txt">Fotos auswählen</span><input id="f-file" name="fotos" type="file" accept="image/*" multiple></label><small>Fotos vom Schaden helfen mir bei der ersten Einschätzung. Bis zu 10 Fotos, sie werden beim Senden automatisch verkleinert.</small></div>
           <label class="check" for="f-ds"><input id="f-ds" type="checkbox" required><span>Ich habe die <a href="#datenschutz">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden.</span></label>
           <div><button class="btn btn--primary" type="submit">Anfrage senden <span class="arrow">→</span></button></div>
           <p class="form-msg" id="form-msg" aria-live="polite">Ich melde mich kurzfristig bei Ihnen. Lieber direkt sprechen? Rufen Sie einfach an: 0179 6933684.</p>
@@ -1637,7 +1660,7 @@ main { overflow-x: clip; }
 </div>
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://bsv-niewerth.de/#buero","name":"BSV Niewerth – Bau-Sachverständigenbüro","alternateName":"BSV Niewerth","url":"https://bsv-niewerth.de/","telephone":"+49 179 6933684","email":"info@bsv-niewerth.de","priceRange":"€€","description":"TÜV-zertifizierter Bausachverständiger in Borken für Gutachten bei Gebäudeschäden, Hauskaufberatung, Baubegleitung, Leckageortung und Thermografie.","address":{"@type":"PostalAddress","streetAddress":"Propst-Pricking-Str. 16","postalCode":"46325","addressLocality":"Borken","addressRegion":"Nordrhein-Westfalen","addressCountry":"DE"},"areaServed":[{"@type":"AdministrativeArea","name":"Kreis Borken"},{"@type":"AdministrativeArea","name":"Westmünsterland"},{"@type":"AdministrativeArea","name":"Münsterland"},{"@type":"AdministrativeArea","name":"Ruhrgebiet"}],"founder":{"@type":"Person","name":"André Niewerth","jobTitle":"Sachverständiger für Schäden an Gebäuden","hasCredential":[{"@type":"EducationalOccupationalCredential","name":"Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland)"},{"@type":"EducationalOccupationalCredential","name":"Maurer- und Stahlbetonbauermeister"},{"@type":"EducationalOccupationalCredential","name":"Geprüfter Betriebswirt (HwO)"}]},"knowsAbout":["Bauschäden","Feuchteschäden","Schimmel","Risse im Mauerwerk","Haus- und Wohnungskaufberatung","Baubegleitung","Bauüberwachung","Schlichtung bei Baustreitigkeiten","Energieberatung","Leckageortung","Bau-Thermografie"],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"18:00"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Leistungen","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Gutachten bei Gebäudeschäden"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Haus- und Wohnungskaufberatung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Gutachtenerstellung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Bauüberwachung und Bauleitung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Schlichtung bei Baustreitigkeiten"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Energieberatung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Leckageortung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Bau-Thermografie"}}]}}
+{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://bsv-niewerth.de/#buero","name":"BSV Niewerth – Bau-Sachverständigenbüro","alternateName":"BSV Niewerth","url":"https://bsv-niewerth.de/","telephone":"+49 179 6933684","email":"info@bsv-niewerth.de","priceRange":"€€","description":"TÜV-zertifizierter Bausachverständiger in Borken für Gutachten bei Gebäudeschäden, Hauskaufberatung, Baubegleitung, Leckageortung und Thermografie.","address":{"@type":"PostalAddress","streetAddress":"Propst-Pricking-Str. 16","postalCode":"46325","addressLocality":"Borken","addressRegion":"Nordrhein-Westfalen","addressCountry":"DE"},"areaServed":[{"@type":"AdministrativeArea","name":"Kreis Borken"},{"@type":"AdministrativeArea","name":"Westmünsterland"},{"@type":"AdministrativeArea","name":"Münsterland"},{"@type":"AdministrativeArea","name":"Ruhrgebiet"}],"founder":{"@type":"Person","name":"André Niewerth","jobTitle":"Sachverständiger für Schäden an Gebäuden","hasCredential":[{"@type":"EducationalOccupationalCredential","name":"Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland)"},{"@type":"EducationalOccupationalCredential","name":"Maurer- und Stahlbetonbauermeister"},{"@type":"EducationalOccupationalCredential","name":"Geprüfter Betriebswirt (HwO)"}]},"knowsAbout":["Bauschäden","Feuchteschäden","Schimmel","Risse im Mauerwerk","Haus- und Wohnungskaufberatung","Baubegleitung","Bauüberwachung","Schlichtung bei Baustreitigkeiten","Energieberatung","Leckageortung","Bau-Thermografie"],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"18:00"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Leistungen","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Gutachten bei Gebäudeschäden"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Haus- und Wohnungskaufberatung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Gutachtenerstellung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Baubegleitung und Bauleitung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Schlichtung bei Baustreitigkeiten"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Energieberatung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Leckageortung"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Bau-Thermografie"}}]}}
 </script>
 <script>
 document.documentElement.lang = "de";
@@ -1662,7 +1685,7 @@ const CTA = {
   gebaeudeschaeden: ["Schaden einschätzen lassen", "Riss, Feuchte oder Schimmel entdeckt?", "Schildern Sie mir kurz, was Ihnen aufgefallen ist, gerne mit ein paar Fotos. Ich melde mich mit einer ersten Einschätzung und sage Ihnen, ob ein Ortstermin sinnvoll ist.", "z. B. Feuchter Fleck an der Kellerwand seit dem Frühjahr, Baujahr 1978"],
   hauskaufberatung: ["Hauskauf begleiten lassen", "Haus oder Wohnung im Blick?", "Nennen Sie mir das Objekt und, falls schon bekannt, den Besichtigungstermin. Ich sage Ihnen, ob ich dabei sein kann und was die Begleitung kostet.", "z. B. Einfamilienhaus, Baujahr 1965, Besichtigung nächste Woche in Borken"],
   gutachten: ["Gutachten anfragen", "Sie brauchen eine fundierte Bewertung?", "Beschreiben Sie kurz den Schaden und wofür Sie das Gutachten brauchen. Ich nenne Ihnen den nötigen Umfang und einen klaren Kostenrahmen.", "z. B. Risse nach dem Anbau, Gutachten für das Gespräch mit der Baufirma"],
-  bauueberwachung: ["Bau prüfen lassen", "Sie bauen neu oder modernisieren?", "Erzählen Sie mir, was geplant ist und wie weit der Bau ist. Ich schlage Ihnen vor, welche Bauabschnitte ich prüfe, bevor sie hinter Putz und Estrich verschwinden.", "z. B. Neubau Einfamilienhaus, Bodenplatte fertig, Rohbau startet im April"],
+  baubegleitung: ["Bau prüfen lassen", "Sie bauen neu oder modernisieren?", "Erzählen Sie mir, was geplant ist und wie weit der Bau ist. Ich schlage Ihnen vor, welche Bauabschnitte ich prüfe, bevor sie hinter Putz und Estrich verschwinden.", "z. B. Neubau Einfamilienhaus, Bodenplatte fertig, Rohbau startet im April"],
   schlichtung: ["Schlichtung anfragen", "Streit über eine Bauleistung?", "Schildern Sie mir kurz, worum es geht. Ich sage Ihnen ehrlich, ob eine Schlichtung in Ihrem Fall Aussicht auf Erfolg hat.", "z. B. Uneinigkeit mit dem Fliesenleger über Gefälle und Fugen im Bad"],
   energieberatung: ["Energieberatung anfragen", "Sanierung geplant oder Energieausweis nötig?", "Nennen Sie mir Baujahr, Heizung und was Sie vorhaben. Ich sage Ihnen, welche Beratung passt und welche Förderung in Frage kommen kann.", "z. B. Haus von 1972, neue Heizung geplant, Frage nach Förderung"],
   leckageortung: ["Leck orten lassen", "Wasserfleck oder Verdacht auf ein Leck?", "Beschreiben Sie, wo das Wasser auftritt und seit wann. Ich orte die Stelle gezielt, damit nur dort geöffnet wird, wo es nötig ist.", "z. B. Wasserfleck an der Wohnzimmerdecke unter dem Bad, Wasserzähler läuft"],
@@ -1674,7 +1697,7 @@ const NEEDS = [
   { icon: "schaden", h: "Risse in Wand, Decke oder Fassade?", t: "Ich kläre, ob der Riss nur optisch stört oder auf ein Problem im Bauwerk hinweist.", cta: "Riss beurteilen lassen", to: "gebaeudeschaeden", hint: "z. B. Schräger Riss über dem Fenster, seit einem Jahr breiter geworden" },
   { icon: "thermo", h: "Schimmel in der Wohnung?", t: "Wärmebrücke, Lüftung oder eindringende Feuchte: Erst wenn die Ursache klar ist, hält die Sanierung.", cta: "Schimmel untersuchen lassen", to: "gebaeudeschaeden", hint: "z. B. Schimmel in der Schlafzimmerecke, kommt nach dem Abwischen wieder" },
   { icon: "kauf", h: "Haus oder Wohnung im Blick?", t: "Ich begleite die Besichtigung und zeige Ihnen, welcher Sanierungsbedarf auf Sie zukommt, bevor Sie unterschreiben.", cta: "Hauskauf begleiten lassen", to: "hauskaufberatung", hint: CTA.hauskaufberatung[3] },
-  { icon: "bau", h: "Neubau oder Umbau?", t: "Ich prüfe die Bauabschnitte, bevor Mängel hinter Putz und Estrich verschwinden.", cta: "Bau prüfen lassen", to: "bauueberwachung", hint: CTA.bauueberwachung[3] },
+  { icon: "bau", h: "Neubau oder Umbau?", t: "Ich prüfe die Bauabschnitte, bevor Mängel hinter Putz und Estrich verschwinden.", cta: "Bau prüfen lassen", to: "baubegleitung", hint: CTA.baubegleitung[3] },
   { icon: "leck", h: "Wasserschaden oder Leitung undicht?", t: "Ich orte die Leckage gezielt, damit nur dort geöffnet wird, wo es nötig ist.", cta: "Leck orten lassen", to: "leckageortung", hint: CTA.leckageortung[3] }
 ];
 /* Aus der Praxis: echte, anonymisierte Fälle von André. Solange die Liste leer ist, bleibt der Bereich ausgeblendet.
@@ -1706,7 +1729,7 @@ const LEISTUNGEN = [
     ergebnis: [["i-doc", "Schriftliches Gutachten", "Befund, mögliche Ursachen und fachliche Bewertung, klar voneinander getrennt."], ["i-photo", "Nachvollziehbare Dokumentation", "Aussagekräftige Fotos und gegebenenfalls Messergebnisse."], ["i-shield", "Empfehlungen", "Erforderliche Maßnahmen oder weiterführende Untersuchungen."]],
     faq: [["Was ist der Unterschied zwischen Kurzgutachten und Gutachten?", "Ein Kurzgutachten fasst die wichtigsten Feststellungen kompakt zusammen. Ein ausführliches Gutachten begründet jede Aussage im Detail. Welcher Umfang sinnvoll ist, besprechen wir vorab."], ["Wofür kann ich ein Baugutachten nutzen?", "Zum Beispiel zur Vorbereitung einer Sanierung, zur technischen Klärung bei unterschiedlichen Auffassungen über eine Bauleistung oder zur Unterstützung bei Versicherungsfragen und Kaufentscheidungen. Eine rechtliche Beratung ist damit nicht verbunden."], ["Wie lange dauert die Erstellung?", "Das hängt vom Umfang der Fragestellung ab. Den voraussichtlichen Zeitrahmen nenne ich Ihnen vorab, damit Sie planen können."]] },
 
-  { slug: "bauueberwachung", icon: "bau", title: "Bau\u00adüberwachung & Bau\u00adleitung", short: "Bauausführung zu vereinbarten Bauabschnitten prüfen, Abnahmen begleiten und auf Wunsch die Bauleitung übernehmen.",
+  { slug: "baubegleitung", icon: "bau", title: "Bau\u00adbegleitung & Bau\u00adleitung", short: "Bauausführung zu vereinbarten Bauabschnitten prüfen, Abnahmen begleiten und auf Wunsch die Bauleitung übernehmen.",
     foto: "Foto: Baustelle, Rohbau oder Kontrolle einer Abdichtung",
     lead: "Ich prüfe Ihren Bau zu den entscheidenden Zeitpunkten, solange Abdichtung, Dämmung und Anschlüsse noch sichtbar sind, und begleite Sie bis zur Abnahme.",
     anlaesse: ["Neubau eines Einfamilienhauses", "Bauen mit Bauträger oder Generalunternehmer", "Umfangreiche Sanierung im Bestand", "Kontrolle vor dem Verschließen von Abdichtung und Dämmung", "Bauabnahme"],
@@ -1765,7 +1788,7 @@ const MEHR = {
     pruefe: [["Ortsbesichtigung", "Aufnahme des Befunds mit Fotos und Messungen"], ["Ursachenanalyse", "Bewertung nach den anerkannten Regeln der Technik"], ["Sanierungsempfehlung", "Wie der Schaden fachgerecht behoben wird"], ["Kostenschätzung", "Ein Rahmen für die Beseitigung"], ["Fotodokumentation", "Nachvollziehbar auch für Dritte"], ["Erläuterung", "Persönliche Besprechung des Ergebnisses"]],
     kosten: "Gutachten werden nach Aufwand abgerechnet. Den voraussichtlichen Umfang bespreche ich vorher mit Ihnen, damit es keine Überraschungen gibt.",
     eck: ["Umfang nach Absprache", "Kurzgutachten oder Gutachten"] },
-  bauueberwachung: {
+  baubegleitung: {
     intro: ["Beim Bauen entstehen die teuersten Mängel oft dort, wo man sie später nicht mehr sieht: in der Abdichtung, in der Dämmung oder an Anschlüssen. Sind diese Bauteile erst verputzt, wird jede Nachbesserung aufwendig und teuer.", "Ich kontrolliere Ihr Bauvorhaben in den entscheidenden Phasen und dokumentiere jeden Termin. Auf Wunsch übernehme ich die Bauleitung und koordiniere Gewerke und Termine, als Maurer- und Stahlbetonbauermeister mit eigener Praxis in der Bauleitung."],
     pruefe: [["Erdbau und Abdichtung", "Bevor Bauteile im Erdreich verschwinden"], ["Rohbau", "Mauerwerk, Beton, Stürze und Maße"], ["Anschlüsse", "Schnittstellen zwischen den Gewerken"], ["Fenster und Dach", "Einbau, Abdichtung und Luftdichtheit"], ["Dämmung", "Vollständig und lückenlos vor dem Verschließen"], ["Abnahme", "Erkennbare Mängel und ausstehende Arbeiten"]],
     kosten: "Abgerechnet wird je Kontrolltermin oder als Paket für das gesamte Bauvorhaben, je nach vereinbartem Leistungsumfang.",
@@ -1796,7 +1819,7 @@ const MEHR = {
 MEHR.gebaeudeschaeden.sections = [
   ["Schäden an Gebäuden – Ursachen klären, Lösungen entwickeln", ["Risse im Mauerwerk, Feuchtigkeit, Setzungen oder Korrosion können unterschiedliche Ursachen haben. Auch Undichtigkeiten an der Gebäudehülle und Ausführungsmängel können die Funktion und den Zustand eines Gebäudes beeinträchtigen. Für Eigentümer stellt sich dann die Frage: Wie schwerwiegend ist der Schaden, besteht Handlungsbedarf und welche Maßnahmen sind sinnvoll?", "Als Sachverständiger für Schäden an Gebäuden untersuche ich Schäden und Mängel systematisch, dokumentiere die Befunde und bewerte sie anhand der anerkannten Regeln der Technik. Dabei gehe ich den Ursachen auf den Grund und ordne Ausmaß sowie Dringlichkeit ein. Sie erhalten eine nachvollziehbare Grundlage für Ihre weiteren Entscheidungen."]],
   ["Individuelle Sanierungskonzepte – technisch fundiert und wirtschaftlich sinnvoll", ["Auf Grundlage der Untersuchung entwickle ich ein auf Ihren Schadensfall abgestimmtes Sanierungskonzept. Dabei berücksichtige ich die technischen Anforderungen, die Wirtschaftlichkeit und die Dauerhaftigkeit der vorgesehenen Maßnahmen.", "Das Konzept beschreibt, welche Arbeiten erforderlich sind, in welcher Reihenfolge sie erfolgen sollten und worauf bei der fachgerechten Umsetzung zu achten ist. Eine darauf abgestimmte Kostenschätzung unterstützt Sie bei der finanziellen Planung."]],
-  ["Auf Wunsch: Begleitung der Sanierung", ["Auch bei der Umsetzung des Sanierungskonzepts stehe ich Ihnen zur Seite. Im Rahmen der vereinbarten Bauüberwachung prüfe ich die Ausführung auf Übereinstimmung mit der Planung und den anerkannten Regeln der Technik. So lassen sich Abweichungen frühzeitig erkennen und fachgerecht korrigieren."]]
+  ["Auf Wunsch: Begleitung der Sanierung", ["Auch bei der Umsetzung des Sanierungskonzepts stehe ich Ihnen zur Seite. Im Rahmen der vereinbarten Baubegleitung prüfe ich die Ausführung auf Übereinstimmung mit der Planung und den anerkannten Regeln der Technik. So lassen sich Abweichungen frühzeitig erkennen und fachgerecht korrigieren."]]
 ];
 MEHR.gebaeudeschaeden.eck = ["Ortstermin ca. 1–3 Std.", "Einschätzung, Bericht oder Gutachten. Optional: Sanierungskonzept und Begleitung der Sanierung"];
 MEHR.hauskaufberatung.sections = [
@@ -1820,9 +1843,13 @@ MEHR.gutachten.sections = [
   ["Klarheit für Ihre nächsten Schritte", ["Ob zur Vorbereitung einer Sanierung, zur technischen Klärung bei unterschiedlichen Auffassungen über eine Bauleistung oder zur Unterstützung bei Versicherungsfragen und Immobilienkaufentscheidungen: Ein Baugutachten schafft eine sachliche Grundlage.", "Sie erfahren, was festgestellt wurde, wie der Befund fachlich einzuordnen ist und welche nächsten Schritte sinnvoll sind, unabhängig beurteilt und verständlich erläutert."]]
 ];
 
-MEHR.bauueberwachung.tagline = "Qualität prüfen. Risiken frühzeitig erkennen.";
-MEHR.bauueberwachung.sections = [
+MEHR.baubegleitung.tagline = "Qualität prüfen. Risiken frühzeitig erkennen.";
+MEHR.baubegleitung.sections = [
   [null, ["Ob Neubau, Umbau oder Modernisierung: Die Qualität eines Gebäudes entscheidet sich in der Ausführung. Fehlerhafte Abdichtungen, ungeeignete Materialien oder unzureichend abgestimmte Gewerke können Schäden verursachen, die erst nach der Fertigstellung sichtbar werden. Eine unabhängige fachliche Begleitung hilft, solche Schwachstellen rechtzeitig zu erkennen und notwendige Korrekturen anzustoßen.", "Als Sachverständiger für Schäden an Gebäuden verbinde ich langjährige Erfahrung aus Handwerk und Bauleitung mit einem geschulten Blick für schadensanfällige Details. Ich prüfe die Bauausführung zu vereinbarten Bauabschnitten, bewerte Auffälligkeiten und dokumentiere die Ergebnisse nachvollziehbar. Maßgeblich sind dabei die vereinbarte Beschaffenheit, die relevanten technischen Anforderungen und die anerkannten Regeln der Technik."]],
+  ["Baubegleitung oder Bauleitung?", ["Beides biete ich an. Der Unterschied liegt darin, wie viel ich für Sie übernehme:", { vgl: [
+    ["Baubegleitung", "auch Bauüberwachung oder Qualitätskontrolle genannt", [["Meine Rolle", "Ihr unabhängiger Blick von außen, auf Ihrer Seite als Bauherr"], ["Was ich tue", "Ich prüfe die Ausführung zu vereinbarten Terminen, dokumentiere Auffälligkeiten und begleite die Abnahme."], ["Organisation", "bleibt bei Ihnen oder Ihrer Baufirma"], ["Passt, wenn", "Sie mit Bauträger, Generalunternehmer oder eigenen Handwerkern bauen und Sicherheit möchten"]]],
+    ["Bauleitung", "Organisation der Baustelle aus einer Hand", [["Meine Rolle", "Ich führe die Baustelle für Sie."], ["Was ich tue", "Ich koordiniere Gewerke und Termine, überwache die Ausführung laufend und bin Ansprechpartner für alle Beteiligten."], ["Organisation", "liegt bei mir. Sie werden regelmäßig informiert und entscheiden mit."], ["Passt, wenn", "Sie Einzelgewerke beauftragen und selbst keine Zeit oder Erfahrung für die Koordination haben"]]]
+  ] }, "Umfang und Preis vereinbaren wir vorab, passend zu Ihrem Bauvorhaben."]],
   ["Neubau: die entscheidenden Bauphasen im Blick", ["Vom Erdbau über den Rohbau bis zum Ausbau begleite ich die wesentlichen Bauabschnitte im vereinbarten Umfang. Besonderes Augenmerk gilt Bauteilen und Anschlüssen, die durch nachfolgende Arbeiten verdeckt werden und später nur mit erheblichem Aufwand überprüft oder nachgebessert werden können.", "Die Kontrolltermine werden auf den Baufortschritt abgestimmt. So lassen sich Abweichungen frühzeitig feststellen, fachlich einordnen und mit den verantwortlichen Beteiligten klären."]],
   ["Umbau und Modernisierung: Bestand und neue Bauleistung zusammen betrachten", ["Beim Bauen im Bestand müssen neue Maßnahmen zur vorhandenen Bausubstanz passen. Gerade an Anschlüssen, Übergängen und bei Änderungen bestehender Konstruktionen ist eine sorgfältige Beurteilung erforderlich.", "Ich prüfe die erkennbaren baulichen Gegebenheiten und die Ausführung der vereinbarten Maßnahmen. Dabei berücksichtige ich insbesondere Risiken durch Feuchtigkeit, Wärmebrücken und das Zusammenwirken alter und neuer Bauteile. Werden zusätzliche Fachplanungen oder Untersuchungen erforderlich, weise ich darauf hin."]],
   ["Abnahmebegleitung: genau hinsehen, bevor Leistungen abgenommen werden", ["Ob Rohbauabnahme, Abnahme einzelner Bauabschnitte oder Fertigstellungs- und Schlussabnahme: Ich unterstütze Sie bei der fachlichen Prüfung der ausgeführten Leistungen. Dabei erfasse ich erkennbare Mängel und noch ausstehende Arbeiten, erläutere deren Bedeutung und unterstütze Sie bei der nachvollziehbaren Aufnahme in das Abnahmeprotokoll.", "Auch vor dem Verdecken wichtiger Bauteile sind rechtzeitige Zustandskontrollen sinnvoll. Bei vereinbarten Folgeterminen prüfe ich zudem die Umsetzung erforderlicher Nachbesserungen.", "So lassen sich offene Punkte frühzeitig dokumentieren und klären, um späteren Überraschungen, vermeidbaren Folgekosten und Auseinandersetzungen vorzubeugen."]],
@@ -1900,7 +1927,7 @@ const SEO = {
   gebaeudeschaeden: ["Gutachter für Bauschäden & Schimmel | Münsterland", "Risse, nasser Keller oder Schimmel? TÜV-zertifizierter Gutachter für Gebäudeschäden im Münsterland und Ruhrgebiet. Ursachen klären, Lösungen finden.", "Gebäude­schäden"],
   hauskaufberatung: ["Hauskaufberatung Borken & Münsterland | Gutachter", "Haus oder Eigentumswohnung, Bestand oder Neubau: Ein Bausachverständiger begleitet Ihre Besichtigung und beurteilt den baulichen Zustand vor dem Kauf.", "Haus- und Wohnungs­kauf­beratung"],
   gutachten: ["Baugutachten & Bauschadensgutachten | Münsterland", "Unabhängige Baugutachten im Münsterland und Ruhrgebiet: Ursachen klären, Schäden bewerten, Entscheidungen absichern. TÜV-zertifiziert.", "Gutachten­erstellung"],
-  bauueberwachung: ["Baubegleitung Neubau NRW | Münsterland & Ruhrgebiet", "Unabhängige Baubegleitung für Neubau, Umbau und Modernisierung: Kontrolle der Bauabschnitte, Abnahmebegleitung und auf Wunsch Bauleitung.", "Bau­begleitung und Bau­überwachung"],
+  baubegleitung: ["Baubegleitung & Bauleitung | Münsterland & Ruhrgebiet", "Unabhängige Baubegleitung (Bauüberwachung) für Neubau, Umbau und Modernisierung: Kontrolle der Bauabschnitte, Abnahmebegleitung und auf Wunsch die komplette Bauleitung.", "Bau­begleitung und Bau­leitung"],
   schlichtung: ["Schlichtung bei Baustreit | Münsterland & Ruhrgebiet", "Streit über Baumängel? Ein unabhängiger Bausachverständiger klärt die technischen Fragen und zeigt Wege zu einer außergerichtlichen Einigung.", "Schlichtung bei Bau­streitigkeiten"],
   energieberatung: ["Energieberatung & iSFP | Münsterland & Ruhrgebiet", "Energieberatung, Energieausweise, Fördermittelberatung und individueller Sanierungsfahrplan (iSFP) für Ihr Wohngebäude.", "Energie­beratung für Ihr Haus"],
   leckageortung: ["Leckageortung & Wasserschaden | Münsterland & Ruhrgebiet", "Wasserfleck oder Druckverlust? Gezielte Leckageortung mit Bericht für die Versicherung. Kurzfristige Ortstermine.", "Leckage­ortung bei Wasser­schäden"],
@@ -2041,7 +2068,7 @@ const RATGEBER = [
     ],
     faq: [["Wann sollte ich einen Gutachter mitnehmen?", "Am besten zur zweiten Besichtigung, bevor Sie einen Notartermin vereinbaren."], ["Wie lange dauert eine Begleitung?", "Meist 1,5 bis 3 Stunden, abhängig von Größe und Zustand der Immobilie."], ["Gutachter oder Architekt?", "Wichtig ist Erfahrung mit Schäden an bestehenden Gebäuden. Ein Sachverständiger für Schäden an Gebäuden ist genau darauf spezialisiert."], ["Ersetzt die Begleitung ein Wertgutachten?", "Nein. Ich beurteile den baulichen Zustand und den Sanierungsbedarf. Den Verkehrswert ermittelt ein Sachverständiger für Immobilienbewertung."]] },
 
-  { slug: "ratgeber-baubegleitung-neubau", to: "bauueberwachung", min: 6,
+  { slug: "ratgeber-baubegleitung-neubau", to: "baubegleitung", min: 6,
     seo: ["Baubegleitung beim Neubau: Kosten, Ablauf, Prüftermine", "Unabhängige Baubegleitung beim Neubau: welche Bauabschnitte geprüft werden sollten, wie die Abnahme abläuft und wovon die Kosten abhängen."],
     h1: "Baubegleitung beim Neubau: die wichtigen Prüftermine",
     lead: "Viele Baumängel entstehen in wenigen Stunden und bleiben dann für Jahre unsichtbar. Wer an den richtigen Stellen prüfen lässt, findet sie, solange sie sich noch günstig beheben lassen.",
@@ -2056,7 +2083,7 @@ const RATGEBER = [
     ],
     faq: [["Wann sollte ich die Baubegleitung beauftragen?", "Am besten vor Baubeginn. Dann lassen sich die Prüftermine sinnvoll in den Bauablauf einplanen."], ["Darf ich einen Gutachter auf die Baustelle mitbringen?", "In der Regel ja. Regeln Sie den Zugang zur Baustelle und die Termine am besten schon im Bauvertrag."], ["Gilt das auch für Umbau und Sanierung?", "Ja. Auch bei Modernisierungen gibt es Bauteile, die später verdeckt sind, etwa Abdichtungen im Bad oder die Dämmung im Dach."], ["Kann ich Mängel auch selbst rügen?", "Ja. Wichtig ist, Mängel schriftlich und konkret zu benennen. Fotos und ein Protokoll des Sachverständigen helfen dabei."]] },
 
-  { slug: "ratgeber-bauabnahme", to: "bauueberwachung", min: 7, print: true, pdf: "BSV-Niewerth-Checkliste-Bauabnahme.pdf",
+  { slug: "ratgeber-bauabnahme", to: "baubegleitung", min: 7, print: true, pdf: "BSV-Niewerth-Checkliste-Bauabnahme.pdf",
     seo: ["Bauabnahme: Ablauf, Checkliste und Tipps vom Gutachter", "Was bei der Bauabnahme passiert, warum sie so wichtig ist, wie Sie sich vorbereiten und weshalb ein Sachverständiger dabei sein sollte."],
     h1: "Bauabnahme: So bereiten Sie sich richtig vor",
     lead: "Die Abnahme ist einer der wichtigsten Termine beim Bauen. Sie entscheidet mit darüber, wie gut Sie bei späteren Mängeln dastehen. Mit guter Vorbereitung gehen Sie entspannt hinein.",
@@ -2195,12 +2222,20 @@ const CHECKLISTEN = [
   { file: "BSV-Niewerth-Checkliste-Hausbesichtigung.pdf", art: "ratgeber-hauskauf-besichtigung", to: "hauskaufberatung", btn: "Checkliste als PDF", pages: 2, extra: "notes",
     title: "Checkliste Hausbesichtigung", text: "Keller, Dach, Fassade, Heizung, Unterlagen und die richtigen Fragen an den Verkäufer: zum Abhaken bei der Besichtigung.",
     fields: ["Objekt / Adresse", "Datum der Besichtigung", "Baujahr"], secs: () => rgLists("ratgeber-hauskauf-besichtigung") },
-  { file: "BSV-Niewerth-Checkliste-Bauabnahme.pdf", art: "ratgeber-bauabnahme", to: "bauueberwachung", btn: "Checkliste als PDF", pages: 1, extra: "maengel",
+  { file: "BSV-Niewerth-Checkliste-Bauabnahme.pdf", art: "ratgeber-bauabnahme", to: "baubegleitung", btn: "Checkliste als PDF", pages: 1, extra: "maengel",
     title: "Checkliste Bauabnahme", text: "Vorbereitung, die wichtigsten Prüfpunkte bei der Begehung und eine Mängeltabelle für das Abnahmeprotokoll.",
     fields: ["Bauvorhaben", "Datum der Abnahme", "Teilnehmer"], secs: () => rgLists("ratgeber-bauabnahme", /^(So bereiten|Checkliste)/) },
-  { file: "BSV-Niewerth-Checkliste-Neubau-Prueftermine.pdf", art: "ratgeber-baubegleitung-neubau", to: "bauueberwachung", btn: "Prüftermine als PDF", pages: 1, extra: "neubau",
+  { file: "BSV-Niewerth-Checkliste-Neubau-Prueftermine.pdf", art: "ratgeber-baubegleitung-neubau", to: "baubegleitung", btn: "Prüftermine als PDF", pages: 2, extra: "neubau",
     title: "Prüftermine beim Neubau", text: "Die Bauabschnitte, die Sie prüfen lassen sollten, bevor sie verdeckt werden, mit Tabelle zum Eintragen der Termine.",
-    fields: ["Bauvorhaben", "Bauunternehmen", "Baubeginn"], secs: () => rgLists("ratgeber-baubegleitung-neubau") },
+    fields: ["Bauvorhaben", "Bauunternehmen", "Baubeginn"], secs: () => rgLists("ratgeber-baubegleitung-neubau"),
+    moreTitle: "Worauf ich bei den Prüfterminen achte", more: [
+      ["Gründung und Keller", ["Baugrube, Arbeitsraum und Sauberkeitsschicht", "Bewehrung, Betondeckung und Fundamenterder vor dem Betonieren", "Abdichtung erdberührter Bauteile, Fugenbänder bei WU-Beton", "Perimeterdämmung lückenlos, Drainage und Rückstauschutz, falls geplant"]],
+      ["Rohbau", ["Maße, Lot und Fluchten der Wände", "Stürze, Auflager und Ringbalken", "Mauerwerk: Verband, Fugen und Kimmschicht", "Aussparungen und Durchbrüche nach Plan"]],
+      ["Dach", ["Dachstuhl, Verankerung und Holzfeuchte", "Unterdeckung und Anschlüsse an Kamin, Gauben und Dachfenster", "Dampfbremse sauber verklebt, Durchdringungen abgedichtet", "Dachentwässerung und Gefälle"]],
+      ["Fenster und Außentüren", ["Befestigung und Lage in der Dämmebene", "Anschlussfugen innen luftdicht, außen schlagregendicht", "Bodentiefe Elemente und Haustür: Abdichtung am Sockel"]],
+      ["Haustechnik und Dämmung", ["Leitungsführung, Rohrdämmung und Schallschutz", "Durchdringungen der luftdichten Ebene abgedichtet", "Dämmung vollständig und fugenfrei vor dem Verschließen", "Luftdichtheitsmessung (Blower-Door), wenn vereinbart"]],
+      ["Ausbau und Außenanlage", ["Estrich: Randdämmstreifen, Dicke, Gefälle im Bad", "Bad: Verbundabdichtung in Dusche und Spritzwasserbereich", "Sockel und Spritzwasserschutz an der Fassade", "Gelände mit Gefälle vom Haus weg"]]
+    ] },
   { file: "BSV-Niewerth-Rissprotokoll.pdf", art: "ratgeber-risse-wand", to: "gebaeudeschaeden", btn: "Rissprotokoll als PDF", pages: 1, extra: "riss",
     title: "Rissprotokoll zum Ausdrucken", text: "Risse richtig beobachten: Anleitung, Warnzeichen und eine Tabelle für Datum, Stelle und Rissbreite.",
     fields: ["Gebäude / Adresse", "Begonnen am", "Messmittel (z. B. Rissbreitenkarte)"], secs: () => rgLists("ratgeber-risse-wand", /^(So beobachten|Warnzeichen)/) },
@@ -2539,6 +2574,8 @@ function extraLd(key, d, strip) {
 
 const tile = l => `<a class="tile" href="#${l.slug}">${ROOF}${ic(l.icon)}<h3>${l.title}</h3><p>${l.short}</p><span class="go">Mehr erfahren <span class="arrow">→</span></span></a>`;
 
+/* Vergleich zweier Leistungen nebeneinander (z. B. Baubegleitung oder Bauleitung) */
+const vglBox = cols => `<div class="vgl">${cols.map(([h, sub, rows], i) => `<div class="vgl-col${i ? " vgl-col--b" : ""}"><b>${h}</b><small>${sub}</small><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>`).join("")}</div>`;
 function leistungPage(l) {
   const x = MEHR[l.slug];
   const others = LEISTUNGEN.filter(o => o !== l).map(o => `<a href="#${o.slug}">${ic(o.icon)}${o.title}</a>`).join("");
@@ -2562,7 +2599,7 @@ function leistungPage(l) {
   </section>
   ${x.quote ? `<section class="saying"><div class="wrap"><figure><blockquote>${x.quote[0]}</blockquote><figcaption>${x.quote[1]}</figcaption></figure></div></section>` : ""}
   <section class="section"><div class="wrap intro-grid">
-    <div class="intro-text">${(!x.sections || x.keepIntro) ? `<div class="isec"><span class="kicker">Worum es geht</span>${x.intro.map((p, i) => i === 0 ? `<p class="first">${p}</p>` : `<p>${p}</p>`).join("")}</div>` : ""}${(x.sections || []).map(([h, ps]) => `<div class="isec">${h ? `<h2>${h}</h2>` : ""}${ps.map(p => Array.isArray(p) ? `<ul class="checks">${p.map(li => `<li>${use("i-check")}<span>${li}</span></li>`).join("")}</ul>` : `<p>${p}</p>`).join("")}</div>`).join("")}</div>
+    <div class="intro-text">${(!x.sections || x.keepIntro) ? `<div class="isec"><span class="kicker">Worum es geht</span>${x.intro.map((p, i) => i === 0 ? `<p class="first">${p}</p>` : `<p>${p}</p>`).join("")}</div>` : ""}${(x.sections || []).map(([h, ps]) => `<div class="isec">${h ? `<h2>${h}</h2>` : ""}${ps.map(p => Array.isArray(p) ? `<ul class="checks">${p.map(li => `<li>${use("i-check")}<span>${li}</span></li>`).join("")}</ul>` : p && p.vgl ? vglBox(p.vgl) : `<p>${p}</p>`).join("")}</div>`).join("")}</div>
     <aside class="facts-box" aria-label="Auf einen Blick">
       <h3>Auf einen Blick</h3>
       <dl>
@@ -2584,7 +2621,7 @@ function leistungPage(l) {
   <section class="section"><div class="wrap zig"><div class="zrow">
     <div class="zcopy"><span class="kicker">Typische Anlässe</span><h2>Wann Sie mich brauchen</h2>
       <ul class="checks">${l.anlaesse.map(a => `<li>${use("i-check")}<span>${a}</span></li>`).join("")}</ul></div>
-    <div class="zmedia"><div class="dim"><i></i><span>Aus der Praxis</span><i></i></div><div class="photo" data-photo="${l.slug}-2"><div class="cap">${use("i-photo")}Zweites Foto aus der Praxis, z. B. eine Detailaufnahme</div></div></div>
+    <div class="zmedia${PHOTOS[l.slug + "-3"] ? " zmedia--duo" : ""}"><div class="dim"><i></i><span>Im Detail</span><i></i></div><div class="photo" data-photo="${l.slug}-2"><div class="cap">${use("i-photo")}Zweites Foto aus der Praxis, z. B. eine Detailaufnahme</div></div>${PHOTOS[l.slug + "-3"] ? `<div class="photo photo--inset" data-photo="${l.slug}-3"></div>` : ""}</div>
   </div></div></section>
   <section class="section section--navy"><div class="wrap">
     <div class="head"><span class="kicker">Ablauf</span><h2>So gehe ich vor</h2></div>
@@ -2796,11 +2833,13 @@ if (REDUCED || !io) document.querySelectorAll(".finder, .map-wrap").forEach(el =
     { k: "Dach", cta: "Dach prüfen lassen", hint: "z. B. Feuchte Stellen unter der Dachschräge nach Starkregen", x: 50, y: 25, h: "Dach und Dachstuhl", t: "Feuchte unter dem Dach, Schäden an Eindeckung oder Holz und fehlende Dämmung. Mit der Drohne sehe ich mir das Dach von oben an, Wärmebilder zeigen, wo Wärme und Wasser ihren Weg finden.", to: "thermografie", l: "Zur Bau-Thermografie" },
     { k: "Fenster", cta: "Ursache klären lassen", hint: "z. B. Kondenswasser und Schimmel am Fensterrahmen im Kinderzimmer", x: 66.6, y: 41.3, h: "Fenster und Anschlüsse", t: "Kalte Laibungen, Kondenswasser und Schimmel am Rahmen entstehen oft an undichten Anschlüssen oder an Wärmebrücken.", to: "gebaeudeschaeden", l: "Zu Gebäudeschäden" },
     { k: "Bad", cta: "Leck orten lassen", hint: "z. B. Wasserfleck an der Decke unter dem Bad, Wasserzähler läuft", x: 39.5, y: 58, h: "Bad und Leitungen", t: "Ein Wasserfleck an der Decke darunter oder ein feuchter Boden deutet auf eine Leckage hin. Ich finde die Stelle, bevor großflächig geöffnet wird.", to: "leckageortung", l: "Zur Leckageortung" },
-    { k: "Wände", cta: "Riss beurteilen lassen", hint: "z. B. Schräger Riss über dem Fenster, seit einem Jahr breiter geworden", x: 23.2, y: 55.5, h: "Risse in den Wänden", t: "Ob harmloser Putzriss oder Setzung: Ich bewerte Verlauf, Breite und Ursache und sage Ihnen, ob Handlungsbedarf besteht.", to: "gebaeudeschaeden", l: "Zu Gebäudeschäden", left: true },
-    { k: "Keller", cta: "Feuchte einschätzen lassen", hint: "z. B. Feuchte Kellerwand mit weißen Ausblühungen, muffiger Geruch", x: 31, y: 84, h: "Feuchter Keller", t: "Muffiger Geruch, Salzausblühungen oder nasse Wände: Ich messe die Feuchte und finde heraus, ob Abdichtung, Kondensat oder aufsteigende Feuchte dahintersteckt.", to: "gebaeudeschaeden", l: "Zu Gebäudeschäden" }
+    { k: "Wände/Fassade", ks: "Fassade", bm: true, cta: "Riss beurteilen lassen", hint: "z. B. Schräger Riss über dem Fenster, seit einem Jahr breiter geworden", x: 23.2, y: 55.5, h: "Risse in Wänden und Fassade", t: "Ob harmloser Putzriss oder Setzung, innen oder an der Fassade: Ich bewerte Verlauf, Breite und Ursache und sage Ihnen, ob Handlungsbedarf besteht.", to: "gebaeudeschaeden", l: "Zu Gebäudeschäden", left: true },
+    { k: "Keller", cta: "Feuchte einschätzen lassen", hint: "z. B. Feuchte Kellerwand mit weißen Ausblühungen, muffiger Geruch", x: 31, y: 84, h: "Feuchter Keller", t: "Muffiger Geruch, Salzausblühungen oder nasse Wände: Ich messe die Feuchte und finde heraus, ob Abdichtung, Kondensat oder aufsteigende Feuchte dahintersteckt.", to: "gebaeudeschaeden", l: "Zu Gebäudeschäden" },
+    { k: "Innenausbau", cta: "Abnahme begleiten lassen", hint: "z. B. Estrich und Innenputz sind fertig, die Abnahme mit dem Bauträger ist in drei Wochen", x: 58.4, y: 41.3, mx: 51, h: "Innenausbau und Abnahme", t: "Estrich, Putz, Trockenbau und Bad: Vor dem Einzug prüfe ich die Ausführung und begleite Sie bei der Abnahme, damit offene Mängel ins Protokoll kommen.", to: "baubegleitung", l: "Zu Baubegleitung & Bauleitung", left: true },
+    { k: "Baustelle", cta: "Bau prüfen lassen", hint: "z. B. Neubau Einfamilienhaus, Bodenplatte fertig, Rohbau startet im April", x: 95, y: 9.4, h: "Neubau und Umbau", t: "Bodenplatte, Rohbau, Dach und Dämmung: Ich prüfe die Bauabschnitte, solange die wichtigen Details noch sichtbar sind. Auf Wunsch übernehme ich die komplette Bauleitung.", to: "baubegleitung", l: "Zu Baubegleitung & Bauleitung", left: true }
   ];
   const box = document.getElementById("hotspots"), card = document.getElementById("finder-card");
-  box.innerHTML = SPOTS.map((s, i) => `<button class="hs${s.left ? " hs--l" : ""}" type="button" aria-pressed="false" data-i="${i}" style="--x:${s.x}%;--y:${s.y}%;--i:${i}"><span class="pt"></span><span class="tx">${s.k}</span></button>`).join("");
+  box.innerHTML = SPOTS.map((s, i) => `<button class="hs${s.left ? " hs--l" : ""}${s.bm ? " hs--bm" : ""}" type="button" aria-pressed="false" data-i="${i}" style="--x:${s.x}%;--y:${s.y}%;${s.mx ? `--mx:${s.mx}%;` : ""}--i:${i}"><span class="pt"></span><span class="tx">${s.ks ? `<span class="tx-l">${s.k}</span><span class="tx-s">${s.ks}</span>` : s.k}</span></button>`).join("");
   box.addEventListener("click", e => {
     const b = e.target.closest(".hs"); if (!b) return;
     const s = SPOTS[b.dataset.i];
@@ -2816,12 +2855,13 @@ if (REDUCED || !io) document.querySelectorAll(".finder, .map-wrap").forEach(el =
 })();
 
 /* Beispielfotos (Pexels und KI-Symbolbilder), bis Andrés eigene Fotos fertig sind; Quelle: _quelle/fotos, Einbau mit tools/fotos.py */
-const PHOTOS = {"hero":{"src":"img/8e884ee17467.webp","alt":"Klinker-Einfamilienhaus mit Vorgarten im Münsterland","quelle":"ki"},"about":{"src":"img/c8e1de947c8c.webp","alt":"André Niewerth, Sachverständiger für Schäden an Gebäuden","quelle":"andre"},"z-ortstermin":{"src":"img/0dc36443b6ff.webp","alt":"Hausfassade mit Fensteranschluss, Sockelputz und Kiesstreifen","quelle":"ki"},"z-ursache":{"src":"img/1f1ffc65e888.webp","alt":"Durchfeuchtete Wand mit Salzrand und abplatzendem Putz","quelle":"pexels:14990894"},"z-baustelle":{"src":"img/c95cdff2f650.webp","alt":"Schwarze Sockelabdichtung an einem Rohbau mit Kiesstreifen","quelle":"ki"},"z-mess":{"src":"img/64a37feb46e1.webp","alt":"Feuchtemessung an einer Wand mit Salzausblühungen","quelle":"ki"},"gebaeudeschaeden":{"src":"img/3be6a704deb0.webp","alt":"Rissbreite wird an einer verputzten Wand gemessen","quelle":"ki"},"gebaeudeschaeden-2":{"src":"img/a75193bb5a6d.webp","alt":"Schimmel in der Fensterecke mit Kondenswasser an der Scheibe","quelle":"ki"},"hauskaufberatung":{"src":"img/1eac2ceedcfc.webp","alt":"Modernes Einfamilienhaus mit weißer Putzfassade, großen Fenstern und Flachdach","quelle":"ki"},"hauskaufberatung-2":{"src":"img/1d6b49bfe961.webp","alt":"Helle, leere Neubauwohnung mit Prüfprotokoll auf dem Boden","quelle":"ki"},"gutachten":{"src":"img/f892528aef90.webp","alt":"Grundriss mit Lesebrille, Maßband und Stift auf dem Schreibtisch","quelle":"pexels:4792480"},"gutachten-2":{"src":"img/96ec173b275b.webp","alt":"Zollstock und Zimmermannsbleistift auf einem staubigen Estrich","quelle":"pexels:88733"},"bauueberwachung":{"src":"img/ac51d2bdb125.webp","alt":"Rohbau mit Kalksandsteinwänden und neuem Dachstuhl","quelle":"pexels:8491084"},"bauueberwachung-2":{"src":"img/eb52f1439c38.webp","alt":"Kreuzlinienlaser auf einem Stativ prüft Maße und Fluchten in einem Neubau","quelle":"ki"},"schlichtung":{"src":"img/ccd7a01d2547.webp","alt":"Justitia-Figur mit Waage als Sinnbild für eine faire Einigung","quelle":"pexels:8112199"},"schlichtung-2":{"src":"img/6bcbad415940.webp","alt":"Runder Besprechungstisch mit Bauplänen und zwei Kaffeetassen","quelle":"ki"},"energieberatung":{"src":"img/c0a7ed7a5e19.webp","alt":"Fassadendämmung an einem eingerüsteten Wohnhaus","quelle":"pexels:5511085"},"energieberatung-2":{"src":"img/6915a34b4311.webp","alt":"Wärmepumpe im Garten vor einem Klinkerhaus","quelle":"pexels:38067300"},"leckageortung":{"src":"img/323c8cfeb725.webp","alt":"Wärmebildkamera auf einem Stativ in einem gefliesten Bad mit Dusche","quelle":"ki"},"leckageortung-2":{"src":"img/d0cc6050e81e.webp","alt":"Gezielt geöffnete Wand mit freigelegten Wasserleitungen","quelle":"ki"},"thermografie":{"src":"img/cc743aeb61bd.webp","alt":"Wärmebildkamera vor einem Haus im Winter","quelle":"ki"},"thermografie-2":{"src":"img/f725d3fa9e74.webp","alt":"Wärmebildkamera auf einem Stativ vor einem Fenster","quelle":"ki"},"andre-ueber":{"src":"img/f5cf1aedcc8a.webp","alt":"André Niewerth, Bausachverständiger aus Borken","quelle":"andre"},"andre-start":{"src":"img/777093442076.webp","alt":"André Niewerth, Maurer- und Stahlbetonbauermeister und Sachverständiger","quelle":"andre"},"andre-avatar":{"src":"img/b6885aa67e0e.webp","alt":"André Niewerth","quelle":"andre"}};
+const PHOTOS = {"hero":{"src":"img/8e884ee17467.webp","alt":"Klinker-Einfamilienhaus mit Vorgarten im Münsterland","quelle":"ki"},"about":{"src":"img/995b49b17a63.webp","alt":"André Niewerth, Sachverständiger für Schäden an Gebäuden, im Porträt","quelle":"andre"},"z-ortstermin":{"src":"img/0dc36443b6ff.webp","alt":"Hausfassade mit Fensteranschluss, Sockelputz und Kiesstreifen","quelle":"ki"},"z-ursache":{"src":"img/1f1ffc65e888.webp","alt":"Durchfeuchtete Wand mit Salzrand und abplatzendem Putz","quelle":"pexels:14990894"},"z-baustelle":{"src":"img/c95cdff2f650.webp","alt":"Schwarze Sockelabdichtung an einem Rohbau mit Kiesstreifen","quelle":"ki"},"z-mess":{"src":"img/64a37feb46e1.webp","alt":"Feuchtemessung an einer Wand mit Salzausblühungen","quelle":"ki"},"gebaeudeschaeden":{"src":"img/01a54d95d8d3.webp","alt":"Setzungsrisse in einem Dachgeschosszimmer unter dem Dachfenster, davor ein Heizkörper","quelle":"andre","ar":"870 / 963"},"gebaeudeschaeden-2":{"src":"img/a75193bb5a6d.webp","alt":"Schimmel in der Fensterecke mit Kondenswasser an der Scheibe","quelle":"ki"},"hauskaufberatung":{"src":"img/1eac2ceedcfc.webp","alt":"Modernes Einfamilienhaus mit weißer Putzfassade, großen Fenstern und Flachdach","quelle":"ki"},"hauskaufberatung-2":{"src":"img/1d6b49bfe961.webp","alt":"Helle, leere Neubauwohnung mit Prüfprotokoll auf dem Boden","quelle":"ki"},"gutachten":{"src":"img/02deac3b8c55.webp","alt":"Gutachten wird auf einem Klemmbrett geschrieben, daneben ein Hausmodell und ein Taschenrechner","quelle":"andre","ar":"1143 / 723"},"gutachten-2":{"src":"img/96ec173b275b.webp","alt":"Zollstock und Zimmermannsbleistift auf einem staubigen Estrich","quelle":"pexels:88733"},"baubegleitung":{"src":"img/81265bb53ce0.webp","alt":"Gelber Bauhelm mit Bauplänen und Maßband vor neuen Häusern im Rohbau","quelle":"andre","ar":"936 / 912"},"baubegleitung-2":{"src":"img/eb52f1439c38.webp","alt":"Kreuzlinienlaser auf einem Stativ prüft Maße und Fluchten in einem Neubau","quelle":"ki"},"schlichtung":{"src":"img/ccd7a01d2547.webp","alt":"Justitia-Figur mit Waage als Sinnbild für eine faire Einigung","quelle":"pexels:8112199"},"schlichtung-2":{"src":"img/6bcbad415940.webp","alt":"Runder Besprechungstisch mit Bauplänen und zwei Kaffeetassen","quelle":"ki"},"energieberatung":{"src":"img/c0a7ed7a5e19.webp","alt":"Fassadendämmung an einem eingerüsteten Wohnhaus","quelle":"pexels:5511085"},"energieberatung-2":{"src":"img/6915a34b4311.webp","alt":"Wärmepumpe im Garten vor einem Klinkerhaus","quelle":"pexels:38067300"},"leckageortung":{"src":"img/0c87833cbfb8.webp","alt":"Feuchtemessgerät an einer durchfeuchteten Wand mit Wasserflecken","quelle":"andre","ar":"792 / 777"},"leckageortung-2":{"src":"img/411825a4dac8.webp","alt":"Inspektionskamera an einer geöffneten Vorwandinstallation neben der Dusche","quelle":"andre","ar":"1125 / 714"},"leckageortung-3":{"src":"img/ad7e75194010.webp","alt":"Inspektionskamera mit Bildschirm, das Kabel führt durch eine geöffnete Fliese in die Wand","quelle":"andre","ar":"828 / 762"},"thermografie":{"src":"img/cc743aeb61bd.webp","alt":"Wärmebildkamera vor einem Haus im Winter","quelle":"ki"},"thermografie-2":{"src":"img/f725d3fa9e74.webp","alt":"Wärmebildkamera auf einem Stativ vor einem Fenster","quelle":"ki"},"andre-ueber":{"src":"img/32d9e20f9c65.webp","alt":"André Niewerth am Logo seines Bausachverständigenbüros","quelle":"andre"},"andre-start":{"src":"img/ed72b0ce474f.webp","alt":"André Niewerth, Sachverständiger für Schäden an Gebäuden aus Borken","quelle":"andre"},"andre-avatar":{"src":"img/551b7427253f.webp","alt":"André Niewerth","quelle":"andre"}};
 function applyPhotos(scope, heroOnly) {
   scope.querySelectorAll(heroOnly ? ".hero-photo[data-photo]" : "[data-photo]").forEach(el => {
     const f = PHOTOS[el.dataset.photo]; if (!f || el.dataset.done) return;
     el.dataset.done = "1";
     el.style.backgroundImage = `url("${f.src}")`;
+    if (f.ar) el.style.aspectRatio = f.ar;
     if (el.classList.contains("hero-photo")) return;
     if (el.classList.contains("ava")) { el.setAttribute("aria-hidden", "true"); return; }
     el.classList.add("has-img"); el.setAttribute("role", "img"); el.setAttribute("aria-label", (f.quelle === "ki" ? "Symbolbild: " : /^pexels/.test(f.quelle) ? "Beispielfoto: " : "") + (f.alt || ""));
@@ -2918,13 +2958,38 @@ document.addEventListener("click", e => {
 });
 route();
 
+/* Fotos vor dem Senden verkleinern: lange Seite höchstens 2000 px, JPEG. Spart Datenvolumen und die Anfrage kommt sicher an. */
+async function shrinkPhotos(files, max = 2000, q = 0.82) {
+  const out = [];
+  for (const f of [...files].slice(0, 10)) {
+    try {
+      const bmp = await createImageBitmap(f);
+      const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      if (k === 1 && f.size < 1.5e6 && /jpe?g/i.test(f.type)) { out.push(f); continue; }
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+      if (bmp.close) bmp.close();
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+      out.push(blob && blob.size < f.size ? new File([blob], f.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : f);
+    } catch (_) { out.push(f); }
+  }
+  return out;
+}
+const fmtMB = b => (b / 1048576).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " MB";
 document.getElementById("f-file").addEventListener("change", e => {
   const n = e.target.files.length;
-  document.getElementById("f-file-txt").textContent = n ? (n === 1 ? "1 Foto ausgewählt" : n + " Fotos ausgewählt") : "Fotos auswählen";
+  document.getElementById("f-file-txt").textContent = n ? (n === 1 ? "1 Foto ausgewählt" : n > 10 ? n + " Fotos ausgewählt, die ersten 10 werden gesendet" : n + " Fotos ausgewählt") : "Fotos auswählen";
 });
-document.getElementById("kontaktformular").addEventListener("submit", e => {
+document.getElementById("kontaktformular").addEventListener("submit", async e => {
   e.preventDefault();
-  document.getElementById("form-msg").textContent = "Vorschau: Es wurde nichts gesendet. Das echte Formular kommt mit dem WordPress-Theme.";
+  const msg = document.getElementById("form-msg"), files = document.getElementById("f-file").files;
+  let t = "Vorschau: Es wurde nichts gesendet. Das echte Formular kommt mit dem WordPress-Theme.";
+  if (files.length) {
+    msg.textContent = "Vorschau: Fotos werden verkleinert …";
+    const small = await shrinkPhotos(files), a = [...files].slice(0, 10).reduce((n, f) => n + f.size, 0), b = small.reduce((n, f) => n + f.size, 0);
+    t += ` ${small.length === 1 ? "Ihr Foto wäre" : "Ihre " + small.length + " Fotos wären"} von ${fmtMB(a)} auf ${fmtMB(b)} verkleinert worden.`;
+  }
+  msg.textContent = t;
 });
 
 /* ---------- Hero: gezeichnete Abendlandschaft vom Münsterland bis ins Ruhrgebiet ----------

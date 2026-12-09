@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fotos in startseite.html einbetten (const PHOTOS = {...}).
 
-Quelle: _quelle/fotos/fotos.json  ->  { key: { "file": "name.jpg", "alt": "...", "quelle": "pexels:12345" | "ki" } }
+Quelle: _quelle/fotos/fotos.json  ->  { key: { "file": "name.jpg", "alt": "...", "quelle": "pexels:12345" | "ki" | "andre", "ar": "B / H" (optional) } }
 Die Dateien in _quelle/fotos/ sind die fertigen Ausschnitte. Breite: Startbild 2000 px, sonst 1400 px.
 Aufruf: python3 tools/fotos.py
 """
@@ -18,6 +18,7 @@ for key, c in cfg.items():
     if im.width > w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     b = io.BytesIO(); im.save(b, "JPEG", quality=74, optimize=True, progressive=True)
     out[key] = {"src": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode(), "alt": c["alt"], "quelle": c["quelle"]}
+    if c.get("ar"): out[key]["ar"] = c["ar"]   # eigenes Seitenverhältnis (Bild wird ganz gezeigt)
     print(f"{key:22} {im.width}x{im.height} {len(b.getvalue()) // 1024} kB")
 p = os.path.join(Q, "startseite.html"); s = open(p, encoding="utf-8").read()
 i = s.index("const PHOTOS = ") + len("const PHOTOS = ")
