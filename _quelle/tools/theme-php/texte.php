@@ -357,7 +357,7 @@ function bsv_website_seite() {
 		<div class="bsv-box">
 			<p><b>Fotos:</b> Alle Fotos auf einen Blick finden Sie unter <a href="<?php echo esc_url(admin_url('admin.php?page=bsv-fotos')); ?>">Website → Fotos</a>.
 			<b>Geänderte Texte:</b> <?php echo $n ? (int) $n . ' Text' . ($n === 1 ? '' : 'e') . ' geändert' : 'noch keine'; ?> – Übersicht und Original wiederherstellen unter <a href="<?php echo esc_url(admin_url('admin.php?page=bsv-texte')); ?>">Website → Geänderte Texte</a>.</p>
-			<p><b>Zentral gepflegt</b> (hier nicht änderbar, bitte kurz Bescheid geben):</p>
+			<p><b>Diese Inhalte lassen sich hier nicht ändern:</b></p>
 			<ul>
 				<li>die Punkte der Checklisten und die PDF-Dateien,</li>
 				<li>Schadens-Check, Rechner, Kontaktformular und Menü,</li>
@@ -432,7 +432,7 @@ function bsv_texte_seite() {
 				foreach ($t as $k => $e):
 					$sichtbar = isset($alle_p[$k]) || isset($gall[$k]); ?>
 					<tr>
-						<td><?php echo $wo($k, $e['r']); ?><?php if (!$sichtbar) echo '<br><span class="bsv-weg">Wird nicht mehr angezeigt: Der ursprüngliche Text wurde inzwischen zentral geändert.</span>'; ?></td>
+						<td><?php echo $wo($k, $e['r']); ?><?php if (!$sichtbar) echo '<br><span class="bsv-weg">Wird nicht mehr angezeigt: Der ursprüngliche Text steht so nicht mehr auf der Seite.</span>'; ?></td>
 						<td class="bsv-alt"><?php echo $kurz($e['o']); ?></td>
 						<td><?php echo $kurz($e['h']); ?></td>
 						<td><?php echo esc_html(wp_date('d.m.Y, H:i', $e['z'])); ?><?php if ($e['u']) echo '<br>' . esc_html($e['u']); ?></td>

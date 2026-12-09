@@ -263,7 +263,7 @@
     if (a) {
       e.preventDefault(); e.stopPropagation();
       const u = new URL(a.href, location.href), intern = u.origin === location.origin;
-      if (/^(tel|mailto):/.test(u.protocol)) { zeige(`Dieser Link wählt <b>${esc(decodeURIComponent(u.pathname))}</b>. Telefonnummer und E-Mail werden zentral gepflegt.`); return; }
+      if (/^(tel|mailto):/.test(u.protocol)) { zeige(`Dieser Link wählt <b>${esc(decodeURIComponent(u.pathname))}</b>. Telefonnummer und E-Mail lassen sich hier nicht ändern.`); return; }
       if (intern && u.pathname === location.pathname) return;
       const name = (a.textContent || "").replace(/­/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
       zeige(intern ? `Link zur Seite <b>${esc(name || u.pathname)}</b>` : `Link nach außen: <b>${esc(u.hostname)}</b>`,
