@@ -82,7 +82,7 @@ function absint($v) { return abs((int) $v); }
 function wp_unslash($v) { return $v; }
 function is_ssl() { return false; }
 function nocache_headers() { header('Cache-Control: no-cache, must-revalidate, max-age=0'); }
-function wp_safe_redirect($u) { header('Location: ' . $u, true, 302); }
+function wp_safe_redirect($u, $s = 302) { header('Location: ' . $u, true, $s); }
 function add_query_arg($k, $v, $u = null) { $u = $u === null ? $_SERVER['REQUEST_URI'] : $u; $u = remove_query_arg($k, $u); return $u . (strpos($u, '?') === false ? '?' : '&') . rawurlencode($k) . '=' . rawurlencode($v); }
 function remove_query_arg($k, $u = null) { $u = $u === null ? $_SERVER['REQUEST_URI'] : $u; $p = parse_url($u); $q = []; if (!empty($p['query'])) parse_str($p['query'], $q); unset($q[$k]); $base = (isset($p['scheme']) ? $p['scheme'] . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : '') : '') . ($p['path'] ?? '/'); return $base . ($q ? '?' . http_build_query($q) : ''); }
 function wp_kses($s, $allowed) { return strip_tags($s, array_map(function ($t) { return '<' . $t . '>'; }, array_keys($allowed))); }
