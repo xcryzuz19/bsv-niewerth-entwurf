@@ -314,6 +314,13 @@ add_action('template_redirect', function () {
 	exit;
 }, 0);
 
+/* ---------- Entfernte Seiten dauerhaft weiterleiten (Lesezeichen, alte Suchergebnisse) ---------- */
+add_action('template_redirect', function () {
+	$weg = ['schadens-check' => '/leistungen/gebaeudeschaeden/'];
+	$pfad = trim((string) parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH), '/');
+	if (isset($weg[$pfad])) { wp_safe_redirect(home_url($weg[$pfad]), 301); exit; }
+}, 1);
+
 /* ---------- Fotos austauschen: Menü „Fotos“ und Knopf „Fotos ändern“ in der oberen Leiste ----------
    Die Plätze (welches Foto wo erscheint) stehen in inc/fotos.json. Ausgetauschte Fotos werden als
    Mediathek-IDs in der Option bsv_fotos gespeichert und überstehen Theme-Updates. */

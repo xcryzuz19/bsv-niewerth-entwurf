@@ -364,7 +364,7 @@ function bsv_eigene_seiten() {
 	$s = [];
 	// Hauptseiten heißen in WordPress wie ihre Überschrift; hier bekommen sie kurze, eindeutige Namen
 	$namen = ['start' => 'Startseite', 'leistungen' => 'Leistungen (Übersicht)', 'ueber-mich' => 'Über mich', 'kontakt' => 'Kontakt',
-		'ratgeber' => 'Ratgeber (Übersicht)', 'checklisten' => 'Checklisten (Übersicht)', 'schadens-check' => 'Schadens-Check',
+		'ratgeber' => 'Ratgeber (Übersicht)', 'checklisten' => 'Checklisten (Übersicht)',
 		'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz'];
 	foreach (get_pages(['post_status' => 'publish,draft,private,pending', 'sort_column' => 'menu_order,post_title']) as $p) {
 		if (!preg_match('/<!-- bsv:seo ([A-Za-z0-9+\/=]+) -->/', $p->post_content, $x)) continue;
@@ -377,7 +377,7 @@ function bsv_eigene_seiten() {
 	return $s;
 }
 function bsv_seiten_gruppen() {
-	$haupt = ['start', 'leistungen', 'ueber-mich', 'kontakt', 'ratgeber', 'checklisten', 'schadens-check'];
+	$haupt = ['start', 'leistungen', 'ueber-mich', 'kontakt', 'ratgeber', 'checklisten'];
 	$g = ['Hauptseiten' => [], 'Leistungen' => [], 'Regionen' => [], 'Ratgeber-Artikel' => [], 'Checklisten' => [], 'Rechtliches' => [], 'Weitere Seiten' => []];
 	foreach (bsv_eigene_seiten() as $k => $p) {
 		if (in_array($k, $haupt, true)) $g['Hauptseiten'][array_search($k, $haupt, true)] = [$k, $p];
@@ -440,7 +440,7 @@ function bsv_website_seite() {
 			<p><b>Diese Inhalte lassen sich hier nicht ändern:</b></p>
 			<ul>
 				<li>die Punkte der Checklisten und die PDF-Dateien,</li>
-				<li>Schadens-Check, Rechner, Kontaktformular und Menü,</li>
+				<li>Rechner, Kontaktformular und Menü,</li>
 				<li>Telefonnummer und E-Mail-Adresse (stehen auch in Links und bei Google),</li>
 				<li>Seitentitel und Beschreibungen für Google.</li>
 			</ul>
