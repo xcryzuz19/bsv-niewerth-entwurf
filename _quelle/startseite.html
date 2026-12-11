@@ -179,8 +179,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .scroll-hint::after { content: ""; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: wheel 1.8s ease-in-out infinite; }
 @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
 @media (max-width: 760px) {
-  .hero-veil { background: linear-gradient(180deg, rgb(10 21 34 / .7) 0%, rgb(15 29 46 / .88) 55%, rgb(15 29 46 / .95) 100%); }
-  .hero .wrap { padding-block: 64px 120px; }
+  /* Handy: Foto als heller Streifen oben, Text darunter auf Dunkelblau */
+  .hero { display: block; min-height: 0; }
+  .hero-stage { position: relative; inset: auto; z-index: 0; height: clamp(250px, 72vw, 440px); overflow: hidden; }
+  .hero-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(15 29 46 / .25) 0%, transparent 22%, transparent 58%, var(--navy-3) 100%); }
+  .hero-veil { display: none; }
+  .hero .wrap { padding-block: 0 120px; margin-top: -28px; }
   .hero-actions .btn { flex: 1 1 100%; }
   .scroll-hint, .hero-note { display: none; }
 }
@@ -972,6 +976,8 @@ a.ccard--link:hover { border-color: var(--blue); box-shadow: var(--shadow); }
 .hero-photo { will-change: transform; animation-play-state: paused !important; position: absolute; inset: 0; background: #1a2a40 center 60% / cover no-repeat; transform: scale(1.08); animation: kenburns 22s ease-out forwards; }
 @keyframes kenburns { to { transform: scale(1); } }
 @media (orientation: portrait) { .hero-photo { background-position: 72% 60%; } }   /* Hochformat: Ausschnitt aufs Haus, nicht auf den Baum */
+@media (max-width: 760px) { .hero-photo { background-size: auto 118%; background-position: 88% 80%; } }   /* Handy: Haus groß im Bildstreifen */
+@media (orientation: landscape) and (max-height: 520px) { .hero-photo { background-position: 82% 55%; } }   /* Handy quer */
 .photo.has-img { background-size: cover; background-position: center; background-repeat: no-repeat; }
 .photo.has-img .cap { display: none; }
 .credit, .hero-credit { position: absolute; z-index: 2; right: 10px; bottom: 10px; font: 500 .68rem/1.3 var(--font-body); color: #fff; background: rgb(8 17 28 / .6); padding: 3px 8px; border-radius: 3px; backdrop-filter: blur(4px); }
