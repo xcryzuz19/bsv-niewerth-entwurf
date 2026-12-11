@@ -61,8 +61,17 @@ remove_action('wp_head', 'rsd_link');
 remove_action('wp_head', 'wlwmanifest_link');
 remove_action('wp_head', 'wp_shortlink_wp_head');
 remove_action('wp_head', 'feed_links_extra', 3);
+remove_action('wp_head', 'feed_links', 2);
+remove_action('wp_head', 'wp_oembed_add_discovery_links');
+remove_action('wp_head', 'rest_output_link_wp_head');
+remove_action('template_redirect', 'rest_output_link_header', 11);
 add_filter('comments_open', '__return_false');
 add_filter('pings_open', '__return_false');
+/* WordPress-Standardstile, die das Theme nicht braucht (spart rund 10 KB je Seite) */
+add_action('wp_print_styles', function () {
+	if (!bsv_route()) return;
+	foreach (['global-styles', 'wp-block-library', 'wp-block-library-theme', 'classic-theme-styles', 'extendify-section-edges', 'extendify-theme-fixes'] as $h) wp_dequeue_style($h);
+}, 1);
 
 /* Seitentitel */
 add_filter('pre_get_document_title', function ($t) {
@@ -77,8 +86,18 @@ add_action('wp_head', function () {
 	$title = $r ? $r['title'] : wp_get_document_title();
 	$url = is_front_page() ? home_url('/') : (is_singular() ? get_permalink() : '');
 	$img = bsv_og_image();
+	$art = bsv_artikel_daten($r);
+	foreach (['google-site-verification' => 'bsv_gsc', 'msvalidate.01' => 'bsv_bing'] as $name => $opt) {
+		$code = (string) get_option($opt, '');
+		if ($code !== '' && is_front_page()) echo '<meta name="' . $name . '" content="' . esc_attr($code) . "\">\n";
+	}
 	if ($desc) echo '<meta name="description" content="' . esc_attr($desc) . "\">\n";
-	echo '<meta property="og:type" content="website">' . "\n";
+	echo '<meta property="og:type" content="' . ($art ? 'article' : 'website') . '">' . "\n";
+	if ($art) {
+		if (!empty($art['datePublished'])) echo '<meta property="article:published_time" content="' . esc_attr($art['datePublished']) . "\">\n";
+		if (!empty($art['dateModified'])) echo '<meta property="article:modified_time" content="' . esc_attr($art['dateModified']) . "\">\n";
+		echo '<meta property="article:author" content="' . esc_url(home_url('/ueber-mich/')) . "\">\n";
+	}
 	echo '<meta property="og:locale" content="de_DE">' . "\n";
 	echo '<meta property="og:site_name" content="BSV Niewerth">' . "\n";
 	echo '<meta property="og:title" content="' . esc_attr($title) . "\">\n";
@@ -86,11 +105,22 @@ add_action('wp_head', function () {
 	if ($url) echo '<meta property="og:url" content="' . esc_url($url) . "\">\n";
 	echo '<meta property="og:image" content="' . esc_url($img) . '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="' . esc_attr($title) . '">' . "\n";
 	echo '<meta property="og:image:secure_url" content="' . esc_url($img) . '"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:image" content="' . esc_url($img) . '"><meta name="twitter:title" content="' . esc_attr($title) . '">' . "\n";
+	if ($desc) echo '<meta name="twitter:description" content="' . esc_attr($desc) . "\">\n";
 	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 	echo '<script type="application/ld+json">' . bsv_data()['ld'] . "</script>\n";
 	if ($r && $r['ld'] && $r['ld'] !== '{}') echo '<script type="application/ld+json">' . $r['ld'] . "</script>\n";
 	if (bsv_route_key() === 'start' && !empty(bsv_data()['hero']) && empty(bsv_fotos_overrides()['hero'])) echo '<link rel="preload" as="image" href="' . esc_url(bsv_data()['hero']) . '" fetchpriority="high">' . "\n";
 }, 1);
+
+/* Artikel-Daten (Ratgeber, Checklisten) aus den strukturierten Daten der Seite: Veröffentlichung und letzte Prüfung */
+function bsv_artikel_daten($r) {
+	if (!$r || empty($r['ld'])) return null;
+	$ld = json_decode($r['ld'], true);
+	foreach ((is_array($ld) && isset($ld['@graph'])) ? $ld['@graph'] : [] as $n) {
+		if (is_array($n) && isset($n['@type']) && $n['@type'] === 'Article') return $n;
+	}
+	return null;
+}
 
 /* Gestaltung und Skript */
 add_action('wp_enqueue_scripts', function () {
@@ -313,6 +343,139 @@ add_action('template_redirect', function () {
 	include __DIR__ . '/zugang.php';
 	exit;
 }, 0);
+
+/* ---------- Suchmaschinen ---------- */
+
+/* Eine einzige Adresse: http:// und www. leiten dauerhaft auf https://bsv-niewerth.de weiter */
+add_action('template_redirect', function () {
+	if (wp_parse_url(home_url('/'), PHP_URL_SCHEME) !== 'https') return;
+	$haupt = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+	$host = strtolower(preg_replace('/:\d+$/', '', isset($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : ''));
+	if ($haupt === '' || ($host !== $haupt && $host !== 'www.' . $haupt)) return;   // andere Adressen (z. B. Vorschau beim Hoster) nicht anfassen
+	if ($host === $haupt && is_ssl()) return;
+	wp_safe_redirect('https://' . $haupt . (isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/'), 301);
+	exit;
+}, -100);
+
+/* Seiten ohne eigenen Suchwert: nicht in Google, aber Links darauf zählen weiter */
+function bsv_noindex_slugs() { return ['datenschutz']; }
+add_filter('wp_robots', function ($r) {
+	if (!empty($r['noindex'])) return $r;   // z. B. solange Suchmaschinen gesperrt sind
+	if (is_search() || (is_page() && in_array(get_post_field('post_name', get_queried_object_id()), bsv_noindex_slugs(), true))) {
+		return array_merge($r, ['noindex' => true, 'follow' => true]);
+	}
+	$r['max-snippet'] = '-1';
+	$r['max-video-preview'] = '-1';
+	return $r;
+});
+
+/* Sitemap (/wp-sitemap.xml): nur die Seiten der Website, mit Datum der letzten Änderung */
+add_filter('wp_sitemaps_add_provider', function ($provider, $name) { return $name === 'posts' ? $provider : false; }, 10, 2);
+add_filter('wp_sitemaps_post_types', function ($types) { return isset($types['page']) ? ['page' => $types['page']] : []; });
+add_filter('wp_sitemaps_posts_query_args', function ($args, $type) {
+	if ($type !== 'page') return $args;
+	$weg = [];
+	foreach (bsv_noindex_slugs() as $s) { $p = get_page_by_path($s); if ($p) $weg[] = $p->ID; }
+	if ($weg) $args['post__not_in'] = $weg;
+	return $args;
+}, 10, 2);
+add_filter('wp_sitemaps_posts_entry', function ($entry, $post) {
+	$entry['lastmod'] = get_post_modified_time('c', true, $post);
+	return $entry;
+}, 10, 2);
+
+/* Leere WordPress-Archive (Autor, Feed, Anhangseiten) gibt es auf dieser Website nicht */
+add_action('template_redirect', function () {
+	if (is_attachment()) { $u = wp_get_attachment_url(get_queried_object_id()); wp_safe_redirect($u ?: home_url('/'), 301); exit; }
+	if (is_author() || is_feed() || (!is_admin() && isset($_GET['author']))) { wp_safe_redirect(home_url('/'), 301); exit; }
+}, 2);
+
+/* Bestätigung für Google Search Console und Bing Webmaster Tools (Einstellungen → Lesen) */
+function bsv_bestaetigung($v) {
+	$v = trim((string) $v);
+	if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', $v, $m)) $v = $m[1];   // ganzes Meta-Tag eingefügt
+	return preg_replace('/[^A-Za-z0-9_\-]/', '', $v);
+}
+add_action('init', function () {
+	register_setting('reading', 'bsv_gsc', ['type' => 'string', 'default' => '', 'sanitize_callback' => 'bsv_bestaetigung']);
+	register_setting('reading', 'bsv_bing', ['type' => 'string', 'default' => '', 'sanitize_callback' => 'bsv_bestaetigung']);
+});
+add_action('admin_init', function () {
+	add_settings_section('bsv_suche', 'Suchmaschinen', function () {
+		$frei = get_option('blog_public') && !(get_option('bsv_zugang_aktiv') && get_option('bsv_zugang_passwort'));
+		echo '<p>' . ($frei ? 'Die Website ist für Suchmaschinen freigegeben.' : 'Die Website ist für Suchmaschinen noch gesperrt.') . ' Sitemap zum Einreichen: <code>' . esc_html(home_url('/wp-sitemap.xml')) . '</code></p>';
+		echo '<p>Für die Bestätigung als Inhaber das Meta-Tag (oder nur den Code daraus) hier einfügen und speichern.</p>';
+	}, 'reading');
+	add_settings_field('bsv_gsc', 'Google Search Console', function () {
+		echo '<input type="text" name="bsv_gsc" value="' . esc_attr(get_option('bsv_gsc', '')) . '" class="regular-text" placeholder="&lt;meta name=&quot;google-site-verification&quot; content=&quot;…&quot;&gt;"><p class="description">Methode „HTML-Tag“ in der Search Console.</p>';
+	}, 'reading', 'bsv_suche');
+	add_settings_field('bsv_bing', 'Bing Webmaster Tools', function () {
+		echo '<input type="text" name="bsv_bing" value="' . esc_attr(get_option('bsv_bing', '')) . '" class="regular-text" placeholder="&lt;meta name=&quot;msvalidate.01&quot; content=&quot;…&quot;&gt;"><p class="description">Nur nötig, wenn Sie die Website nicht einfach aus der Search Console übernehmen.</p>';
+	}, 'reading', 'bsv_suche');
+});
+add_action('update_option_bsv_gsc', function () { if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache(); });
+add_action('update_option_bsv_bing', function () { if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache(); });
+
+/* IndexNow: neue und geänderte Seiten sofort an Bing (und damit an Suchdienste wie DuckDuckGo, Ecosia oder Copilot) melden */
+function bsv_indexnow_key() {
+	$k = (string) get_option('bsv_indexnow_key', '');
+	if (!preg_match('/^[a-f0-9]{32}$/', $k)) { $k = bin2hex(random_bytes(16)); update_option('bsv_indexnow_key', $k, true); }
+	return $k;
+}
+function bsv_oeffentlich() {
+	return get_option('blog_public') && !(get_option('bsv_zugang_aktiv') && get_option('bsv_zugang_passwort'));
+}
+add_action('init', function () {   // Schlüsseldatei /<schlüssel>.txt
+	$pfad = trim((string) parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH), '/');
+	if (!preg_match('/^([a-f0-9]{32})\.txt$/', $pfad, $m) || $m[1] !== get_option('bsv_indexnow_key')) return;
+	header('Content-Type: text/plain; charset=utf-8');
+	echo $m[1];
+	exit;
+}, 1);
+function bsv_indexnow(array $urls, $warten = false) {
+	$urls = array_values(array_unique(array_filter($urls)));
+	if (!$urls || !bsv_oeffentlich() || wp_parse_url(home_url('/'), PHP_URL_SCHEME) !== 'https') return null;
+	$key = bsv_indexnow_key();
+	$res = wp_remote_post('https://api.indexnow.org/indexnow', [
+		'timeout' => $warten ? 15 : 3, 'blocking' => $warten,
+		'headers' => ['Content-Type' => 'application/json; charset=utf-8'],
+		'body' => wp_json_encode(['host' => wp_parse_url(home_url('/'), PHP_URL_HOST), 'key' => $key, 'keyLocation' => home_url('/' . $key . '.txt'), 'urlList' => $urls]),
+	]);
+	return is_wp_error($res) ? $res->get_error_message() : wp_remote_retrieve_response_code($res);
+}
+add_action('transition_post_status', function ($neu, $alt, $post) {
+	if ($neu !== 'publish' || $post->post_type !== 'page') return;
+	$GLOBALS['bsv_indexnow_liste'][] = get_permalink($post);
+}, 10, 3);
+add_action('shutdown', function () {
+	if (!empty($GLOBALS['bsv_indexnow_liste'])) bsv_indexnow($GLOBALS['bsv_indexnow_liste']);
+});
+
+/* Freigabe für Suchmaschinen (Website öffentlich): Zugangsschutz aus, Indexierung erlauben, alle Seiten melden */
+function bsv_alle_urls() {
+	$weg = [];
+	foreach (bsv_noindex_slugs() as $s) { $p = get_page_by_path($s); if ($p) $weg[] = $p->ID; }
+	$ids = get_posts(['post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'post__not_in' => $weg, 'orderby' => 'menu_order title', 'order' => 'ASC']);
+	return array_map('get_permalink', $ids);
+}
+function bsv_freigabe_status() {
+	return ['oeffentlich' => (bool) bsv_oeffentlich(), 'suchmaschinen' => (bool) get_option('blog_public'), 'zugangsschutz' => (bool) (get_option('bsv_zugang_aktiv') && get_option('bsv_zugang_passwort')),
+		'sitemap' => home_url('/wp-sitemap.xml'), 'seiten' => count(bsv_alle_urls()), 'indexnow' => get_option('bsv_indexnow_key') ? home_url('/' . get_option('bsv_indexnow_key') . '.txt') : null];
+}
+add_action('rest_api_init', function () {
+	$admin = function () { return current_user_can('manage_options'); };
+	register_rest_route('bsv/v1', '/freigabe', [
+		['methods' => 'GET', 'permission_callback' => $admin, 'callback' => 'bsv_freigabe_status'],
+		['methods' => 'POST', 'permission_callback' => $admin, 'callback' => function () {
+			update_option('blog_public', 1);
+			update_option('bsv_freigegeben', 1);
+			update_option('bsv_zugang_aktiv', false);
+			bsv_indexnow_key();
+			if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache();
+			return array_merge(bsv_freigabe_status(), ['indexnow_antwort' => bsv_indexnow(bsv_alle_urls(), true)]);
+		}],
+	]);
+});
 
 /* ---------- Entfernte Seiten dauerhaft weiterleiten (Lesezeichen, alte Suchergebnisse) ---------- */
 add_action('template_redirect', function () {

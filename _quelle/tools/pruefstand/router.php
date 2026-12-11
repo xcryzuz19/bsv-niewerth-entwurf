@@ -53,6 +53,9 @@ function is_page() { global $KEY; return $KEY !== null; }
 function is_singular() { return is_page(); }
 function is_admin() { global $IS_ADMIN; return $IS_ADMIN; } function wp_doing_ajax() { return false; }
 function is_feed() { return false; } function is_robots() { return false; } function is_trackback() { return false; }
+function is_search() { return false; } function is_attachment() { return false; } function is_author() { return false; }
+function wp_parse_url($u, $c = -1) { return parse_url($u, $c); } function get_page_by_path($s) { return null; }
+function get_posts($a = []) { return []; } function wp_get_attachment_url($id) { return ''; }
 function get_queried_object() { global $KEY, $PAGES; $u = trim($PAGES[$KEY]['url'], '/'); $parts = explode('/', $u); return (object) ['post_name' => end($parts), 'post_parent' => count($parts) > 1 ? $parts[0] : 0]; }
 function get_post_field($f, $id) { global $KEY, $PAGES; if ($f === 'post_content') return $KEY ? $PAGES[$KEY]['content'] : ''; return $id; }
 function get_queried_object_id() { return 1; }
