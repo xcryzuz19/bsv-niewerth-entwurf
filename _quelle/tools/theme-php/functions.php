@@ -68,10 +68,19 @@ remove_action('template_redirect', 'rest_output_link_header', 11);
 add_filter('comments_open', '__return_false');
 add_filter('pings_open', '__return_false');
 /* WordPress-Standardstile, die das Theme nicht braucht (spart rund 10 KB je Seite) */
-add_action('wp_print_styles', function () {
+function bsv_stile_weg() {
 	if (!bsv_route()) return;
 	foreach (['global-styles', 'wp-block-library', 'wp-block-library-theme', 'classic-theme-styles', 'extendify-section-edges', 'extendify-theme-fixes'] as $h) wp_dequeue_style($h);
-}, 1);
+}
+add_action('wp', function () {   // WordPress lädt die Stile sonst im Fußbereich nach und schiebt sie in den Kopf
+	if (!bsv_route()) return;
+	remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles');
+	remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
+	remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles');
+});
+add_action('wp_print_styles', 'bsv_stile_weg', 1);
+add_action('wp_footer', 'bsv_stile_weg', 2);
+add_action('wp_print_footer_scripts', 'bsv_stile_weg', 1);
 
 /* Seitentitel */
 add_filter('pre_get_document_title', function ($t) {
