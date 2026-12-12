@@ -69,7 +69,7 @@ const EXTRA = {
       <div class="kurz">${c.lead}<div class="online">Online zum Abhaken auf dem Handy, mit Erklärungen und Quellen: <a href="https://${online}">${online}</a></div></div>
       <div class="fields">${c.fields.map(f => `<span>${f}</span>`).join('')}</div>
       ${blocks}${EXTRA[c.extra](n)}
-      ${c.extra === 'wasser' ? '' : `<div class="cta"><div><b>Fragen dazu? Ich helfe Ihnen gern.</b>André Niewerth, Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland), Geprüfter Betriebswirt (HwO), Maurer- und Stahlbetonbauermeister</div><div style="text-align:right;white-space:nowrap"><b>0179 6933684</b>info@bsv-niewerth.de<br>bsv-niewerth.de</div></div>`}
+      ${c.extra === 'wasser' ? '' : `<div class="cta"><div><b>Fragen dazu? Ich helfe Ihnen gern.</b>André Niewerth, Sachverständiger für Schäden an Gebäuden (persCert TÜV Rheinland), Geprüfter Betriebswirt (HwO), Maurer- und Stahlbetonbaumeister</div><div style="text-align:right;white-space:nowrap"><b>0179 6933684</b>info@bsv-niewerth.de<br>bsv-niewerth.de</div></div>`}
     </body></html>`;
     const tpl = path.join(THEME, '_pdf.html'), dest = path.join(OUT, 'pdf', c.file);
     const make = async n => {
