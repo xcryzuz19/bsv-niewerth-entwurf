@@ -399,6 +399,40 @@ add_action('template_redirect', function () {
 	if (is_author() || is_feed() || (!is_admin() && isset($_GET['author']))) { wp_safe_redirect(home_url('/'), 301); exit; }
 }, 2);
 
+/* ---------- Sicherheit ---------- */
+/* Benutzerkonten nicht öffentlich auflisten (WordPress zeigt sie sonst unter /wp-json/wp/v2/users) */
+add_filter('rest_endpoints', function ($e) {
+	if (!is_user_logged_in()) foreach (array_keys($e) as $r) if (strpos($r, '/wp/v2/users') === 0) unset($e[$r]);
+	return $e;
+});
+/* Kein Kontoname in eingebetteten Vorschauen (oEmbed) */
+add_filter('oembed_response_data', function ($d) { unset($d['author_name'], $d['author_url']); return $d; });
+
+/* Anmeldung: nach 5 Fehlversuchen mit demselben Namen von derselben Adresse 15 Minuten Pause.
+   Der Name gehört zum Schlüssel, damit Fremde mit Fantasienamen das echte Konto nicht aussperren. */
+function bsv_login_schluessel($name) {
+	return 'bsv_login_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . '|' . strtolower(trim((string) $name)));
+}
+add_filter('authenticate', function ($user, $name) {
+	if ($name !== '' && $name !== null && (int) get_transient(bsv_login_schluessel($name)) >= 5) {
+		return new WP_Error('bsv_gesperrt', '<strong>Zu viele Fehlversuche.</strong> Bitte in 15 Minuten erneut versuchen.');
+	}
+	return $user;
+}, 30, 2);
+add_action('wp_login_failed', function ($name) {
+	$k = bsv_login_schluessel($name);
+	set_transient($k, (int) get_transient($k) + 1, 15 * MINUTE_IN_SECONDS);
+});
+add_action('wp_login', function ($name) { delete_transient(bsv_login_schluessel($name)); });
+
+/* Schutz-Kopfzeilen für die Seiten der Website */
+add_action('send_headers', function () {
+	header('X-Content-Type-Options: nosniff');
+	header('Referrer-Policy: strict-origin-when-cross-origin');
+	header('X-Frame-Options: SAMEORIGIN');
+	if (is_ssl()) header('Strict-Transport-Security: max-age=31536000');
+});
+
 /* Bestätigung für Google Search Console und Bing Webmaster Tools (Einstellungen → Lesen) */
 function bsv_bestaetigung($v) {
 	$v = trim((string) $v);
