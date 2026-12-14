@@ -402,7 +402,8 @@ add_filter('redirect_canonical', function ($ziel) { return bsv_ist_sitemap_xml()
 /* Zwischenspeicher vorwärmen: Nach dem Leeren baut die Website ihre Seiten im Hintergrund selbst neu auf,
    damit kein Besucher auf eine frisch erzeugte (langsame) Seite warten muss. Dazu einmal täglich. */
 add_action('wp_cache_cleared', function () {
-	if (!wp_next_scheduled('bsv_vorwaermen', [0])) wp_schedule_single_event(time() + 15, 'bsv_vorwaermen', [0]);
+	if (!wp_next_scheduled('bsv_vorwaermen', [0])) wp_schedule_single_event(time(), 'bsv_vorwaermen', [0]);
+	if (function_exists('spawn_cron')) spawn_cron();   // sofort im Hintergrund starten, nicht erst beim nächsten Besucher
 });
 add_action('init', function () {
 	if (!wp_next_scheduled('bsv_vorwaermen_taeglich')) wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'bsv_vorwaermen_taeglich');
@@ -411,9 +412,13 @@ add_action('bsv_vorwaermen_taeglich', function () { do_action('bsv_vorwaermen', 
 add_action('bsv_vorwaermen', function ($ab = 0) {
 	$urls = array_values(array_unique(array_merge([home_url('/')], bsv_alle_urls())));
 	$ende = time() + 40;
-	for ($i = (int) $ab; $i < count($urls); $i++) {
+	for ($i = (int) $ab; $i < count($urls); $i += 4) {   // je 4 Seiten gleichzeitig
 		if (time() > $ende) { wp_schedule_single_event(time() + 5, 'bsv_vorwaermen', [$i]); return; }   // Rest im nächsten Durchgang
-		wp_remote_get($urls[$i], ['timeout' => 15, 'redirection' => 0, 'user-agent' => 'BSV-Niewerth-Vorwaermen']);
+		$stapel = [];
+		foreach (array_slice($urls, $i, 4) as $u) $stapel[] = ['url' => $u, 'type' => 'GET'];
+		$opt = ['timeout' => 20, 'follow_redirects' => false, 'useragent' => 'BSV-Niewerth-Vorwaermen', 'verify' => ABSPATH . WPINC . '/certificates/ca-bundle.crt'];
+		if (class_exists('\WpOrg\Requests\Requests')) \WpOrg\Requests\Requests::request_multiple($stapel, $opt);
+		else foreach ($stapel as $r) wp_remote_get($r['url'], ['timeout' => 20, 'redirection' => 0, 'user-agent' => $opt['useragent']]);
 	}
 });
 
