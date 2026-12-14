@@ -392,6 +392,30 @@ add_filter('wp_sitemaps_posts_entry', function ($entry, $post) {
 	$entry['lastmod'] = get_post_modified_time('c', true, $post);
 	return $entry;
 }, 10, 2);
+/* /sitemap.xml direkt ausliefern statt umzuleiten (manche Prüfprogramme folgen keiner Umleitung) */
+function bsv_ist_sitemap_xml() {
+	return strtolower((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH)) === '/sitemap.xml';
+}
+add_filter('request', function ($q) { return bsv_ist_sitemap_xml() ? ['sitemap' => 'index'] : $q; });
+add_filter('redirect_canonical', function ($ziel) { return bsv_ist_sitemap_xml() ? false : $ziel; });
+
+/* Zwischenspeicher vorwärmen: Nach dem Leeren baut die Website ihre Seiten im Hintergrund selbst neu auf,
+   damit kein Besucher auf eine frisch erzeugte (langsame) Seite warten muss. Dazu einmal täglich. */
+add_action('wp_cache_cleared', function () {
+	if (!wp_next_scheduled('bsv_vorwaermen', [0])) wp_schedule_single_event(time() + 15, 'bsv_vorwaermen', [0]);
+});
+add_action('init', function () {
+	if (!wp_next_scheduled('bsv_vorwaermen_taeglich')) wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'bsv_vorwaermen_taeglich');
+});
+add_action('bsv_vorwaermen_taeglich', function () { do_action('bsv_vorwaermen', 0); });
+add_action('bsv_vorwaermen', function ($ab = 0) {
+	$urls = array_values(array_unique(array_merge([home_url('/')], bsv_alle_urls())));
+	$ende = time() + 40;
+	for ($i = (int) $ab; $i < count($urls); $i++) {
+		if (time() > $ende) { wp_schedule_single_event(time() + 5, 'bsv_vorwaermen', [$i]); return; }   // Rest im nächsten Durchgang
+		wp_remote_get($urls[$i], ['timeout' => 15, 'redirection' => 0, 'user-agent' => 'BSV-Niewerth-Vorwaermen']);
+	}
+});
 
 /* Leere WordPress-Archive (Autor, Feed, Anhangseiten) gibt es auf dieser Website nicht */
 add_action('template_redirect', function () {
