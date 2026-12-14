@@ -408,22 +408,31 @@ add_filter('rest_endpoints', function ($e) {
 /* Kein Kontoname in eingebetteten Vorschauen (oEmbed) */
 add_filter('oembed_response_data', function ($d) { unset($d['author_name'], $d['author_url']); return $d; });
 
-/* Anmeldung: nach 5 Fehlversuchen mit demselben Namen von derselben Adresse 15 Minuten Pause.
+/* Anmeldung mit Passwort: nach 5 Fehlversuchen mit demselben Namen von derselben Adresse 15 Minuten Pause.
+   Gilt nur für das normale Formular auf wp-login.php, nie für die IONOS-Anmeldung oder andere Wege.
    Der Name gehört zum Schlüssel, damit Fremde mit Fantasienamen das echte Konto nicht aussperren. */
-function bsv_login_schluessel($name) {
-	return 'bsv_login_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . '|' . strtolower(trim((string) $name)));
+function bsv_login_formular() {
+	$a = isset($_REQUEST['action']) ? $_REQUEST['action'] : 'login';
+	return ($GLOBALS['pagenow'] ?? '') === 'wp-login.php' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+		&& isset($_POST['log'], $_POST['pwd']) && $a === 'login';
 }
-add_filter('authenticate', function ($user, $name) {
-	if ($name !== '' && $name !== null && (int) get_transient(bsv_login_schluessel($name)) >= 5) {
+function bsv_login_schluessel($name) {
+	return 'bsv_anmeldung_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . '|' . strtolower(trim($name)));
+}
+add_filter('authenticate', function ($user, $name = '') {
+	if (!is_string($name) || $name === '' || !bsv_login_formular()) return $user;
+	if ((int) get_transient(bsv_login_schluessel($name)) >= 5) {
 		return new WP_Error('bsv_gesperrt', '<strong>Zu viele Fehlversuche.</strong> Bitte in 15 Minuten erneut versuchen.');
 	}
 	return $user;
 }, 30, 2);
-add_action('wp_login_failed', function ($name) {
+add_action('wp_login_failed', function ($name = '', $fehler = null) {
+	if (!is_string($name) || $name === '' || !bsv_login_formular()) return;
+	if (is_wp_error($fehler) && $fehler->get_error_code() === 'bsv_gesperrt') return;   // Versuche während der Sperre verlängern sie nicht
 	$k = bsv_login_schluessel($name);
 	set_transient($k, (int) get_transient($k) + 1, 15 * MINUTE_IN_SECONDS);
-});
-add_action('wp_login', function ($name) { delete_transient(bsv_login_schluessel($name)); });
+}, 10, 2);
+add_action('wp_login', function ($name = '') { if (is_string($name) && $name !== '') delete_transient(bsv_login_schluessel($name)); });
 
 /* Schutz-Kopfzeilen für die Seiten der Website */
 add_action('send_headers', function () {
