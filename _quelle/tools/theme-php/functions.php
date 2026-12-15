@@ -422,6 +422,29 @@ add_action('bsv_vorwaermen', function ($ab = 0) {
 	}
 });
 
+/* robots.txt als echte Datei im Hauptordner: Der Server liefert sie dann sofort aus, ohne WordPress zu starten
+   (Googles Seitentest wartet nur etwa 2 Sekunden darauf). Inhalt wie von WordPress erzeugt, mit Kennzeile;
+   eine fremde robots.txt ohne Kennzeile wird nie angefasst. Bleibt auch bei einem Theme-Wechsel unbedenklich stehen. */
+const BSV_ROBOTS_KENNUNG = "# Erzeugt vom Theme bsv-niewerth\n";
+function bsv_robots_schreiben() {
+	if (untrailingslashit(home_url()) !== untrailingslashit(site_url()) || trim((string) parse_url(home_url(), PHP_URL_PATH), '/') !== '') return;
+	$stand = wp_get_theme()->get('Version') . '|' . (int) get_option('blog_public');
+	if (get_transient('bsv_robots_stand') === $stand) return;
+	set_transient('bsv_robots_stand', $stand, 12 * HOUR_IN_SECONDS);
+	$datei = ABSPATH . 'robots.txt';
+	$alt = is_file($datei) ? (string) @file_get_contents($datei) : null;
+	if ($alt !== null && strpos($alt, BSV_ROBOTS_KENNUNG) !== 0) return;
+	$inhalt = "User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n";
+	$inhalt = BSV_ROBOTS_KENNUNG . (string) apply_filters('robots_txt', $inhalt, (bool) get_option('blog_public'));
+	if ($alt === $inhalt) return;
+	$tmp = $datei . '.' . wp_generate_password(8, false) . '.tmp';
+	if (@file_put_contents($tmp, $inhalt) === strlen($inhalt) && @rename($tmp, $datei)) return;
+	@unlink($tmp);
+}
+// nach dem Start der Sitemaps, die ihre Zeile anfügen; ändert sich „Suchmaschinen erlauben“, passt der Stand nicht mehr
+// und der nächste Aufruf schreibt die Datei neu (erst dann hat WordPress die Sitemap passend an- oder abgemeldet)
+add_action('wp_loaded', function () { bsv_robots_schreiben(); });
+
 /* Leere WordPress-Archive (Autor, Feed, Anhangseiten) gibt es auf dieser Website nicht */
 add_action('template_redirect', function () {
 	if (is_attachment()) { $u = wp_get_attachment_url(get_queried_object_id()); wp_safe_redirect($u ?: home_url('/'), 301); exit; }
