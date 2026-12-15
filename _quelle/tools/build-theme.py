@@ -63,8 +63,11 @@ T_SKIP_TAGS = {"script", "style", "svg", "noscript", "template", "form", "header
 T_SKIP_CLASS = {"brand", "crumbs", "callbar", "curtain"}
 T_SKIP_ID = {"kb-h", "kb-p", "kb-b", "kb-s", "list-ms", "list-ruhr", "cases", "mnav"}
 
+# <!--ws--> = beim Erfassen gesetzter Merker für ein unsichtbares Leerzeichen zwischen zwei Elementen (für Suchmaschinen).
+# Er zählt für die Text-Schlüssel nicht mit, damit gespeicherte Änderungen aus dem Bearbeiten-Modus weiter passen.
+WS = "<!--ws-->"
 def tnorm(h):
-    return re.sub(r"[ \t\n\r\f]+", " ", h.replace("­", "").replace("&shy;", "")).strip(" \t\n\r\f")
+    return re.sub(r"[ \t\n\r\f]+", " ", h.replace(WS, "").replace("­", "").replace("&shy;", "")).strip(" \t\n\r\f")
 
 class _Tagger(HTMLParser):
     def __init__(self, src):
@@ -128,7 +131,7 @@ def tag_texts(html, scope):
         at = start + 1 + len(tag)
         out.append(html[last:at] + f' data-t="{pk}~{gk}"'); last = at
     out.append(html[last:])
-    return "".join(out)
+    return "".join(out).replace(WS, " ")
 
 # ---------- CSS ----------
 css = src[src.index("<style>") + 7: src.index("</style>")]
@@ -342,6 +345,8 @@ print(len(slots), "Foto-Plätze für das Menü „Fotos“")
 
 # ---------- Rahmen (Kopf/Fuß) ----------
 ch = {k: fix(v) for k, v in cap["chrome"].items() if k != "ldStatic"}
+for k_ in ch:
+    if k_ not in ("footer", "kontaktband"): ch[k_] = ch[k_].replace(WS, " ")   # nicht bearbeitbar: Merker gleich umwandeln
 favicon = re.search(r'<link rel="icon"[^>]*>', src).group(0)
 ch["footer"] = tag_texts(ch["footer"], "chrome")
 kb = tag_texts(ch["kontaktband"], "chrome")
@@ -384,6 +389,7 @@ footer = f'''</main>
 </html>
 '''
 write_texte()
+assert WS not in header and WS not in footer and not any(WS in v_["content"] for v_ in pages.values()), "Merker übrig"
 open(os.path.join(TDIR, "header.php"), "w", encoding="utf-8").write(header)
 open(os.path.join(TDIR, "footer.php"), "w", encoding="utf-8").write(footer)
 
