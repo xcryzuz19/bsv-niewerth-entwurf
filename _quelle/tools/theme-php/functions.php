@@ -445,11 +445,39 @@ function bsv_robots_schreiben() {
 // und der nächste Aufruf schreibt die Datei neu (erst dann hat WordPress die Sitemap passend an- oder abgemeldet)
 add_action('wp_loaded', function () { bsv_robots_schreiben(); });
 
-/* Leere WordPress-Archive (Autor, Feed, Anhangseiten) gibt es auf dieser Website nicht */
+/* Leere WordPress-Archive (Autor, Feed, Anhangseiten, Kategorien, Schlagwörter, Datum) gibt es auf dieser Website nicht */
 add_action('template_redirect', function () {
 	if (is_attachment()) { $u = wp_get_attachment_url(get_queried_object_id()); wp_safe_redirect($u ?: home_url('/'), 301); exit; }
 	if (is_author() || is_feed() || (!is_admin() && isset($_GET['author']))) { wp_safe_redirect(home_url('/'), 301); exit; }
+	if (is_category() || is_tag() || is_tax() || is_date() || is_post_type_archive()) { wp_safe_redirect(home_url('/'), 301); exit; }
 }, 2);
+
+/* Jede Seite nur unter genau einer Adresse (wichtig für Google): Kleinbuchstaben, Schrägstrich am Ende,
+   ohne angehängtes /page/2/ oder /2/. Andere Schreibweisen leiten dauerhaft um, Zusätze wie ?utm_… bleiben erhalten. */
+add_action('template_redirect', function () {
+	if (!in_array(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET', ['GET', 'HEAD'], true)) return;
+	if (!is_singular() || is_preview() || is_customize_preview()) return;
+	foreach (['p', 'page_id', 'pagename', 'name', 'preview', 'page', 'paged', 'attachment_id'] as $k) if (isset($_GET[$k])) return;   // regelt WordPress selbst
+	$soll = is_front_page() ? home_url('/') : get_permalink(get_queried_object_id());
+	if (!$soll) return;
+	$uri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '/';
+	if (rawurldecode((string) parse_url($uri, PHP_URL_PATH)) === rawurldecode((string) parse_url($soll, PHP_URL_PATH))) return;
+	$q = (string) parse_url($uri, PHP_URL_QUERY);
+	wp_safe_redirect($soll . ($q !== '' ? '?' . $q : ''), 301);
+	exit;
+}, 3);
+
+/* WP Super Cache: Adressen ohne Schrägstrich am Ende nicht aus dem Zwischenspeicher bedienen, damit sie wie oben auf die
+   richtige Adresse weiterleiten. Das Plugin setzt diesen Wert sonst nur beim Öffnen seiner Einstellungsseite; hier wird
+   dafür seine eigene Funktion genutzt, höchstens ein Versuch je Theme-Fassung. */
+add_action('wp_loaded', function () {
+	if (!function_exists('wp_cache_setting') || !empty($GLOBALS['wp_cache_slash_check'])) return;
+	if (substr((string) get_option('permalink_structure'), -1) !== '/') return;
+	$v = (string) wp_get_theme()->get('Version');
+	if (get_option('bsv_wpsc_slash') === $v) return;
+	update_option('bsv_wpsc_slash', $v, false);
+	wp_cache_setting('wp_cache_slash_check', 1);
+});
 
 /* ---------- Sicherheit ----------
    Vorübergehend ausgeschaltet: Es wird geprüft, ob die Anmeldung über IONOS („WordPress öffnen“) damit Probleme hat.
