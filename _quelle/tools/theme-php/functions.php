@@ -793,3 +793,6 @@ add_action('enqueue_block_editor_assets', function () {
 
 /* Website selbst bearbeiten (Texte und Fotos direkt auf der Seite) */
 require __DIR__ . '/texte.php';
+
+/* Diagnose der Server-Auslastung (nur Administratoren, nur lesend) */
+require __DIR__ . '/diagnose.php';
