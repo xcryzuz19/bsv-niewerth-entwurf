@@ -410,15 +410,14 @@ add_action('init', function () {
 });
 add_action('bsv_vorwaermen_taeglich', function () { do_action('bsv_vorwaermen', 0); });
 add_action('bsv_vorwaermen', function ($ab = 0) {
+	// Eine Seite nach der anderen mit kurzer Pause: Mehrere gleichzeitig lasten den Webspace spürbar aus,
+	// dann warten echte Besucher. Höchstens 30 Sekunden je Durchgang, der Rest folgt eine Minute später.
 	$urls = array_values(array_unique(array_merge([home_url('/')], bsv_alle_urls())));
-	$ende = time() + 40;
-	for ($i = (int) $ab; $i < count($urls); $i += 4) {   // je 4 Seiten gleichzeitig
-		if (time() > $ende) { wp_schedule_single_event(time() + 5, 'bsv_vorwaermen', [$i]); return; }   // Rest im nächsten Durchgang
-		$stapel = [];
-		foreach (array_slice($urls, $i, 4) as $u) $stapel[] = ['url' => $u, 'type' => 'GET'];
-		$opt = ['timeout' => 20, 'follow_redirects' => false, 'useragent' => 'BSV-Niewerth-Vorwaermen', 'verify' => ABSPATH . WPINC . '/certificates/ca-bundle.crt'];
-		if (class_exists('\WpOrg\Requests\Requests')) \WpOrg\Requests\Requests::request_multiple($stapel, $opt);
-		else foreach ($stapel as $r) wp_remote_get($r['url'], ['timeout' => 20, 'redirection' => 0, 'user-agent' => $opt['useragent']]);
+	$ende = time() + 30;
+	for ($i = (int) $ab; $i < count($urls); $i++) {
+		if (time() > $ende) { wp_schedule_single_event(time() + 60, 'bsv_vorwaermen', [$i]); return; }
+		wp_remote_get($urls[$i], ['timeout' => 15, 'redirection' => 0, 'user-agent' => 'BSV-Niewerth-Vorwaermen']);
+		usleep(500000);
 	}
 });
 
