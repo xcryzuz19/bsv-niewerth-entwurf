@@ -480,15 +480,18 @@ add_action('wp_loaded', function () {
 });
 
 /* ---------- Sicherheit ----------
-   Vorübergehend ausgeschaltet: Es wird geprüft, ob die Anmeldung über IONOS („WordPress öffnen“) damit Probleme hat.
-   Zum Wiedereinschalten BSV_SCHUTZ auf true setzen. */
-const BSV_SCHUTZ = false;
-if (BSV_SCHUTZ) {
+   Einzeln schaltbar, damit die Anmeldung über IONOS („WordPress öffnen“) nach jedem Teil geprüft werden kann.
+   Die Benutzerliste der Schnittstelle steht im Verdacht, die IONOS-Anmeldung zu stören: vorerst aus. */
+const BSV_SCHUTZ_BENUTZERLISTE = false;
+const BSV_SCHUTZ = true;
+if (BSV_SCHUTZ_BENUTZERLISTE) {
 	/* Benutzerkonten nicht öffentlich auflisten (WordPress zeigt sie sonst unter /wp-json/wp/v2/users) */
 	add_filter('rest_endpoints', function ($e) {
 		if (!is_user_logged_in()) foreach (array_keys($e) as $r) if (strpos($r, '/wp/v2/users') === 0) unset($e[$r]);
 		return $e;
 	});
+}
+if (BSV_SCHUTZ) {
 	/* Kein Kontoname in eingebetteten Vorschauen (oEmbed) */
 	add_filter('oembed_response_data', function ($d) { unset($d['author_name'], $d['author_url']); return $d; });
 
